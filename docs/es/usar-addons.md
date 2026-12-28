@@ -18,6 +18,23 @@ ninguno**: tú decides cuáles usas y respondes de lo que ves con ellos.
 Antes de añadirlo, Aris te enseña a qué direcciones se conecta un add-on
 `.arise`. Si pide «cualquier web» y no entiendes por qué, no lo añadas.
 
+## Vigilante: qué ver
+
+Vigilante viene con Aris y espera en *Add-ons › Listos para añadir*. Trae películas
+y series para curiosear, con su ficha, su reparto y cuándo sale cada episodio.
+**Es solo información: no tiene vídeos ni enlaces a ellos.**
+
+- Las series funcionan nada más añadirlo, con datos de [TVmaze](https://www.tvmaze.com)
+  (CC BY-SA 4.0), en inglés.
+- Las películas, y todo en tu idioma, llegan de [TMDB](https://www.themoviedb.org)
+  con una clave gratuita tuya. Sus ajustes te llevan en tres pasos: crear tu cuenta,
+  conseguir la clave y pegarla. Aris te dice al momento si funciona.
+
+La clave se queda en tu ordenador y solo se envía a TMDB. Es la misma que busca las
+fichas de tus propias películas (*Ajustes › Biblioteca*).
+
+Este producto usa la API de TMDB, pero TMDB no lo avala ni lo certifica.
+
 ## Los add-ons de Stremio
 
 La mayoría funcionan en Aris, porque hablan el mismo formato.

@@ -630,14 +630,12 @@ Flickable {
                     checked: Settings.webDetails
                     onToggled: (value) => Settings.webDetails = value
                 }
-                TextRow {
-                    title: qsTr("TMDB key")
-                    description: Settings.tmdbKey.length > 0 ? qsTr("Set: TMDB answers first.")
-                                                             : qsTr("Free with a TMDB account: an API key or a read access token.")
-                    placeholder: qsTr("API key or token")
-                    secret: true
-                    text: Settings.tmdbKey
-                    onEdited: (t) => Settings.tmdbKey = t.trim()
+                TmdbKey {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Theme.dp(24)
+                    Layout.rightMargin: Theme.dp(22)
+                    Layout.topMargin: Theme.dp(6)
+                    Layout.bottomMargin: Theme.dp(12)
                 }
                 InfoRow {
                     visible: Details.pending > 0

@@ -97,6 +97,7 @@ Details::Details(Settings *settings, Library *library, Addons *addons, TagEditor
     m_coverTimer.setInterval(1100);
     connect(&m_coverTimer, &QTimer::timeout, this, &Details::nextCover);
     connect(m_settings, &Settings::tmdbKeyChanged, this, [this] {
+        checkTmdb();
         // a key set: what the add-ons could not tell is asked again
         for (auto it = m_entries.begin(); it != m_entries.end();) {
             if (it->value(QStringLiteral("missing")).toBool() || it->value(QStringLiteral("source")).toString() != QLatin1String("tmdb"))
@@ -238,6 +239,26 @@ void Details::finish(const QString &key, const QVariantMap &entry)
 }
 
 // ---- TMDB ----
+
+void Details::checkTmdb()
+{
+    const auto say = [this](const QString &state) {
+        if (m_tmdbState == state)
+            return;
+        m_tmdbState = state;
+        emit tmdbStateChanged();
+    };
+    const int asked = ++m_tmdbAsked;
+    if (!tmdb()) {
+        say(QString());
+        return;
+    }
+    say(QStringLiteral("checking"));
+    Http::get(tmdbUrl(QStringLiteral("/configuration"), {}), tmdbHeaders(), this, [this, say, asked](int status, const QByteArray &, const QString &) {
+        if (asked == m_tmdbAsked) // (not another key's)
+            say(status == 200 ? QStringLiteral("ok") : status == 401 ? QStringLiteral("bad") : QStringLiteral("offline"));
+    });
+}
 
 QStringList Details::tmdbHeaders() const
 {

@@ -1,0 +1,263 @@
+{
+    "aris": 1,
+    "id": "aris.vigilante",
+    "version": "1.0.0",
+    "name": "Vigilante",
+    "author": "Seyven",
+    "description": {
+        "en": "It keeps watch over what is on: films and series to look through, with their pages, their cast and when each episode airs. Information only, with no videos. Series from TVmaze (CC BY-SA 4.0); films, and everything in your language, from TMDB with a free key of yours. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+        "es": "Vigila lo que ponen: películas y series para curiosear, con su ficha, su reparto y cuándo sale cada episodio. Solo información, sin vídeos. Las series, de TVmaze (CC BY-SA 4.0); las películas, y todo en tu idioma, de TMDB con una clave gratuita tuya. Este producto usa la API de TMDB, pero TMDB no lo avala ni lo certifica.",
+        "de": "Behält im Blick, was läuft: Filme und Serien zum Stöbern, mit Seite, Besetzung und Sendedatum jeder Folge. Nur Informationen, keine Videos. Serien von TVmaze (CC BY-SA 4.0); Filme, und alles in deiner Sprache, von TMDB mit deinem kostenlosen Schlüssel. Dieses Produkt nutzt die TMDB-API, wird von TMDB aber weder unterstützt noch zertifiziert.",
+        "fr": "Il veille sur ce qui passe : des films et des séries à parcourir, avec leur fiche, leur distribution et la date de chaque épisode. Des informations seulement, sans vidéos. Séries de TVmaze (CC BY-SA 4.0) ; films, et tout dans votre langue, de TMDB avec votre clé gratuite. Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.",
+        "it": "Tiene d’occhio quello che danno: film e serie da sfogliare, con la scheda, il cast e quando esce ogni episodio. Solo informazioni, niente video. Serie da TVmaze (CC BY-SA 4.0); film, e tutto nella tua lingua, da TMDB con una tua chiave gratuita. Questo prodotto usa l’API di TMDB ma non è approvato né certificato da TMDB.",
+        "pt": "Vigia o que está a dar: filmes e séries para explorar, com a ficha, o elenco e quando sai cada episódio. Só informação, sem vídeos. Séries do TVmaze (CC BY-SA 4.0); filmes, e tudo na tua língua, do TMDB com uma chave gratuita tua. Este produto usa a API do TMDB, mas não é apoiado nem certificado pelo TMDB.",
+        "ro": "Stă de veghe la ce se dă: filme și seriale de răsfoit, cu fișa lor, distribuția și data fiecărui episod. Doar informații, fără video. Serialele, de la TVmaze (CC BY-SA 4.0); filmele, și totul în limba ta, de la TMDB cu o cheie gratuită a ta. Acest produs folosește API-ul TMDB, dar nu este susținut sau certificat de TMDB."
+    },
+    "icon": "icon.png",
+    "resources": [
+        "catalog",
+        "meta",
+        "link"
+    ],
+    "types": [
+        "movie",
+        "series"
+    ],
+    "idPrefixes": [
+        "tt",
+        "tmdb:",
+        "tvmaze:"
+    ],
+    "links": [
+        "https://www.themoviedb.org/movie/*",
+        "https://www.themoviedb.org/tv/*",
+        "https://www.tvmaze.com/shows/*",
+        "https://www.imdb.com/title/tt*"
+    ],
+    "catalogs": [
+        {
+            "type": "movie",
+            "id": "popular",
+            "name": {
+                "en": "Popular films",
+                "es": "Películas populares",
+                "de": "Beliebte Filme",
+                "fr": "Films populaires",
+                "it": "Film popolari",
+                "pt": "Filmes populares",
+                "ro": "Filme populare"
+            },
+            "extra": [
+                {
+                    "name": "search"
+                },
+                {
+                    "name": "sort",
+                    "default": "popular",
+                    "options": [
+                        {
+                            "value": "popular",
+                            "title": {
+                                "en": "Most popular",
+                                "es": "Más populares",
+                                "de": "Beliebteste",
+                                "fr": "Plus populaires",
+                                "it": "Più popolari",
+                                "pt": "Mais populares",
+                                "ro": "Cele mai populare"
+                            }
+                        },
+                        {
+                            "value": "rating",
+                            "title": {
+                                "en": "Best rated",
+                                "es": "Mejor valoradas",
+                                "de": "Bestbewertete",
+                                "fr": "Mieux notés",
+                                "it": "Più votati",
+                                "pt": "Mais bem avaliados",
+                                "ro": "Cele mai apreciate"
+                            }
+                        },
+                        {
+                            "value": "new",
+                            "title": {
+                                "en": "Newest first",
+                                "es": "Más recientes",
+                                "de": "Neueste zuerst",
+                                "fr": "Plus récents",
+                                "it": "Più recenti",
+                                "pt": "Mais recentes",
+                                "ro": "Cele mai noi"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "genre"
+                },
+                {
+                    "name": "year"
+                },
+                {
+                    "name": "skip"
+                }
+            ]
+        },
+        {
+            "type": "movie",
+            "id": "cinemas",
+            "name": {
+                "en": "Films in cinemas",
+                "es": "Películas en cines",
+                "de": "Filme im Kino",
+                "fr": "Films au cinéma",
+                "it": "Film al cinema",
+                "pt": "Filmes no cinema",
+                "ro": "Filme la cinema"
+            },
+            "extra": [
+                {
+                    "name": "skip"
+                }
+            ]
+        },
+        {
+            "type": "movie",
+            "id": "upcoming",
+            "name": {
+                "en": "Films coming soon",
+                "es": "Películas que llegan pronto",
+                "de": "Filme, die bald kommen",
+                "fr": "Films à venir",
+                "it": "Film in arrivo",
+                "pt": "Filmes que chegam em breve",
+                "ro": "Filme care vin în curând"
+            },
+            "extra": [
+                {
+                    "name": "skip"
+                }
+            ]
+        },
+        {
+            "type": "series",
+            "id": "popular",
+            "name": {
+                "en": "Popular series",
+                "es": "Series populares",
+                "de": "Beliebte Serien",
+                "fr": "Séries populaires",
+                "it": "Serie popolari",
+                "pt": "Séries populares",
+                "ro": "Seriale populare"
+            },
+            "extra": [
+                {
+                    "name": "search"
+                },
+                {
+                    "name": "sort",
+                    "default": "popular",
+                    "options": [
+                        {
+                            "value": "popular",
+                            "title": {
+                                "en": "Most popular",
+                                "es": "Más populares",
+                                "de": "Beliebteste",
+                                "fr": "Plus populaires",
+                                "it": "Più popolari",
+                                "pt": "Mais populares",
+                                "ro": "Cele mai populare"
+                            }
+                        },
+                        {
+                            "value": "rating",
+                            "title": {
+                                "en": "Best rated",
+                                "es": "Mejor valoradas",
+                                "de": "Bestbewertete",
+                                "fr": "Mieux notés",
+                                "it": "Più votati",
+                                "pt": "Mais bem avaliados",
+                                "ro": "Cele mai apreciate"
+                            }
+                        },
+                        {
+                            "value": "new",
+                            "title": {
+                                "en": "Newest first",
+                                "es": "Más recientes",
+                                "de": "Neueste zuerst",
+                                "fr": "Plus récents",
+                                "it": "Più recenti",
+                                "pt": "Mais recentes",
+                                "ro": "Cele mai noi"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "genre"
+                },
+                {
+                    "name": "year"
+                },
+                {
+                    "name": "skip"
+                }
+            ]
+        },
+        {
+            "type": "series",
+            "id": "airing",
+            "name": {
+                "en": "Series on the air",
+                "es": "Series en emisión",
+                "de": "Laufende Serien",
+                "fr": "Séries en cours",
+                "it": "Serie in onda",
+                "pt": "Séries em exibição",
+                "ro": "Seriale în difuzare"
+            },
+            "extra": [
+                {
+                    "name": "skip"
+                }
+            ]
+        }
+    ],
+    "settings": [
+        {
+            "key": "tmdbKey",
+            "type": "tmdb",
+            "title": {
+                "en": "Your TMDB key",
+                "es": "Tu clave de TMDB",
+                "de": "Dein TMDB-Schlüssel",
+                "fr": "Votre clé TMDB",
+                "it": "La tua chiave TMDB",
+                "pt": "A tua chave do TMDB",
+                "ro": "Cheia ta TMDB"
+            },
+            "description": {
+                "en": "It brings the films, and puts everything in your language. Without it, only series, in English.",
+                "es": "Trae las películas y pone todo en tu idioma. Sin ella, solo series y en inglés.",
+                "de": "Er bringt die Filme und alles in deiner Sprache. Ohne ihn nur Serien, auf Englisch.",
+                "fr": "Elle apporte les films et met tout dans votre langue. Sans elle, seulement des séries, en anglais.",
+                "it": "Porta i film e mette tutto nella tua lingua. Senza, solo serie, in inglese.",
+                "pt": "Traz os filmes e põe tudo na tua língua. Sem ela, só séries, em inglês.",
+                "ro": "Aduce filmele și pune totul în limba ta. Fără ea, doar seriale, în engleză."
+            }
+        }
+    ],
+    "permissions": {
+        "network": [
+            "api.tvmaze.com",
+            "static.tvmaze.com",
+            "api.themoviedb.org",
+            "image.tmdb.org"
+        ]
+    }
+}

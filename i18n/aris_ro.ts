@@ -9600,22 +9600,6 @@
         <translation>De la TMDB cu o cheie proprie sau din cataloagele add-on-urilor tale fără una.</translation>
     </message>
     <message>
-        <source>TMDB key</source>
-        <translation>Cheie TMDB</translation>
-    </message>
-    <message>
-        <source>Set: TMDB answers first.</source>
-        <translation>Setată: TMDB răspunde primul.</translation>
-    </message>
-    <message>
-        <source>Free with a TMDB account: an API key or a read access token.</source>
-        <translation>Gratuită cu un cont TMDB: o cheie API sau un token de acces pentru citire.</translation>
-    </message>
-    <message>
-        <source>API key or token</source>
-        <translation>Cheie API sau token</translation>
-    </message>
-    <message>
         <source>Looking up</source>
         <translation>Se caută</translation>
     </message>
@@ -13243,6 +13227,77 @@
     </message>
 </context>
 <context>
+    <name>TmdbKey</name>
+    <message>
+        <source>Create your TMDB account. It is free.</source>
+        <translation>Creează-ți contul TMDB. E gratuit.</translation>
+    </message>
+    <message>
+        <source>Create an account</source>
+        <translation>Creează cont</translation>
+    </message>
+    <message>
+        <source>Ask for your key there and copy it: “API key” or “API read access token”, either one.</source>
+        <translation>Cere-ți cheia acolo și copiaz-o: „API key” sau „API read access token”, oricare.</translation>
+    </message>
+    <message>
+        <source>Get my key</source>
+        <translation>Obține cheia</translation>
+    </message>
+    <message>
+        <source>Paste it here.</source>
+        <translation>Lipește-o aici.</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Lipește</translation>
+    </message>
+    <message>
+        <source>Paste the TMDB key</source>
+        <translation>Lipește cheia TMDB</translation>
+    </message>
+    <message>
+        <source>TMDB key</source>
+        <translation>Cheie TMDB</translation>
+    </message>
+    <message>
+        <source>API key or token</source>
+        <translation>Cheie API sau token</translation>
+    </message>
+    <message>
+        <source>Your key works.</source>
+        <translation>Cheia ta funcționează.</translation>
+    </message>
+    <message>
+        <source>TMDB does not take this key. Copy it again, whole.</source>
+        <translation>TMDB nu acceptă această cheie. Copiaz-o din nou, întreagă.</translation>
+    </message>
+    <message>
+        <source>TMDB does not answer now. Your key is kept.</source>
+        <translation>TMDB nu răspunde acum. Cheia ta rămâne salvată.</translation>
+    </message>
+    <message>
+        <source>Asking TMDB…</source>
+        <translation>Întreb TMDB…</translation>
+    </message>
+    <message>
+        <source>Change it</source>
+        <translation>Schimb-o</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Elimină</translation>
+    </message>
+    <message>
+        <source>Remove the TMDB key</source>
+        <translation>Elimină cheia TMDB</translation>
+    </message>
+    <message>
+        <source>This product uses the TMDB API but is not endorsed or certified by TMDB.</source>
+        <translation>Acest produs folosește API-ul TMDB, dar nu este susținut sau certificat de TMDB.</translation>
+    </message>
+</context>
+<context>
     <name>TonightNote</name>
     <message>
         <source>Tonight</source>
@@ -16106,6 +16161,22 @@
     <message>
         <source>VS mode has a note of its own: what each monitor is, the picture untouched and five test pictures. Turn it on in Settings › Advanced.</source>
         <translation>Modul VS are nota lui: fișa fiecărui monitor, imaginea neatinsă și cinci imagini de test. Se pornește în Setări › Avansat.</translation>
+    </message>
+    <message>
+        <source>Vigilante, a new add-on</source>
+        <translation>Vigilante, un add-on nou</translation>
+    </message>
+    <message>
+        <source>Films and series to look through, with their pages and when each episode airs. It is in Add-ons, ready to add. Information only: it brings no videos.</source>
+        <translation>Filme și seriale de răsfoit, cu fișa lor și data fiecărui episod. E în Add-on-uri, gata de adăugat. Doar informații: nu aduce videoclipuri.</translation>
+    </message>
+    <message>
+        <source>Your TMDB key, in three steps</source>
+        <translation>Cheia ta TMDB, în trei pași</translation>
+    </message>
+    <message>
+        <source>With buttons to create your account and get your key, and a check that it works. In Settings › Library, and in Vigilante.</source>
+        <translation>Cu butoane pentru a-ți crea contul și a obține cheia, și o verificare că merge. În Setări › Bibliotecă și în Vigilante.</translation>
     </message>
 </context>
 <context>

@@ -106,6 +106,13 @@ ColumnLayout {
                 color: root.sec.deep
                 wrapMode: Text.Wrap
             }
+            // the user's TMDB key, the same as in Settings (Aris's own add-ons')
+            Loader {
+                active: field.modelData.type === "tmdb" && !!root.pkg && root.pkg.builtIn
+                visible: active
+                Layout.fillWidth: true
+                sourceComponent: Component { TmdbKey { sec: root.sec } }
+            }
             // a file: copied in when it is chosen (its name, its size, when)
             RowLayout {
                 visible: field.modelData.type === "file"

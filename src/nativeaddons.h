@@ -152,6 +152,9 @@ public:
     // the add-ons running their script at this moment (their ids), from any
     // thread (the hang watch's: it waits a little, and gives up)
     static QByteArrayList busyNow();
+    // the user's TMDB key (Settings › Details): given only to Aris's own
+    // add-ons, in a setting of type "tmdb"; never kept in their files
+    void setTmdbKey(const QString &key);
     Q_INVOKABLE void setSetting(const QString &id, const QString &key, const QVariant &value);
     // a file for one of its settings, chosen by the user and copied into its
     // own folder: "" (or not chosen), or why not
@@ -222,6 +225,7 @@ private:
     QHash<QString, Package> m_packages;
     mutable QVariantList m_list; // packages(), until something changes
     mutable QString m_listedIn;
+    QString m_tmdbKey;
     mutable bool m_listed = false;
     QSet<QString> m_paused;
     struct Running

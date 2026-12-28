@@ -13,6 +13,10 @@ NoteDialog {
 
     // per version, the changes to see
     readonly property var notes: ({
+        "1.2.0": [
+            { glyph: Icons.topbar_discover, title: qsTr("Vigilante, a new add-on"), text: qsTr("Films and series to look through, with their pages and when each episode airs. It is in Add-ons, ready to add. Information only: it brings no videos.") },
+            { glyph: Icons.info, title: qsTr("Your TMDB key, in three steps"), text: qsTr("With buttons to create your account and get your key, and a check that it works. In Settings › Library, and in Vigilante.") }
+        ],
         "1.1.0": [
             { glyph: Icons.info, title: qsTr("Now it is Aris Player"), text: qsTr("The same app with its whole name. Your settings, your library and your add-ons stay where they were.") },
             { glyph: Icons.topbar_video, title: qsTr("Two monitors, face to face"), text: qsTr("VS mode has a note of its own: what each monitor is, the picture untouched and five test pictures. Turn it on in Settings › Advanced.") }

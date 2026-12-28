@@ -675,6 +675,7 @@ int main(int argc, char *argv[])
     Http::setLocalHandler(&SampleAddon::answer);
     // ARIS's own add-ons: scripts inside the app, each on its own
     NativeAddons nativeAddons(&language);
+    nativeAddons.setTmdbKey(settings.tmdbKey());
     if (safeMode.active())
         nativeAddons.pauseAll();
     Addons addons(&settings, &player, &torrents);
@@ -693,6 +694,7 @@ int main(int argc, char *argv[])
     QObject::connect(&reader, &Reader::showNsfwChanged, &addons, [&] { addons.setShowNsfw(reader.showNsfw()); });
     QObject::connect(&nativeAddons, &NativeAddons::refreshed, &addons, &Addons::refresh);
     QObject::connect(&addons, &Addons::removed, &nativeAddons, &NativeAddons::forget);
+    QObject::connect(&settings, &Settings::tmdbKeyChanged, &nativeAddons, [&] { nativeAddons.setTmdbKey(settings.tmdbKey()); });
 
     MotionRuntime motion;
     player.setMotionRuntime(&motion);

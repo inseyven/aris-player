@@ -1698,16 +1698,23 @@ QVariantMap NativeAddons::settingsOf(const QString &id) const
         const QString key = s.value(QStringLiteral("key")).toString();
         if (!values.contains(key) && s.contains(QStringLiteral("default")))
             values.insert(key, s.value(QStringLiteral("default")).toVariant());
+        // (the user's TMDB key: only for Aris's own)
+        if (s.value(QStringLiteral("type")).toString() == u"tmdb")
+            values.insert(key, p.builtIn ? m_tmdbKey : QString());
     }
     return values;
 }
 
 void NativeAddons::saveSettings(const QString &id, const QVariantMap &values) const
 {
+    QVariantMap own = values;
+    for (const QJsonValue &v : m_packages.value(id).manifest.value(QStringLiteral("settings")).toArray())
+        if (v.toObject().value(QStringLiteral("type")).toString() == u"tmdb")
+            own.remove(v.toObject().value(QStringLiteral("key")).toString());
     QDir().mkpath(dataDir(id));
     QSaveFile f(dataDir(id) + QStringLiteral("/settings.json"));
     if (f.open(QIODevice::WriteOnly)) {
-        f.write(QJsonDocument(QJsonObject::fromVariantMap(values)).toJson(QJsonDocument::Compact));
+        f.write(QJsonDocument(QJsonObject::fromVariantMap(own)).toJson(QJsonDocument::Compact));
         f.commit();
     }
 }
@@ -2006,6 +2013,26 @@ void NativeAddons::reload(const QString &id)
     stopHost(id);
     emit changed();
     emit refreshed(urlOf(id));
+}
+
+void NativeAddons::setTmdbKey(const QString &key)
+{
+    if (m_tmdbKey == key.trimmed())
+        return;
+    m_tmdbKey = key.trimmed();
+    QStringList asked;
+    for (const Package &p : std::as_const(m_packages))
+        for (const QJsonValue &v : p.manifest.value(QStringLiteral("settings")).toArray())
+            if (p.builtIn && v.toObject().value(QStringLiteral("type")).toString() == u"tmdb" && !asked.contains(p.id))
+                asked << p.id;
+    for (const QString &id : std::as_const(asked))
+        if (NativeHost *host = m_hosts.value(id).host) {
+            const QVariantMap values = settingsOf(id);
+            QMetaObject::invokeMethod(host, [host, values] { host->setSettings(values); }, Qt::QueuedConnection);
+        }
+    emit changed();
+    for (const QString &id : std::as_const(asked))
+        emit refreshed(urlOf(id));
 }
 
 void NativeAddons::setSetting(const QString &id, const QString &key, const QVariant &value)

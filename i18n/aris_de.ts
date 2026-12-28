@@ -9557,22 +9557,6 @@
         <translation>Von TMDB mit deinem eigenen Schlüssel oder ohne einen aus den Katalogen deiner Add-ons.</translation>
     </message>
     <message>
-        <source>TMDB key</source>
-        <translation>TMDB-Schlüssel</translation>
-    </message>
-    <message>
-        <source>Set: TMDB answers first.</source>
-        <translation>Festgelegt: TMDB antwortet zuerst.</translation>
-    </message>
-    <message>
-        <source>Free with a TMDB account: an API key or a read access token.</source>
-        <translation>Kostenlos mit einem TMDB-Konto: ein API-Schlüssel oder ein Lesezugriffstoken.</translation>
-    </message>
-    <message>
-        <source>API key or token</source>
-        <translation>API-Schlüssel oder Token</translation>
-    </message>
-    <message>
         <source>Looking up</source>
         <translation>Suche läuft</translation>
     </message>
@@ -13197,6 +13181,77 @@
     </message>
 </context>
 <context>
+    <name>TmdbKey</name>
+    <message>
+        <source>Create your TMDB account. It is free.</source>
+        <translation>Erstell dein TMDB-Konto. Es ist kostenlos.</translation>
+    </message>
+    <message>
+        <source>Create an account</source>
+        <translation>Konto erstellen</translation>
+    </message>
+    <message>
+        <source>Ask for your key there and copy it: “API key” or “API read access token”, either one.</source>
+        <translation>Beantrage dort deinen Schlüssel und kopiere ihn: „API key“ oder „API read access token“, beides geht.</translation>
+    </message>
+    <message>
+        <source>Get my key</source>
+        <translation>Meinen Schlüssel holen</translation>
+    </message>
+    <message>
+        <source>Paste it here.</source>
+        <translation>Füg ihn hier ein.</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Einfügen</translation>
+    </message>
+    <message>
+        <source>Paste the TMDB key</source>
+        <translation>TMDB-Schlüssel einfügen</translation>
+    </message>
+    <message>
+        <source>TMDB key</source>
+        <translation>TMDB-Schlüssel</translation>
+    </message>
+    <message>
+        <source>API key or token</source>
+        <translation>API-Schlüssel oder Token</translation>
+    </message>
+    <message>
+        <source>Your key works.</source>
+        <translation>Dein Schlüssel funktioniert.</translation>
+    </message>
+    <message>
+        <source>TMDB does not take this key. Copy it again, whole.</source>
+        <translation>TMDB nimmt diesen Schlüssel nicht an. Kopiere ihn noch einmal vollständig.</translation>
+    </message>
+    <message>
+        <source>TMDB does not answer now. Your key is kept.</source>
+        <translation>TMDB antwortet gerade nicht. Dein Schlüssel bleibt gespeichert.</translation>
+    </message>
+    <message>
+        <source>Asking TMDB…</source>
+        <translation>TMDB wird gefragt…</translation>
+    </message>
+    <message>
+        <source>Change it</source>
+        <translation>Ändern</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Remove the TMDB key</source>
+        <translation>TMDB-Schlüssel entfernen</translation>
+    </message>
+    <message>
+        <source>This product uses the TMDB API but is not endorsed or certified by TMDB.</source>
+        <translation>Dieses Produkt nutzt die TMDB-API, wird von TMDB aber weder unterstützt noch zertifiziert.</translation>
+    </message>
+</context>
+<context>
     <name>TonightNote</name>
     <message>
         <source>Tonight</source>
@@ -16054,6 +16109,22 @@
     <message>
         <source>VS mode has a note of its own: what each monitor is, the picture untouched and five test pictures. Turn it on in Settings › Advanced.</source>
         <translation>Der VS-Modus hat eine eigene Notiz: die Daten beider Monitore, das unveränderte Bild und fünf Testbilder. Einschalten in Einstellungen › Erweitert.</translation>
+    </message>
+    <message>
+        <source>Vigilante, a new add-on</source>
+        <translation>Vigilante, ein neues Add-on</translation>
+    </message>
+    <message>
+        <source>Films and series to look through, with their pages and when each episode airs. It is in Add-ons, ready to add. Information only: it brings no videos.</source>
+        <translation>Filme und Serien zum Stöbern, mit ihrer Seite und dem Sendedatum jeder Folge. In Add-ons, bereit zum Hinzufügen. Nur Informationen: Videos bringt es keine.</translation>
+    </message>
+    <message>
+        <source>Your TMDB key, in three steps</source>
+        <translation>Dein TMDB-Schlüssel in drei Schritten</translation>
+    </message>
+    <message>
+        <source>With buttons to create your account and get your key, and a check that it works. In Settings › Library, and in Vigilante.</source>
+        <translation>Mit Knöpfen, um dein Konto zu erstellen und den Schlüssel zu holen, und einer Prüfung, ob er funktioniert. In Einstellungen › Mediathek und in Vigilante.</translation>
     </message>
 </context>
 <context>

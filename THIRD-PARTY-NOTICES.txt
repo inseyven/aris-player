@@ -43,6 +43,11 @@ Solo si se pide (Leer › Traducir), Aris descarga de sus fuentes, comprobando c
 - Hy-MT2-1.8B (Tencent) — Apache-2.0 — https://huggingface.co/tencent/Hy-MT2-1.8B
 - Qwen3.5-4B (Alibaba) — Apache-2.0 — https://huggingface.co/Qwen/Qwen3.5-4B
 
+Datos de otros, solo si se activan / Data by others, only when turned on:
+- TVmaze (add-on Vigilante) — CC BY-SA 4.0 — https://www.tvmaze.com
+- TMDB (Vigilante, y las fichas de tu biblioteca; con la clave de cada persona / and your library's details; with each person's own key) — https://www.themoviedb.org
+  This product uses the TMDB API but is not endorsed or certified by TMDB.
+
 Código fuente. Aris se distribuye bajo la GPL-3.0-or-later (LICENSE.txt). Su código fuente completo, con la configuración de compilación, se publica junto a las descargas oficiales; el de cada componente está también en su proyecto. Si no lo encuentras, pídeselo al autor.
 
 Source code. Aris is distributed under GPL-3.0-or-later (LICENSE.txt). Its complete source code, with the build configuration, is published beside the official downloads; each component's is also on its project's page. If you cannot find it, ask the author.

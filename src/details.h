@@ -27,6 +27,9 @@ class Details : public QObject
     Q_PROPERTY(int revision READ revision NOTIFY changed FINAL)
     // a TMDB key is set (without one, the add-ons answer)
     Q_PROPERTY(bool tmdb READ tmdb NOTIFY changed FINAL)
+    // the key, asked of TMDB: "" (not asked), "checking", "ok", "bad" (it does
+    // not take it), "offline" (no answer)
+    Q_PROPERTY(QString tmdbState READ tmdbState NOTIFY tmdbStateChanged FINAL)
     Q_PROPERTY(int pending READ pending NOTIFY changed FINAL)
     // album covers looked up: how many came
     Q_PROPERTY(int coversFound READ coversFound NOTIFY changed FINAL)
@@ -36,6 +39,8 @@ public:
 
     int revision() const { return m_revision; }
     bool tmdb() const;
+    QString tmdbState() const { return m_tmdbState; }
+    Q_INVOKABLE void checkTmdb();
     int pending() const { return m_pending; }
     int coversFound() const { return m_coversFound; }
 
@@ -85,6 +90,7 @@ public:
 
 signals:
     void changed();
+    void tmdbStateChanged();
 
 private:
     struct Lookup { QString key; QString kind; QString title; int year = 0; QList<int> seasons; };
@@ -94,6 +100,8 @@ private:
     void load();
     void save();
     // TMDB
+    QString m_tmdbState;
+    int m_tmdbAsked = 0;
     void tmdbSearch(const Lookup &l);
     void tmdbDetails(const Lookup &l, const QString &id);
     QString tmdbUrl(const QString &path, const QStringList &query) const;

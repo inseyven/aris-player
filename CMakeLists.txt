@@ -1,6 +1,6 @@
 # Copyright © 2026 Seyven. SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.21)
-project(ARIS VERSION 1.1.0 LANGUAGES C CXX)
+project(ARIS VERSION 1.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -382,6 +382,13 @@ qt_add_resources(visiv builtin_addons
     PREFIX /
     BASE assets
     FILES ${BUILTIN_ADDONS}
+)
+
+# TMDB's logo, beside the words it asks for (one of its approved ones)
+qt_add_resources(visiv credits
+    PREFIX /
+    BASE assets
+    FILES assets/brand/tmdb.png
 )
 
 # the interface in other languages (Qt Linguist: i18n/*.ts, compiled to .qm)
