@@ -37,6 +37,11 @@ check](docs/en/getting-started.md#install).
 **Only the copies from this page are official.** In *Settings › Advanced*, *This
 copy* says whether yours is signed by Seyven.
 
+## What comes next
+
+1. **Aris Player for Mac.** It is on its way.
+2. **VPN support.** The step after that.
+
 ## For those who make things
 
 - **Add-ons.** Two files are enough: [your first one](docs/en/first-addon.md) takes
@@ -102,6 +107,9 @@ cómic. Gratis, de código abierto y sin anuncios.
 - [Tu primer add-on](docs/es/primer-addon.md), en diez minutos.
 - [Tu cartelera](docs/es/tu-cartelera.md): vende tus películas; Aris no se queda nada.
 - [Comparar monitores](docs/es/comparar-monitores.md) con el modo VS.
+
+**Lo que viene:** la versión para Mac está en camino y, después, la compatibilidad
+con VPN será el siguiente paso.
 
 Aris Player lo hace una sola persona. Si te acompaña, puedes
 [ayudar a que siga](https://ko-fi.com/G2G21TWPA). No desbloquea nada: ya lo
