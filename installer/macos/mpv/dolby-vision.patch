@@ -1,0 +1,219 @@
+diff --git a/video/out/gpu/video.c b/video/out/gpu/video.c
+index c0a1be8..e0cbb96 100644
+--- a/video/out/gpu/video.c
++++ b/video/out/gpu/video.c
+@@ -162,6 +162,12 @@ struct gl_video {
+ 
+     struct ra_tex *lut_3d_texture;
+     bool use_lut_3d;
++
++    // Dolby Vision: the RPU's reshaping coefficients (one row per component)
++    // and the last metadata seen (for a frame that comes without)
++    struct ra_tex *dovi_tex;
++    struct pl_dovi_metadata dovi_last;
++    bool dovi_have;
+     int lut_3d_size[3];
+ 
+     struct ra_tex *dither_texture;
+@@ -954,6 +960,155 @@ static int find_comp(struct ra_imgfmt_desc *desc, int component)
+     return -1;
+ }
+ 
++// Dolby Vision as libplacebo does it (src/shaders/colorspace.c): the RPU's
++// reshaping of the base layer, its own matrices, BT.2020 PQ out (like HDR10)
++#define DOVI_TEX_W 64
++
++static bool dovi_supported(struct gl_video *p)
++{
++    return p->ra->glsl_version >= 130 && !p->ra->glsl_es &&
++           ra_find_named_format(p->ra, "rgba32f");
++}
++
++static bool dovi_upload(struct gl_video *p, const struct pl_dovi_metadata *d)
++{
++    if (!p->dovi_tex) {
++        struct ra_tex_params params = {
++            .dimensions = 2,
++            .w = DOVI_TEX_W,
++            .h = 3,
++            .d = 1,
++            .format = ra_find_named_format(p->ra, "rgba32f"),
++            .render_src = true,
++            .host_mutable = true,
++        };
++        if (!params.format)
++            return false;
++        p->dovi_tex = ra_tex_create(p->ra, &params);
++        if (!p->dovi_tex)
++            return false;
++    }
++
++    // per component: texels 0-7 the coefficients of each piece (polynomial:
++    // x^0, x^1, x^2, 0; MMR: constant, index of its weights, -, order), 8-9
++    // the inner pivots (the rest out of reach), 10- the MMR weights (two
++    // texels per order)
++    static float data[3][DOVI_TEX_W][4];
++    memset(data, 0, sizeof(data));
++    for (int c = 0; c < 3; c++) {
++        const struct pl_reshape_data *comp = &d->comp[c];
++        float *row = &data[c][0][0];
++        for (int i = 0; i < 8; i++)
++            row[8 * 4 + i] = 1e9f;
++        if (comp->num_pivots < 2)
++            continue;
++        for (int i = 0; i < comp->num_pivots - 2 && i < 7; i++)
++            row[8 * 4 + i] = comp->pivots[i + 1];
++        int mmr_idx = 0;
++        for (int i = 0; i < comp->num_pivots - 1 && i < 8; i++) {
++            float *k = &data[c][i][0];
++            if (comp->method[i] == 0) {
++                for (int j = 0; j < 3; j++)
++                    k[j] = comp->poly_coeffs[i][j];
++                k[3] = 0;
++            } else {
++                k[0] = comp->mmr_constant[i];
++                k[1] = mmr_idx;
++                k[3] = comp->mmr_order[i];
++                for (int j = 0; j < comp->mmr_order[i] && mmr_idx + 1 < DOVI_TEX_W - 10; j++) {
++                    float *m = &data[c][10 + mmr_idx][0];
++                    m[0] = comp->mmr_coeffs[i][j][0];
++                    m[1] = comp->mmr_coeffs[i][j][1];
++                    m[2] = comp->mmr_coeffs[i][j][2];
++                    m[3] = 0;
++                    m[4] = comp->mmr_coeffs[i][j][3];
++                    m[5] = comp->mmr_coeffs[i][j][4];
++                    m[6] = comp->mmr_coeffs[i][j][5];
++                    m[7] = comp->mmr_coeffs[i][j][6];
++                    mmr_idx += 2;
++                }
++            }
++        }
++    }
++    return p->ra->fns->tex_upload(p->ra, &(struct ra_tex_upload_params) {
++        .tex = p->dovi_tex,
++        .src = data,
++        .stride = DOVI_TEX_W * 4 * sizeof(float),
++    });
++}
++
++// in: the base layer's samples (normalized as high bit depth YCbCr is here);
++// out: BT.2020 PQ RGB
++static void pass_dovi(struct gl_video *p, const struct pl_dovi_metadata *d)
++{
++    struct gl_shader_cache *sc = p->sc;
++    float lo[3], hi[3];
++    for (int c = 0; c < 3; c++) {
++        const struct pl_reshape_data *comp = &d->comp[c];
++        lo[c] = comp->num_pivots ? comp->pivots[0] : 0.0f;
++        hi[c] = comp->num_pivots ? comp->pivots[comp->num_pivots - 1] : 1.0f;
++    }
++    gl_sc_uniform_vec3(sc, "dovi_lo", lo);
++    gl_sc_uniform_vec3(sc, "dovi_hi", hi);
++    gl_sc_uniform_texture(sc, "dovi_coeffs", p->dovi_tex);
++
++    pl_matrix3x3 nl = d->nonlinear;
++    gl_sc_uniform_mat3(sc, "dovi_nl", true, &nl.m[0][0]);
++    gl_sc_uniform_vec3(sc, "dovi_nl_off", (float *)d->nonlinear_offset);
++    // Dolby Vision always ends in BT.2020-referred HPE LMS
++    pl_matrix3x3 lms2rgb = {{
++        { 3.06441879, -2.16597676,  0.10155818},
++        {-0.65612108,  1.78554118, -0.12943749},
++        { 0.01736321, -0.04725154,  1.03004253},
++    }};
++    pl_matrix3x3_mul(&lms2rgb, &d->linear);
++    gl_sc_uniform_mat3(sc, "dovi_lms2rgb", true, &lms2rgb.m[0][0]);
++
++    // the reshaping maps the sample code divided by 2^bit depth; samples
++    // here are code / 2^bit depth * 256/255. Each component its own plain
++    // value (no vector written in place, no array uniforms: what every GL
++    // compiler takes)
++    GLSL({)
++    GLSLHF("#define DOVI_C(x, y) texture(dovi_coeffs, (vec2(x, y) + 0.5) * vec2(1.0/%d.0, 1.0/3.0))\n", DOVI_TEX_W);
++    GLSL(vec3 dv_in = color.rgb * vec3(255.0/256.0);)
++    GLSL(vec3 sig = clamp(dv_in, dovi_lo, dovi_hi);)
++    GLSL(vec4 sigX = vec4(sig.xxy * sig.yzz, sig.x * sig.y * sig.z);)
++    GLSL(vec3 sig2 = sig * sig;)
++    GLSL(vec4 sigX2 = sigX * sigX;)
++    for (int c = 0; c < 3; c++) {
++        if (d->comp[c].num_pivots < 2) {
++            GLSLF("float dv_%d = dv_in[%d];\n", c, c);
++            continue;
++        }
++        GLSLF("float dv_%d;\n"
++              "{\n"
++              "float s = sig[%d];\n"
++              "float i = dot(step(DOVI_C(8, %d), vec4(s)), vec4(1.0))\n"
++              "        + dot(step(DOVI_C(9, %d).xyz, vec3(s)), vec3(1.0));\n"
++              "vec4 k = DOVI_C(i, %d);\n"
++              "float poly = (k.z * s + k.y) * s + k.x;\n"
++              "int m = 10 + int(k.y);\n"
++              "float mmr = k.x + dot(DOVI_C(m, %d).xyz, sig)\n"
++              "                + dot(DOVI_C(m + 1, %d), sigX);\n"
++              "if (k.w > 1.5)\n"
++              "    mmr += dot(DOVI_C(m + 2, %d).xyz, sig2)\n"
++              "         + dot(DOVI_C(m + 3, %d), sigX2);\n"
++              "if (k.w > 2.5)\n"
++              "    mmr += dot(DOVI_C(m + 4, %d).xyz, sig2 * sig)\n"
++              "         + dot(DOVI_C(m + 5, %d), sigX2 * sigX);\n"
++              "dv_%d = clamp(k.w > 0.5 ? mmr : poly, 0.0, 1.0);\n"
++              "}\n", c, c, c, c, c, c, c, c, c, c, c, c);
++    }
++    GLSL(vec3 dv_out = vec3(dv_0, dv_1, dv_2);)
++    GLSL(color.rgb = mat3(dovi_nl) * (dv_out - dovi_nl_off);)
++    GLSL(})
++    GLSL(color.rgb = clamp(color.rgb, 0.0, 1.0);)
++    pass_linearize(sc, PL_COLOR_TRC_PQ);
++    GLSL(color.rgb = mat3(dovi_lms2rgb) * color.rgb;)
++    GLSL(color.rgb = max(color.rgb, 0.0);)
++    pass_delinearize(sc, PL_COLOR_TRC_PQ);
++}
++
+ static void init_video(struct gl_video *p)
+ {
+     p->use_integer_conversion = false;
+@@ -1001,7 +1156,8 @@ static void init_video(struct gl_video *p)
+     }
+     p->color_swizzle[4] = '\0';
+ 
+-    mp_image_params_restore_dovi_mapping(&p->image_params);
++    if (!dovi_supported(p))
++        mp_image_params_restore_dovi_mapping(&p->image_params);
+     mp_image_params_guess_csp(&p->image_params);
+ 
+     av_lfg_init(&p->lfg, 1);
+@@ -2429,6 +2585,19 @@ static void pass_convert_yuv(struct gl_video *p)
+     // We always explicitly normalize the range in pass_read_video
+     cparams.input_bits = cparams.texture_bits = 0;
+ 
++    if (p->image_params.repr.sys == PL_COLOR_SYSTEM_DOLBYVISION) {
++        struct mp_image *mpi = p->image.mpi;
++        if (mpi && mpi->dovi) {
++            p->dovi_last = *(const struct pl_dovi_metadata *)mpi->dovi->data;
++            p->dovi_have = true;
++        }
++        if (p->dovi_have && dovi_upload(p, &p->dovi_last)) {
++            pass_dovi(p, &p->dovi_last);
++            goto converted;
++        }
++        // (no metadata: read as the BT.2020 YCbCr it is coded as)
++    }
++
+     // Conversion to RGB. For RGB itself, this still applies e.g. brightness
+     // and contrast controls, or expansion of e.g. LSB-packed 10 bit data.
+     struct pl_transform3x3 m = {0};
+@@ -2481,6 +2650,7 @@ static void pass_convert_yuv(struct gl_video *p)
+               gl_sc_bvec(p->sc, 3));
+     }
+ 
++converted:
+     p->components = 3;
+     if (!p->has_alpha) {
+         GLSL(color.a = 1.0;)
+@@ -4087,6 +4257,7 @@ void gl_video_uninit(struct gl_video *p)
+     gl_sc_destroy(p->sc);
+ 
+     ra_tex_free(p->ra, &p->lut_3d_texture);
++    ra_tex_free(p->ra, &p->dovi_tex);
+     ra_buf_free(p->ra, &p->hdr_peak_ssbo);
+ 
+     timer_pool_destroy(p->upload_timer);

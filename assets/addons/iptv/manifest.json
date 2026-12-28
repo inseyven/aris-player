@@ -1,0 +1,128 @@
+{
+    "aris": 1,
+    "id": "aris.iptv",
+    "version": "1.3.0",
+    "name": "IPTV",
+    "author": "ARIS",
+    "description": {
+        "en": "The TV channels of a playlist (M3U), from its address or its file: the one your TV provider gives you, or a list of free channels. In their groups, with their pictures.",
+        "es": "Los canales de TV de una lista (M3U), desde su dirección o su archivo: la que te da tu proveedor de TV, o una lista de canales gratuitos. Por grupos, con sus imágenes.",
+        "de": "Die Fernsehsender einer Playlist (M3U), über ihre Adresse oder ihre Datei: die deines TV-Anbieters oder eine Liste freier Sender. In ihren Gruppen, mit ihren Bildern.",
+        "fr": "Les chaînes TV d’une playlist (M3U), depuis son adresse ou son fichier : celle de votre fournisseur TV, ou une liste de chaînes gratuites. Par groupes, avec leurs images.",
+        "it": "I canali TV di una playlist (M3U), dal suo indirizzo o dal suo file: quella del tuo fornitore TV, o un elenco di canali gratuiti. Nei loro gruppi, con le loro immagini.",
+        "pt": "Os canais de TV de uma lista (M3U), a partir do endereço ou do ficheiro: a do teu fornecedor de TV, ou uma lista de canais gratuitos. Nos seus grupos, com as suas imagens.",
+        "ro": "Canalele TV ale unei liste (M3U), de la adresa sau din fișierul ei: cea de la furnizorul tău de TV sau o listă de canale gratuite. Pe grupuri, cu imaginile lor."
+    },
+    "icon": "icon.png",
+    "resources": [
+        "catalog",
+        "meta",
+        "stream"
+    ],
+    "types": [
+        "tv"
+    ],
+    "idPrefixes": [
+        "iptv:"
+    ],
+    "catalogs": [
+        {
+            "type": "tv",
+            "id": "channels",
+            "name": {
+                "en": "TV channels",
+                "es": "Canales de TV",
+                "de": "TV-Sender",
+                "fr": "Chaînes TV",
+                "it": "Canali TV",
+                "pt": "Canais de TV",
+                "ro": "Canale TV"
+            },
+            "extra": [
+                {
+                    "name": "genre"
+                },
+                {
+                    "name": "search"
+                },
+                {
+                    "name": "skip"
+                }
+            ]
+        }
+    ],
+    "settings": [
+        {
+            "key": "playlist",
+            "type": "url",
+            "title": {
+                "en": "Playlist address (M3U)",
+                "es": "Dirección de la lista (M3U)",
+                "de": "Adresse der Playlist (M3U)",
+                "fr": "Adresse de la playlist (M3U)",
+                "it": "Indirizzo della playlist (M3U)",
+                "pt": "Endereço da lista (M3U)",
+                "ro": "Adresa listei (M3U)"
+            },
+            "placeholder": "https://…/playlist.m3u"
+        },
+        {
+            "key": "playlistFile",
+            "type": "file",
+            "accept": [
+                "m3u",
+                "m3u8"
+            ],
+            "title": {
+                "en": "Playlist file (M3U)",
+                "es": "Archivo de la lista (M3U)",
+                "de": "Playlist-Datei (M3U)",
+                "fr": "Fichier de la playlist (M3U)",
+                "it": "File della playlist (M3U)",
+                "pt": "Ficheiro da lista (M3U)",
+                "ro": "Fișierul listei (M3U)"
+            },
+            "description": {
+                "en": "Instead of the address, or with it (the channels of both). It is copied into ARIS: if the file changes, choose it again.",
+                "es": "En vez de la dirección, o junto a ella (los canales de ambas). Se copia en ARIS: si el archivo cambia, vuelve a elegirlo.",
+                "de": "Statt der Adresse oder zusätzlich (dann die Sender von beiden). Sie wird in ARIS kopiert: Ändert sich die Datei, wähl sie erneut.",
+                "fr": "À la place de l’adresse, ou avec elle (les chaînes des deux). Il est copié dans ARIS : si le fichier change, choisissez-le à nouveau.",
+                "it": "Al posto dell’indirizzo, o insieme (i canali di entrambi). Viene copiato in ARIS: se il file cambia, sceglilo di nuovo.",
+                "pt": "Em vez do endereço, ou com ele (os canais de ambos). É copiado para o ARIS: se o ficheiro mudar, escolhe-o de novo.",
+                "ro": "În locul adresei sau împreună cu ea (canalele amândurora). E copiat în ARIS: dacă fișierul se schimbă, alege-l din nou."
+            }
+        },
+        {
+            "key": "epg",
+            "type": "url",
+            "title": {
+                "en": "TV guide address (XMLTV)",
+                "es": "Dirección de la guía de TV (XMLTV)",
+                "de": "Adresse des TV-Programms (XMLTV)",
+                "fr": "Adresse du guide TV (XMLTV)",
+                "it": "Indirizzo della guida TV (XMLTV)",
+                "pt": "Endereço do guia de TV (XMLTV)",
+                "ro": "Adresa ghidului TV (XMLTV)"
+            },
+            "description": {
+                "en": "Optional. Without it, the guide the playlist names, when it is on the same server.",
+                "es": "Opcional. Sin ella, la guía que nombra la lista, si está en el mismo servidor.",
+                "de": "Optional. Ohne sie das Programm, das die Playlist nennt, wenn es auf demselben Server liegt.",
+                "fr": "Facultatif. Sans elle, le guide indiqué par la playlist, s’il est sur le même serveur.",
+                "it": "Facoltativo. Senza, la guida indicata dalla playlist, se è sullo stesso server.",
+                "pt": "Opcional. Sem ela, o guia que a lista indica, se estiver no mesmo servidor.",
+                "ro": "Opțional. Fără ea, ghidul pe care îl numește lista, dacă e pe același server."
+            },
+            "placeholder": "https://…/guide.xml.gz"
+        }
+    ],
+    "permissions": {
+        "network": [
+            "setting:playlist",
+            "setting:epg"
+        ]
+    },
+    "tab": {
+        "accent": "#D9467A"
+    }
+}

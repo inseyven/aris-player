@@ -1,0 +1,70 @@
+{
+    "aris": 1,
+    "id": "aris.peppercarrot",
+    "version": "1.1.0",
+    "name": "Pepper&Carrot",
+    "author": "ARIS",
+    "description": {
+        "en": "An example for Read: Pepper&Carrot, the free webcomic by David Revoy (CC BY 4.0), episode by episode, in your language when there is a translation. Its pages come from peppercarrot.com.",
+        "es": "Un ejemplo para Leer: Pepper&Carrot, el webcómic libre de David Revoy (CC BY 4.0), episodio a episodio, en tu idioma cuando hay traducción. Sus páginas vienen de peppercarrot.com.",
+        "de": "Ein Beispiel für Lesen: Pepper&Carrot, der freie Webcomic von David Revoy (CC BY 4.0), Folge für Folge, in deiner Sprache, wenn es eine Übersetzung gibt. Die Seiten kommen von peppercarrot.com.",
+        "fr": "Un exemple pour Lire : Pepper&Carrot, le webcomic libre de David Revoy (CC BY 4.0), épisode par épisode, dans votre langue quand une traduction existe. Ses pages viennent de peppercarrot.com.",
+        "it": "Un esempio per Leggere: Pepper&Carrot, il webcomic libero di David Revoy (CC BY 4.0), episodio per episodio, nella tua lingua quando c’è una traduzione. Le pagine vengono da peppercarrot.com.",
+        "pt": "Um exemplo para Ler: Pepper&Carrot, a webcomic livre de David Revoy (CC BY 4.0), episódio a episódio, na tua língua quando há tradução. As páginas vêm de peppercarrot.com.",
+        "ro": "Un exemplu pentru Citește: Pepper&Carrot, benzile desenate libere ale lui David Revoy (CC BY 4.0), episod cu episod, în limba ta când există traducere. Paginile vin de pe peppercarrot.com."
+    },
+    "icon": "icon.png",
+    "resources": [
+        "catalog",
+        "meta",
+        "pages",
+        "link"
+    ],
+    "links": [
+        "https://www.peppercarrot.com/*/webcomic/*",
+        "https://www.peppercarrot.com/*/webcomics/*"
+    ],
+    "types": [
+        "comic"
+    ],
+    "idPrefixes": [
+        "peppercarrot:"
+    ],
+    "catalogs": [
+        {
+            "type": "comic",
+            "id": "peppercarrot",
+            "name": {
+                "en": "Free webcomics",
+                "es": "Webcómics libres",
+                "de": "Freie Webcomics",
+                "fr": "Webcomics libres",
+                "it": "Webcomic liberi",
+                "pt": "Webcomics livres",
+                "ro": "Benzi desenate libere"
+            }
+        }
+    ],
+    "settings": [
+        {
+            "key": "hd",
+            "type": "toggle",
+            "title": {
+                "en": "Full-size pages (heavier)",
+                "es": "Páginas a tamaño completo (más pesadas)",
+                "de": "Seiten in voller Größe (größer)",
+                "fr": "Pages en pleine taille (plus lourdes)",
+                "it": "Pagine a dimensione piena (più pesanti)",
+                "pt": "Páginas em tamanho completo (mais pesadas)",
+                "ro": "Pagini la mărime completă (mai grele)"
+            },
+            "default": false
+        }
+    ],
+    "permissions": {
+        "network": [
+            "www.peppercarrot.com",
+            "peppercarrot.com"
+        ]
+    }
+}

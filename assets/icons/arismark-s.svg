@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+<defs><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
+<g transform="rotate(-6 50 52)">
+<rect x="19" y="16" width="62" height="76" rx="7" fill="#2A1E26" opacity="0.22" filter="url(#soft)"/>
+<rect x="19" y="13" width="62" height="76" rx="7" fill="{paper}" stroke="{print}" stroke-opacity="0.3" stroke-width="1.4"/>
+<circle cx="50" cy="44" r="17.5" fill="{sky}"/><circle cx="50" cy="44" r="14" fill="{halo}"/><circle cx="50" cy="44" r="9.5" fill="{sun}"/><path d="M36.00,54.5 A17.5,17.5 0 0 0 64.00,54.5 Z" fill="{ground}"/>
+<circle cx="50" cy="44" r="17.5" fill="none" stroke="{print}" stroke-width="2.6"/>
+<path d="M46.2,38.2 L46.2,49.8 L55.8,44 Z" fill="{print}" stroke="{print}" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M28,75 L72,75 M28,81 L58,81" fill="none" stroke="{print}" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>
+</g>
+<rect x="38" y="6.5" width="24" height="10" rx="1.2" transform="rotate(5 50 11.5)" fill="{tape}" opacity="0.92"/>
+</svg>

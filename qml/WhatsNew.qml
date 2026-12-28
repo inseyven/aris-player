@@ -1,0 +1,116 @@
+// Copyright © 2026 Seyven. SPDX-License-Identifier: GPL-3.0-or-later
+// ARIS: what changed in how it looks or is used, once, the first time a new
+// version opens (fixes need no note: a version without any shows nothing)
+import QtQuick
+import QtQuick.Layouts
+import VISIV.Core
+
+NoteDialog {
+    id: root
+    eyebrow: qsTr("What's new")
+    title: qsTr("Welcome to %1 %2").arg(Qt.application.displayName).arg(Updater.currentVersion)
+    sec: Theme.sections.home
+
+    // per version, the changes to see
+    readonly property var notes: ({
+        "1.1.0": [
+            { glyph: Icons.info, title: qsTr("Now it is Aris Player"), text: qsTr("The same app with its whole name. Your settings, your library and your add-ons stay where they were.") },
+            { glyph: Icons.topbar_video, title: qsTr("Two monitors, face to face"), text: qsTr("VS mode has a note of its own: what each monitor is, the picture untouched and five test pictures. Turn it on in Settings › Advanced.") }
+        ],
+        "1.0.0": [
+            { glyph: Icons.home, title: qsTr("A new look, everywhere"), text: qsTr("Each section is a place in a valley of cut paper, by day and by night. Home holds what you were watching and what this week brings, and what plays sits at the foot of the page.") },
+            { glyph: Icons.topbar_video, title: qsTr("A player that leaves the picture alone"), text: qsTr("Only what you need, over the video. Everything else is one click away, and whatever you use most can be pinned to the row.") },
+            { glyph: Icons.bookmark, title: qsTr("A reader to stay in"), text: qsTr("Manga and comics with their light and their backgrounds, and their bubbles in your language, translated on this computer.") },
+            { glyph: Icons.tv, title: qsTr("TV mode, made for the big screen"), text: qsTr("What you are going to watch fills the TV, and the poster you choose opens to tell what it is about.") },
+            { glyph: Icons.sparkle, title: qsTr("As you like it"), text: qsTr("In Settings › Appearance: moods on paint cards or one of your own, stickers and holidays, and a sober style with none of it.") }
+        ]
+    })
+    // what changed since the version last seen, the newest first (coming from
+    // before 1.0.0: from there on, which tells what came until then)
+    function newer(a, b) {
+        const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number)
+        for (let i = 0; i < Math.max(x.length, y.length); ++i)
+            if ((x[i] || 0) !== (y[i] || 0))
+                return (x[i] || 0) > (y[i] || 0)
+        return false
+    }
+    readonly property var current: {
+        const seen = Settings.whatsNewSeen, now = Updater.currentVersion
+        const out = []
+        for (const v of Object.keys(notes).sort((a, b) => newer(a, b) ? -1 : 1))
+            if (!newer(v, now) && (seen === "" || newer(v, seen)))
+                // (a note marked linux: only there)
+                out.push(...notes[v].filter(n => !n.linux || !Platform.windows))
+        return out
+    }
+
+    // (kept as it opened: closing marks them seen)
+    property var shown: []
+    // (a new install has the introduction instead)
+    function maybeShow(canShow) {
+        const v = Updater.currentVersion
+        if (Settings.whatsNewSeen === v)
+            return
+        if (!Settings.introSeen || current.length === 0) {
+            Settings.whatsNewSeen = v
+            return
+        }
+        if (canShow && !opened) {
+            shown = current
+            open()
+        }
+    }
+    onClosed: Settings.whatsNewSeen = Updater.currentVersion
+
+    Repeater {
+        model: root.shown
+        delegate: RowLayout {
+            id: change
+            required property var modelData
+            required property int index
+            readonly property var note: Theme.cycleNote(index)
+            Layout.fillWidth: true
+            Layout.bottomMargin: Theme.dp(6)
+            spacing: Theme.dp(14)
+            SoftRect {
+                Layout.alignment: Qt.AlignTop
+                implicitWidth: Theme.dp(40)
+                implicitHeight: Theme.dp(40)
+                radius: Theme.dp(12)
+                rotation: [-3, 2, -1.5][change.index % 3]
+                color: change.note.fill
+                IconLabel {
+                    anchors.centerIn: parent
+                    text: change.modelData.glyph
+                    font.pixelSize: Theme.dp(18)
+                    color: change.note.onFill
+                }
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Theme.dp(2)
+                Label {
+                    Layout.fillWidth: true
+                    text: change.modelData.title
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.dp(15.5)
+                    font.weight: Font.Bold
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: change.modelData.text
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.dp(14)
+                    lineHeight: 1.12
+                    color: Theme.inkSoft
+                }
+            }
+        }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.topMargin: Theme.dp(8)
+        Item { Layout.fillWidth: true }
+        PillButton { accent: true; text: qsTr("Got it"); onClicked: root.close() }
+    }
+}

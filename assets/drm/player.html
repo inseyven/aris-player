@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Copyright © 2026 Seyven. SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- ARIS: the protected player (a page of its own in WebView2, shown in the video's window) -->
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'unsafe-inline'; media-src * blob: data:; connect-src *; img-src * data: blob:">
+<style>
+html, body { margin: 0; width: 100%; height: 100%; background: #000; overflow: hidden; cursor: none; user-select: none; }
+video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+video::cue { font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; font-size: 4.4vh; line-height: 1.25; color: #fff;
+             background: rgba(0, 0, 0, 0.55); text-shadow: 0 0 0.2em rgba(0, 0, 0, 0.6); }
+</style>
+</head>
+<body>
+<video id="v" playsinline disablepictureinpicture disableremoteplayback></video>
+<script src="shaka-player.compiled.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

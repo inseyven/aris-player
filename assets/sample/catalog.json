@@ -1,0 +1,363 @@
+{
+ "films": [
+  {
+   "id": "freeclassics:night-living-dead",
+   "slug": "night-living-dead",
+   "name": "Night of the Living Dead",
+   "year": 1968,
+   "runtime": 96,
+   "director": "George A. Romero",
+   "catalog": "spooky",
+   "stream": "https://archive.org/download/Night.Of.The.Living.Dead_1080p/NightOfTheLivingDead_PS3.mp4",
+   "page": "https://archive.org/details/Night.Of.The.Living.Dead_1080p",
+   "license": "Public domain",
+   "quality": "1080p",
+   "host": "Internet Archive",
+   "description": "A group of strangers barricade themselves in a rural farmhouse as the recently dead rise and besiege them.",
+   "genres": [
+    "Horror"
+   ],
+   "credit": "Public domain in the United States. From the Internet Archive: https://archive.org/details/Night.Of.The.Living.Dead_1080p"
+  },
+  {
+   "id": "freeclassics:carnival-of-souls",
+   "slug": "carnival-of-souls",
+   "name": "Carnival of Souls",
+   "year": 1962,
+   "runtime": 83,
+   "director": "Herk Harvey",
+   "catalog": "spooky",
+   "stream": "https://archive.org/download/CarnivalofSouls/CarnivalOfSouls.mp4",
+   "page": "https://archive.org/details/CarnivalofSouls",
+   "license": "Public domain",
+   "quality": "SD",
+   "host": "Internet Archive",
+   "description": "After surviving a car accident, a church organist is drawn to an abandoned lakeside pavilion and haunted by a pale stranger.",
+   "genres": [
+    "Horror",
+    "Mystery"
+   ],
+   "credit": "Public domain in the United States. From the Internet Archive: https://archive.org/details/CarnivalofSouls"
+  },
+  {
+   "id": "freeclassics:house-on-haunted-hill",
+   "slug": "house-on-haunted-hill",
+   "name": "House on Haunted Hill",
+   "year": 1959,
+   "runtime": 75,
+   "director": "William Castle",
+   "catalog": "spooky",
+   "stream": "https://archive.org/download/house_on_haunted_hill_ipod/house_on_haunted_hill.mp4",
+   "page": "https://archive.org/details/house_on_haunted_hill_ipod",
+   "license": "Public domain",
+   "quality": "SD",
+   "host": "Internet Archive",
+   "description": "An eccentric millionaire offers five guests a fortune to spend one night in a mansion said to be haunted.",
+   "genres": [
+    "Horror"
+   ],
+   "credit": "Public domain in the United States. From the Internet Archive: https://archive.org/details/house_on_haunted_hill_ipod"
+  },
+  {
+   "id": "freeclassics:little-shop-of-horrors",
+   "slug": "little-shop-of-horrors",
+   "name": "The Little Shop of Horrors",
+   "year": 1960,
+   "runtime": 72,
+   "director": "Roger Corman",
+   "catalog": "spooky",
+   "stream": "https://archive.org/download/TheLittleShopOfHorrors1960_765/TheLittleShopOfHorrors1960.mp4",
+   "page": "https://archive.org/details/TheLittleShopOfHorrors1960_765",
+   "license": "Public domain",
+   "quality": "SD",
+   "host": "Internet Archive",
+   "description": "A clumsy flower-shop clerk raises a strange plant that grows by feeding on human blood.",
+   "genres": [
+    "Comedy",
+    "Horror"
+   ],
+   "credit": "Public domain in the United States. From the Internet Archive: https://archive.org/details/TheLittleShopOfHorrors1960_765"
+  },
+  {
+   "id": "freeclassics:plan-9",
+   "slug": "plan-9",
+   "name": "Plan 9 from Outer Space",
+   "year": 1957,
+   "runtime": 79,
+   "director": "Edward D. Wood Jr.",
+   "catalog": "spooky",
+   "stream": "https://archive.org/download/plan-9-from-outer-space_202009/Plan%209%20from%20Outer%20Space.mp4",
+   "page": "https://archive.org/details/plan-9-from-outer-space_202009",
+   "license": "Public domain",
+   "quality": "SD",
+   "host": "Internet Archive",
+   "description": "Aliens raise the dead in a California cemetery to stop humanity from building a doomsday weapon.",
+   "genres": [
+    "Science Fiction",
+    "Horror"
+   ],
+   "credit": "Public domain in the United States. From the Internet Archive: https://archive.org/details/plan-9-from-outer-space_202009"
+  },
+  {
+   "id": "freeclassics:charade",
+   "slug": "charade",
+   "name": "Charade",
+   "year": 1963,
+   "runtime": 113,
+   "director": "Stanley Donen",
+   "catalog": "classics",
+   "stream": "https://archive.org/download/charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie/Charade_READY.mp4",
+   "page": "https://archive.org/details/charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie",
+   "license": "Public domain",
+   "quality": "SD",
+   "host": "Internet Archive",
+   "description": "In Paris, a young widow is chased by men after a fortune her late husband stole, helped by a mysterious charmer.",
+   "genres": [
+    "Comedy",
+    "Mystery",
+    "Romance"
+   ],
+   "credit": "Public domain in the United States. From the Internet Archive: https://archive.org/details/charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie"
+  },
+  {
+   "id": "freeclassics:his-girl-friday",
+   "slug": "his-girl-friday",
+   "name": "His Girl Friday",
+   "year": 1940,
+   "runtime": 92,
+   "director": "Howard Hawks",
+   "catalog": "classics",
+   "stream": "https://archive.org/download/his_girl_friday/his_girl_friday.mp4",
+   "page": "https://archive.org/details/his_girl_friday",
+   "license": "Public domain",
+   "quality": "SD",
+   "host": "Internet Archive",
+   "description": "A newspaper editor schemes to stop his ex-wife, his best reporter, from remarrying by pulling her into one last big story.",
+   "genres": [
+    "Comedy",
+    "Romance"
+   ],
+   "credit": "Public domain in the United States. From the Internet Archive: https://archive.org/details/his_girl_friday"
+  },
+  {
+   "id": "freeclassics:detour",
+   "slug": "detour",
+   "name": "Detour",
+   "year": 1945,
+   "runtime": 68,
+   "director": "Edgar G. Ulmer",
+   "catalog": "classics",
+   "stream": "https://archive.org/download/Detour1945_201808/Detour%20%281945%29.mp4",
+   "page": "https://archive.org/details/Detour1945_201808",
+   "license": "Public domain",
+   "quality": "SD",
+   "host": "Internet Archive",
+   "description": "A pianist hitchhiking to Los Angeles is pulled into a deadly chain of events after a stranger's sudden death.",
+   "genres": [
+    "Crime",
+    "Drama"
+   ],
+   "credit": "Public domain in the United States. From the Internet Archive: https://archive.org/details/Detour1945_201808"
+  },
+  {
+   "id": "freeclassics:doa",
+   "slug": "doa",
+   "name": "D.O.A.",
+   "year": 1949,
+   "runtime": 84,
+   "director": "Rudolph Maté",
+   "catalog": "classics",
+   "stream": "https://archive.org/download/D.o.a.VideoQualityUpgrade/D.o.a.VideoQualityUpgrade.mp4",
+   "page": "https://archive.org/details/D.o.a.VideoQualityUpgrade",
+   "license": "Public domain",
+   "quality": "SD",
+   "host": "Internet Archive",
+   "description": "A poisoned accountant has only days to live and races to find out who murdered him, and why.",
+   "genres": [
+    "Crime",
+    "Thriller"
+   ],
+   "credit": "Public domain in the United States. From the Internet Archive: https://archive.org/details/D.o.a.VideoQualityUpgrade"
+  },
+  {
+   "id": "freeclassics:big-buck-bunny",
+   "slug": "big-buck-bunny",
+   "name": "Big Buck Bunny",
+   "year": 2008,
+   "runtime": 10,
+   "director": "Sacha Goedegebure",
+   "catalog": "blender",
+   "stream": "https://archive.org/download/BigBuckBunnyFULLHD60FPS/Big%20Buck%20Bunny%20-%20FULL%20HD%2060FPS.mp4",
+   "page": "https://studio.blender.org/films/big-buck-bunny/",
+   "license": "CC BY 3.0",
+   "quality": "1080p · 60 fps",
+   "host": "Internet Archive",
+   "description": "A gentle giant rabbit takes inventive revenge on three rodents who bully the small creatures of the forest.",
+   "genres": [
+    "Animation",
+    "Comedy"
+   ],
+   "credit": "© Blender Foundation | studio.blender.org — CC BY 3.0. https://studio.blender.org/films/big-buck-bunny/"
+  },
+  {
+   "id": "freeclassics:elephants-dream",
+   "slug": "elephants-dream",
+   "name": "Elephants Dream",
+   "year": 2006,
+   "runtime": 11,
+   "director": "Bassam Kurdali",
+   "catalog": "blender",
+   "stream": "https://download.blender.org/ED/elephantsdream-720-h264-st-aac.mov",
+   "page": "https://studio.blender.org/films/elephants-dream/",
+   "license": "CC BY 2.5",
+   "quality": "720p",
+   "host": "Blender Studio",
+   "description": "Two men explore a vast, surreal machine whose nature they understand in completely different ways.",
+   "genres": [
+    "Animation",
+    "Science Fiction"
+   ],
+   "credit": "© Blender Foundation | studio.blender.org — CC BY 2.5. https://studio.blender.org/films/elephants-dream/"
+  },
+  {
+   "id": "freeclassics:sintel",
+   "slug": "sintel",
+   "name": "Sintel",
+   "year": 2010,
+   "runtime": 15,
+   "director": "Colin Levy",
+   "catalog": "blender",
+   "stream": "https://download.blender.org/durian/movies/Sintel.2010.1080p.mkv",
+   "page": "https://studio.blender.org/films/sintel/",
+   "license": "CC BY 3.0",
+   "quality": "1080p",
+   "host": "Blender Studio",
+   "description": "A lone young woman crosses harsh lands in search of the baby dragon she raised, after it is taken from her.",
+   "genres": [
+    "Animation",
+    "Fantasy"
+   ],
+   "credit": "© Blender Foundation | studio.blender.org — CC BY 3.0. https://studio.blender.org/films/sintel/"
+  },
+  {
+   "id": "freeclassics:tears-of-steel",
+   "slug": "tears-of-steel",
+   "name": "Tears of Steel",
+   "year": 2012,
+   "runtime": 12,
+   "director": "Ian Hubert",
+   "catalog": "blender",
+   "stream": "https://archive.org/download/Tears-of-Steel/tears_of_steel_1080p.mkv",
+   "page": "https://studio.blender.org/films/tears-of-steel/",
+   "license": "CC BY 3.0",
+   "quality": "1080p",
+   "host": "Internet Archive",
+   "description": "In a future Amsterdam, scientists try to save the world from robots by reliving a painful breakup.",
+   "genres": [
+    "Science Fiction"
+   ],
+   "credit": "© Blender Foundation | studio.blender.org — CC BY 3.0. https://studio.blender.org/films/tears-of-steel/"
+  },
+  {
+   "id": "freeclassics:spring",
+   "slug": "spring",
+   "name": "Spring",
+   "year": 2019,
+   "runtime": 8,
+   "director": "Andy Goralczyk",
+   "catalog": "blender",
+   "stream": "https://archive.org/download/spring_blenderopenmovie/Spring%20-%20Blender%20Open%20Movie%20-%20YouTube.mkv",
+   "page": "https://studio.blender.org/films/spring/",
+   "license": "CC BY 4.0",
+   "quality": "HD",
+   "host": "Internet Archive",
+   "description": "A shepherd girl and her dog face ancient spirits to bring the cycle of life back to her land.",
+   "genres": [
+    "Animation",
+    "Fantasy"
+   ],
+   "credit": "© Blender Foundation | studio.blender.org — CC BY 4.0. https://studio.blender.org/films/spring/"
+  },
+  {
+   "id": "freeclassics:cosmos-laundromat",
+   "slug": "cosmos-laundromat",
+   "name": "Cosmos Laundromat",
+   "year": 2015,
+   "runtime": 12,
+   "director": "Mathieu Auvray",
+   "catalog": "blender",
+   "stream": "https://archive.org/download/CosmosLaundromatFirstCycle/Cosmos%20Laundromat%20-%20First%20Cycle%20%281080p%29.mp4",
+   "page": "https://studio.blender.org/films/cosmos-laundromat/",
+   "license": "CC BY 4.0",
+   "quality": "1080p",
+   "host": "Internet Archive",
+   "description": "A despairing sheep on a desolate island meets a salesman who offers him the chance to live other lives.",
+   "genres": [
+    "Animation",
+    "Comedy"
+   ],
+   "credit": "© Blender Foundation | studio.blender.org — CC BY 4.0. https://studio.blender.org/films/cosmos-laundromat/"
+  },
+  {
+   "id": "freeclassics:agent-327",
+   "slug": "agent-327",
+   "name": "Agent 327: Operation Barbershop",
+   "year": 2017,
+   "runtime": 4,
+   "director": "Colin Levy, Hjalti Hjálmarsson",
+   "catalog": "blender",
+   "stream": "https://archive.org/download/agent327operationbarbershop/agent327-1080.mp4",
+   "page": "https://studio.blender.org/films/agent-327/",
+   "license": "CC BY 4.0",
+   "quality": "1080p",
+   "host": "Internet Archive",
+   "description": "An undercover secret agent searches a barbershop for clues and runs into a deadly barber.",
+   "genres": [
+    "Animation",
+    "Action"
+   ],
+   "credit": "© Blender Foundation | studio.blender.org — CC BY 4.0. https://studio.blender.org/films/agent-327/"
+  },
+  {
+   "id": "freeclassics:sprite-fright",
+   "slug": "sprite-fright",
+   "name": "Sprite Fright",
+   "year": 2021,
+   "runtime": 10,
+   "director": "Matthew Luhn",
+   "catalog": "blender",
+   "stream": "https://archive.org/download/sprite-fright/Sprite%20Fright%20-%20Open%20Movie%20by%20Blender%20Studio-804p.mp4",
+   "page": "https://studio.blender.org/films/sprite-fright/",
+   "license": "CC BY 4.0",
+   "quality": "HD",
+   "host": "Internet Archive",
+   "description": "Rowdy teenagers on a forest trip anger the small mushroom folk who live there.",
+   "genres": [
+    "Animation",
+    "Horror",
+    "Comedy"
+   ],
+   "credit": "© Blender Foundation | studio.blender.org — CC BY 4.0. https://studio.blender.org/films/sprite-fright/"
+  },
+  {
+   "id": "freeclassics:charge",
+   "slug": "charge",
+   "name": "Charge",
+   "year": 2022,
+   "runtime": 4,
+   "director": "Hjalti Hjálmarsson",
+   "catalog": "blender",
+   "stream": "https://archive.org/download/charge-blender-open-movie-1608p/Charge%20-%20Blender%20Open%20Movie%201608p.mp4",
+   "page": "https://studio.blender.org/films/charge/",
+   "license": "CC BY 4.0",
+   "quality": "HD",
+   "host": "Internet Archive",
+   "description": "In a world short on energy, an old man defends his supply against a robotic security system.",
+   "genres": [
+    "Animation",
+    "Action"
+   ],
+   "credit": "© Blender Foundation | studio.blender.org — CC BY 4.0. https://studio.blender.org/films/charge/"
+  }
+ ]
+}

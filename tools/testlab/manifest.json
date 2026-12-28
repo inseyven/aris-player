@@ -1,0 +1,48 @@
+{
+    "aris": 1,
+    "id": "seyven.testlab",
+    "version": "1.0.0",
+    "name": { "en": "ARIS Test Lab", "es": "Laboratorio de pruebas" },
+    "description": {
+        "en": "Films, series and channels made to try ARIS: direct links, torrents, streams, broken links, subtitles, trailers, long catalogs and its own tab. Open films (Blender Foundation) and public test streams.",
+        "es": "Películas, series y canales hechos para probar ARIS: enlaces directos, torrents, directos, enlaces rotos, subtítulos, tráileres, catálogos largos y su propia pestaña. Películas libres (Blender Foundation) y directos públicos de prueba."
+    },
+    "author": "Seyven",
+    "icon": "icon.png",
+    "main": "main.js",
+    "resources": ["catalog", "meta", "stream", "subtitles"],
+    "types": ["movie", "series", "tv"],
+    "idPrefixes": ["lab:"],
+    "catalogs": [
+        { "type": "movie", "id": "cases", "name": { "en": "Test cases", "es": "Casos de prueba" },
+          "extra": [{ "name": "genre", "options": ["Direct", "Torrent", "Stream", "Broken", "Other"] }, { "name": "search" }] },
+        { "type": "series", "id": "series", "name": { "en": "Test series", "es": "Series de prueba" },
+          "extra": [{ "name": "search" }] },
+        { "type": "tv", "id": "channels", "name": { "en": "Test channels", "es": "Canales de prueba" } },
+        { "type": "movie", "id": "many", "name": { "en": "A long catalog", "es": "Un catálogo largo" },
+          "extra": [{ "name": "genre", "options": ["Drama", "Comedy", "Horror", "Science fiction", "Documentary", "Animation"] },
+                    { "name": "search" }, { "name": "skip" }] }
+    ],
+    "settings": [
+        { "key": "slow", "type": "toggle", "default": false,
+          "title": { "en": "Slow answers", "es": "Respuestas lentas" },
+          "description": { "en": "Its links take 6 seconds to come: to see ARIS waiting.",
+                           "es": "Sus enlaces tardan 6 segundos en llegar: para ver a ARIS esperando." } },
+        { "key": "quality", "type": "choice", "default": "all",
+          "title": { "en": "Versions of each film", "es": "Versiones de cada película" },
+          "options": [{ "value": "all", "title": { "en": "All", "es": "Todas" } },
+                      { "value": "direct", "title": { "en": "Direct links only", "es": "Solo enlaces directos" } },
+                      { "value": "torrent", "title": { "en": "Torrents only", "es": "Solo torrents" } }] },
+        { "key": "own", "type": "url",
+          "title": { "en": "A link of your own", "es": "Un enlace tuyo" },
+          "description": { "en": "A video (a file, or a stream) for the film “Your own link”.",
+                           "es": "Un vídeo (un archivo, o un directo) para la película «Tu enlace»." },
+          "placeholder": "https://…/video.mp4" }
+    ],
+    "permissions": {
+        "network": ["commondatastorage.googleapis.com", "download.blender.org", "test-streams.mux.dev",
+                    "devstreaming-cdn.apple.com", "setting:own"],
+        "localNetwork": true
+    },
+    "tab": { "accent": "#3E8E7E", "logo": "logo.png" }
+}

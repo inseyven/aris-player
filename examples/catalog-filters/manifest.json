@@ -1,0 +1,46 @@
+{
+  "aris": 1,
+  "id": "com.example.catalogs",
+  "version": "2.1.0",
+  "name": "Catalog Example",
+  "description": "How a catalog gets its search, its order, its filters and its pages in Aris.",
+  "author": "Example",
+  "main": "main.js",
+  "resources": ["catalog", "meta", "pages"],
+  "types": ["movie", "comic"],
+  "idPrefixes": ["example:"],
+  "catalogs": [
+    {
+      "type": "movie", "id": "all", "name": { "en": "All films", "es": "Todas las películas" },
+      "extra": [
+        { "name": "search" },
+        { "name": "sort", "default": "new", "options": [
+            { "value": "new",  "title": { "en": "Newest first", "es": "Nuevas primero" } },
+            { "value": "old",  "title": { "en": "Oldest first", "es": "Antiguas primero" } },
+            { "value": "name", "title": { "en": "By name",      "es": "Por nombre" } } ] },
+        { "name": "genre", "options": ["Comedy", "Drama", "Horror", "Mystery", "Romance"] },
+        { "name": "year" },
+        { "name": "skip" }
+      ]
+    },
+    {
+      "type": "comic", "id": "all", "name": { "en": "All comics", "es": "Todos los cómics" },
+      "extra": [
+        { "name": "search" },
+        { "name": "sort", "default": "new", "options": [
+            { "value": "new",  "title": { "en": "Newest first", "es": "Nuevos primero" } },
+            { "value": "old",  "title": { "en": "Oldest first", "es": "Antiguos primero" } },
+            { "value": "name", "title": { "en": "By name",      "es": "Por nombre" } } ] },
+        { "name": "genre", "options": ["Comedy", "Drama", "Horror", "Mystery", "Romance"], "optionsLimit": 3 },
+        { "name": "year" },
+        { "name": "status", "title": { "en": "Status", "es": "Estado" }, "options": [
+            { "value": "ongoing", "title": { "en": "Ongoing", "es": "En curso" } },
+            { "value": "done",    "title": { "en": "Finished", "es": "Terminado" } } ] },
+        { "name": "tag", "title": { "en": "Tags", "es": "Etiquetas" }, "custom": true, "optionsLimit": 5,
+          "options": ["school", "travel", "food"] },
+        { "name": "skip" }
+      ]
+    }
+  ],
+  "permissions": { "network": [] }
+}

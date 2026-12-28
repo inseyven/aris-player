@@ -1,0 +1,22 @@
+# ARIS Estrenos — your own add-on. See README.md.
+name = "aris-estrenos"
+main = "src/index.js"
+compatibility_date = "2025-07-01"
+
+# your films, sales and daily figures
+[[d1_databases]]
+binding = "DB"
+database_name = "aris-estrenos"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# every night: the day's viewing summed up, the single events deleted
+[triggers]
+crons = ["17 3 * * *"]
+
+[vars]
+# the name viewers see as the seller
+STUDIO_NAME = "My Films"
+# "sandbox" while you try it, "live" to sell
+PADDLE_ENV = "sandbox"
+# the currency of your prices (ISO 4217)
+CURRENCY = "EUR"

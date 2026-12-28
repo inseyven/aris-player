@@ -1,0 +1,54 @@
+Aris Player — Avisos de terceros / Third-party notices
+===============================================
+
+Aris Player © 2026 Seyven, GPL-3.0-or-later. Aris incluye los siguientes componentes de terceros, cada uno bajo su propia licencia. / Aris includes the following third-party components, each under its own licence.
+
+- Componente / Component — Licencia / Licence — Proyecto / Project
+- Qt 6 (Core, Gui, Widgets, Qml, Quick, OpenGL, Network) — LGPL-3.0 — https://www.qt.io
+- mpv / libmpv (libmpv-2.dll, Windows build from mpv-winbuild-cmake) — GPL-2.0-or-later (as built) — https://mpv.io · https://github.com/shinchiro/mpv-winbuild-cmake
+- FFmpeg (libavformat, libavcodec, libswscale, libavutil) — LGPL-2.1-or-later — https://ffmpeg.org
+- dav1d, OpenJPEG, libgsm (used by FFmpeg) — BSD-2-Clause / BSD-2-Clause / ISC-style — https://code.videolan.org/videolan/dav1d · https://www.openjpeg.org
+- libtorrent-rasterbar 2.0 — BSD-3-Clause — https://libtorrent.org
+- Boost — BSL-1.0 — https://www.boost.org
+- GnuTLS, Nettle, GMP — LGPL-2.1-or-later / LGPL-3.0-or-later — https://gnutls.org
+- libwebp — BSD-3-Clause — https://chromium.googlesource.com/webm/libwebp
+- SDL 3 (controllers only: joystick, gamepad, HIDAPI) — zlib — https://www.libsdl.org
+- Monocypher — CC0-1.0 / BSD-2-Clause — https://monocypher.org
+- Figtree, Bricolage Grotesque, Oswald (fonts) — SIL Open Font License 1.1 — https://fonts.google.com/specimen/Figtree · https://fonts.google.com/specimen/Bricolage+Grotesque · https://fonts.google.com/specimen/Oswald
+- Geist font — SIL Open Font License 1.1 — https://vercel.com/font
+- Comic Neue (font, © 2014-2016 Craig Rozynski) — SIL Open Font License 1.1 — https://comicneue.com
+- ONNX Runtime (C/C++ headers) — MIT — https://onnxruntime.ai
+- AMD FidelityFX Super Resolution, AMD CAS (mpv shaders) — MIT — https://gpuopen.com
+- ArtCNN — MIT — https://github.com/Artoriuz/ArtCNN
+- Anime4K — MIT (downscalers: public domain) — https://github.com/bloc97/Anime4K
+- Shaka Player 5.3 (the protected video's player) — Apache-2.0 — https://github.com/shaka-project/shaka-player
+- Microsoft WebView2 SDK (WebView2.h, WebView2Loader.dll) — BSD-3-Clause — https://www.nuget.org/packages/Microsoft.Web.WebView2
+
+Para el vídeo protegido (Windows), Aris usa el WebView2 de Microsoft Edge que ya trae Windows; no va incluido en Aris. / For protected video (Windows), Aris uses the Microsoft Edge WebView2 that comes with Windows; it is not included in Aris.
+
+Solo si se activa (Windows: Ajustes › Vídeo › Movimiento fluido: máxima calidad), Aris descarga de sus fuentes oficiales, comprobando cada archivo, estos componentes, que no van incluidos en Aris: / Only when turned on (Windows: Settings › Video › Smooth motion: best quality), Aris downloads these components from their official sources, checking each file; they are not included in Aris:
+- Python (embeddable package) — PSF-2.0 — https://www.python.org
+- VapourSynth — LGPL-2.1-or-later — https://www.vapoursynth.com
+- VapourSynth-RIFE-ncnn-Vulkan (plugin and RIFE model) — MIT — https://github.com/styler00dollar/VapourSynth-RIFE-ncnn-Vulkan
+- Microsoft Visual C++ runtime (via the msvc-runtime package) — Microsoft redistributable terms — https://pypi.org/project/msvc-runtime
+
+Solo si se pide (Leer › Traducir), Aris descarga de sus fuentes, comprobando cada archivo, estos componentes y modelos, que no van incluidos en Aris: / Only when asked for (Read › Translate), Aris downloads these components and models from their sources, checking each file; they are not included in Aris:
+- ONNX Runtime with DirectML — MIT — https://onnxruntime.ai
+- DirectML — Microsoft redistributable terms — https://www.nuget.org/packages/Microsoft.AI.DirectML
+- comic-text-detector — GPL-3.0 — https://github.com/dmMaze/comic-text-detector
+- manga-ocr — Apache-2.0 — https://github.com/kha-white/manga-ocr
+- PP-OCRv5 (PaddleOCR) — Apache-2.0 — https://github.com/PaddlePaddle/PaddleOCR
+- LaMa, fine-tuned on manga (AnimeMangaInpainting) — Apache-2.0 / MIT — https://github.com/advimman/lama · https://huggingface.co/dreMaz/AnimeMangaInpainting
+- llama.cpp (llama-server b13566, with LLVM OpenMP, Apache-2.0 with LLVM exceptions) — MIT — https://github.com/ggml-org/llama.cpp
+- Hy-MT2-1.8B (Tencent) — Apache-2.0 — https://huggingface.co/tencent/Hy-MT2-1.8B
+- Qwen3.5-4B (Alibaba) — Apache-2.0 — https://huggingface.co/Qwen/Qwen3.5-4B
+
+Código fuente. Aris se distribuye bajo la GPL-3.0-or-later (LICENSE.txt). Su código fuente completo, con la configuración de compilación, se publica junto a las descargas oficiales; el de cada componente está también en su proyecto. Si no lo encuentras, pídeselo al autor.
+
+Source code. Aris is distributed under GPL-3.0-or-later (LICENSE.txt). Its complete source code, with the build configuration, is published beside the official downloads; each component's is also on its project's page. If you cannot find it, ask the author.
+
+Los textos completos de las licencias están en las páginas de cada proyecto. / The full licence texts are on each project's page.
+
+
+
+Las marcas de otros productos y servicios pertenecen a sus propietarios. / Other product and service names are trademarks of their respective owners.

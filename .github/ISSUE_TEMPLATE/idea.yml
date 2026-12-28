@@ -1,0 +1,9 @@
+name: An idea · Una idea
+description: Something Aris could do · Algo que Aris podría hacer
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like, and when you would use it · Qué te gustaría y cuándo lo usarías
+    validations: {required: true}

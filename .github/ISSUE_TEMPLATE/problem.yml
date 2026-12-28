@@ -1,0 +1,28 @@
+name: Something goes wrong · Algo falla
+description: In English or Spanish, as you prefer · En español o en inglés, como prefieras
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not paste addresses of add-ons that hold a key of yours, nor pictures of your library.
+        No pegues direcciones de add-ons que lleven una clave tuya, ni capturas de tu biblioteca.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what you expected · Qué pasa y qué esperabas
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it again · Cómo repetirlo
+  - type: input
+    id: version
+    attributes:
+      label: Version of Aris · Versión de Aris
+      description: Settings › Advanced · Ajustes › Avanzado
+    validations: {required: true}
+  - type: input
+    id: machine
+    attributes:
+      label: Windows and graphics card · Windows y tarjeta gráfica

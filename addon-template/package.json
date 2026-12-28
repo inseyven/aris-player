@@ -1,0 +1,15 @@
+{
+  "name": "aris-estrenos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sell your films from your own ARIS add-on: Cloudflare Workers, Paddle and Mux.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

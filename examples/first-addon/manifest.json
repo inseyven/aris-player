@@ -1,0 +1,20 @@
+{
+  "aris": 1,
+  "id": "com.example.shorts",
+  "version": "1.0.0",
+  "name": { "en": "My Shorts", "es": "Mis cortos" },
+  "description": { "en": "Two films to learn with.", "es": "Dos películas para aprender." },
+  "author": "Your name",
+  "resources": ["catalog", "meta", "stream"],
+  "types": ["movie"],
+  "idPrefixes": ["shorts:"],
+  "catalogs": [
+    { "type": "movie", "id": "all", "name": { "en": "My Shorts", "es": "Mis cortos" }, "extra": [{ "name": "search" }] }
+  ],
+  "settings": [
+    { "key": "folder", "type": "url",
+      "title": { "en": "Where your films are", "es": "Dónde están tus películas" },
+      "placeholder": "http://127.0.0.1:8000/" }
+  ],
+  "permissions": { "network": ["setting:folder"], "localNetwork": true }
+}
