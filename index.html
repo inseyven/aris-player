@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-lang="es">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <title>Aris Player</title>
@@ -139,9 +139,10 @@ nav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding-block:18
 <dialog id="note" aria-label="Aviso legal / Legal notice"><div></div><button class="btn two" type="button"><span lang="es">Cerrar</span><span lang="en">Close</span></button></dialog>
 <script>{
 const root=document.documentElement,all=s=>[...document.querySelectorAll(s)];
-const say=l=>{root.dataset.lang=root.lang=l;try{localStorage.setItem('aris-lang',l)}catch{}};
-let l=(navigator.language||'es').toLowerCase().startsWith('es')?'es':'en';try{l=localStorage.getItem('aris-lang')||l}catch{}say(l==='en'?'en':'es');
-document.getElementById('lang').onclick=()=>say(root.dataset.lang==='es'?'en':'es');
+const say=l=>{root.dataset.lang=root.lang=l};
+// English, unless this browser chose Spanish here before
+try{if(localStorage.getItem('aris-page-lang')==='es')say('es')}catch{}
+document.getElementById('lang').onclick=()=>{const l=root.dataset.lang==='es'?'en':'es';say(l);try{localStorage.setItem('aris-page-lang',l)}catch{}};
 for(const b of all('.wall'))b.onclick=()=>{for(const x of all('.wall'))x.setAttribute('aria-pressed',x===b);for(const i of all('#shot img'))i.classList.toggle('on',i.dataset.shot===b.dataset.shot);for(const i of all('.back img'))i.classList.toggle('on',i.dataset.w===b.dataset.w)};
 const note=document.getElementById('note');
 document.getElementById('legal').onclick=async e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();try{const r=await fetch('legal.html');if(!r.ok)throw 0;const d=new DOMParser().parseFromString(await r.text(),'text/html');note.firstElementChild.replaceChildren(...d.querySelector('main').children);note.showModal()}catch{location.href='legal.html'}};
