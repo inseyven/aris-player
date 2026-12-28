@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/brand/ARIS-App.png" width="128" alt=""></p>
 <h1 align="center">Aris Player</h1>
 <p align="center">A cozy video and music player for Windows, with a reader for manga and comics.<br>Free, open source, no ads.</p>
-<p align="center"><a href="docs/README.md">Guides</a> · <a href="docs/en/first-addon.md">Make an add-on</a> · <a href="docs/en/box-office.md">Sell your films</a> · <a href="https://ko-fi.com/G2G21TWPA">Support it on Ko-fi</a></p>
+<p align="center"><a href="https://inseyven.github.io/aris-player/">Website</a> · <a href="docs/README.md">Guides</a> · <a href="docs/en/first-addon.md">Make an add-on</a> · <a href="docs/en/box-office.md">Sell your films</a> · <a href="https://ko-fi.com/G2G21TWPA">Support it on Ko-fi</a></p>
 
 <!-- pictures: docs/img (made with invented films; see tools/showcase) -->
 ![Home, on tinted glass over a dusk wallpaper](docs/img/en/home.webp)
