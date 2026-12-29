@@ -66,6 +66,15 @@ cuenta con su respaldo.
   vez al cerrar Aris.
 - *… › Exportar mi lista…* guarda una copia. También puede llevar claves.
 
+## Compartirlos
+
+Pásale a un amigo la **dirección** del add-on o su **archivo `.arise`**. Lo añade igual
+que tú, sin cuentas por ninguna de las dos partes.
+
+Mira antes la dirección: si configuraste el add-on en su página, puede llevar una clave
+tuya. Comparte entonces esa página, para que tu amigo lo configure con la suya. Lo mismo
+vale para una lista exportada, que guarda cada dirección tal cual.
+
 ## Qué puede ver un add-on
 
 - **`.arise`**: se ejecuta encerrado dentro de Aris. No ve tus archivos ni otros

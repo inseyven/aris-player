@@ -19,8 +19,10 @@
 - **Lets your wallpaper through.** Moods on paint cards, or one of your own, on
   tinted or clear glass. And a sober style with none of the drawings.
 - **On the TV.** Everything big, with a controller.
+- **Asks for no account.** No sign-up, no statistics: your library and your history
+  are kept on your computer.
 - **Grows with add-ons**, which Aris draws in its own way. It starts with none
-  turned on.
+  turned on. You can [share yours](docs/en/using-addons.md#sharing-them) with a friend.
 
 | | |
 |---|---|
@@ -109,8 +111,11 @@ cómic. Gratis, de código abierto y sin anuncios.
 - [Tu cartelera](docs/es/tu-cartelera.md): vende tus películas; Aris no se queda nada.
 - [Comparar monitores](docs/es/comparar-monitores.md) con el modo VS.
 
-**Lo que viene:** la versión para Mac está en camino y, después, el siguiente
-paso será poder vincular a Aris la VPN que ya tengas.
+Sin cuentas ni estadísticas: tu biblioteca y tu historial se guardan en tu
+ordenador. Y tus add-ons puedes [compartirlos](docs/es/usar-addons.md#compartirlos)
+con un amigo.
+
+**Lo que viene:** la versión para Mac está en camino.
 
 Aris Player lo hace una sola persona. Si te acompaña, puedes
 [ayudar a que siga](https://ko-fi.com/G2G21TWPA). No desbloquea nada: ya lo

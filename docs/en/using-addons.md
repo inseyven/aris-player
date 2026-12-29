@@ -66,6 +66,15 @@ them or endorsed by them.
   and it hides again when Aris closes.
 - *… › Export my list…* keeps a copy. It may carry keys too.
 
+## Sharing them
+
+Give a friend the add-on's **address** or its **`.arise` file**. They add it as you
+did, with no account on either side.
+
+Look at the address first: if you set the add-on up on its page, it may carry a key
+of yours. Share its page instead, so your friend sets it up with their own. The same
+goes for an exported list, which holds every address as it is.
+
 ## What an add-on can see
 
 - **`.arise`**: it runs closed off inside Aris. It sees none of your files or
