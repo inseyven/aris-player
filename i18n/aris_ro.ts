@@ -17,6 +17,69 @@
     </message>
 </context>
 <context>
+    <name>AddonAddNote</name>
+    <message>
+        <source>Add “%1”?</source>
+        <translation>Adaugi „%1”?</translation>
+    </message>
+    <message>
+        <source>Add an add-on</source>
+        <translation>Adaugă un add-on</translation>
+    </message>
+    <message>
+        <source>It runs inside Aris, closed off from your files and programs. It can only:</source>
+        <translation>Rulează în Aris, izolat de fișierele și programele tale. Poate doar:</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Anulează</translation>
+    </message>
+    <message>
+        <source>Add It</source>
+        <translation>Adaugă-l</translation>
+    </message>
+    <message>
+        <source>An add-on&apos;s address</source>
+        <translation>Adresa unui add-on</translation>
+    </message>
+    <message>
+        <source>Let it go: it is read here</source>
+        <translation>Lasă-l: se citește aici</translation>
+    </message>
+    <message>
+        <source>Paste its address, or drop its .arise file here</source>
+        <translation>Lipește adresa sau lasă aici fișierul .arise</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Adaugă</translation>
+    </message>
+    <message>
+        <source>Open its setup page</source>
+        <translation>Deschide pagina lui de configurare</translation>
+    </message>
+    <message>
+        <source>You have copied one</source>
+        <translation>Ai copiat unul</translation>
+    </message>
+    <message>
+        <source>Ready to use</source>
+        <translation>Gata de folosit</translation>
+    </message>
+    <message>
+        <source>.arise file…</source>
+        <translation>Fișier .arise…</translation>
+    </message>
+    <message>
+        <source>From a folder…</source>
+        <translation>Dintr-un folder…</translation>
+    </message>
+    <message>
+        <source>A list of mine…</source>
+        <translation>O listă de-a mea…</translation>
+    </message>
+</context>
+<context>
     <name>AddonAppPage</name>
     <message>
         <source>Add a tab or a folder</source>
@@ -391,7 +454,100 @@
     </message>
 </context>
 <context>
-    <name>AddonSetupPage</name>
+    <name>AddonNote</name>
+    <message>
+        <source>Version %1</source>
+        <translation>Versiunea %1</translation>
+    </message>
+    <message>
+        <source>of the web</source>
+        <translation>de pe web</translation>
+    </message>
+    <message>
+        <source>in development</source>
+        <translation>în dezvoltare</translation>
+    </message>
+    <message>
+        <source>from a file</source>
+        <translation>dintr-un fișier</translation>
+    </message>
+    <message>
+        <source>from Aris</source>
+        <translation>de la Aris</translation>
+    </message>
+    <message>
+        <source>Its rows in Discover</source>
+        <translation>Rândurile lui în Descoperă</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 din %2</translation>
+    </message>
+    <message>
+        <source>In Discover</source>
+        <translation>În Descoperă</translation>
+    </message>
+    <message>
+        <source>It says so itself</source>
+        <translation>O spune chiar el</translation>
+    </message>
+    <message>
+        <source>Kept in the drawer, out of sight</source>
+        <translation>În sertar, ferit de priviri</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Reia</translation>
+    </message>
+    <message>
+        <source>Turned on</source>
+        <translation>Activat</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Activat</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Dezactivat</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Elimină</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Setări</translation>
+    </message>
+</context>
+<context>
+    <name>AddonOffer</name>
+    <message>
+        <source>Added</source>
+        <translation>Adăugat</translation>
+    </message>
+    <message>
+        <source>Forget this folder</source>
+        <translation>Uită acest folder</translation>
+    </message>
+    <message>
+        <source>Delete its files</source>
+        <translation>Șterge-i fișierele</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Adaugă</translation>
+    </message>
+</context>
+<context>
+    <name>AddonPaper</name>
+    <message>
+        <source>Close</source>
+        <translation>Închide</translation>
+    </message>
+</context>
+<context>
+    <name>AddonRows</name>
     <message>
         <source>Films</source>
         <translation>Filme</translation>
@@ -411,6 +567,29 @@
     <message>
         <source>Comics</source>
         <translation>Benzi desenate</translation>
+    </message>
+    <message>
+        <source>Alt and the arrows move it</source>
+        <translation>Alt și săgețile îl mută</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Căutare</translation>
+    </message>
+</context>
+<context>
+    <name>AddonSetupPage</name>
+    <message>
+        <source>Films</source>
+        <translation>Filme</translation>
+    </message>
+    <message>
+        <source>Series</source>
+        <translation>Seriale</translation>
+    </message>
+    <message>
+        <source>TV</source>
+        <translation>TV</translation>
     </message>
     <message>
         <source>Pages to read</source>
@@ -465,16 +644,8 @@
         <translation>În Descoperă</translation>
     </message>
     <message>
-        <source>Its catalogs</source>
-        <translation>Cataloagele lui</translation>
-    </message>
-    <message>
         <source>Where it shows its works: in Read.</source>
         <translation>Unde își arată lucrările: în Citește.</translation>
-    </message>
-    <message>
-        <source>Where they show: turning one off takes it out of Home and Discover, not out of the add-on.</source>
-        <translation>Unde apar: oprirea unuia îl scoate din Acasă și Descoperă, nu din add-on.</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -535,6 +706,64 @@
     <message>
         <source>What you look for in it and what of it you open. Your library, what you watch through other add-ons and your history stay in Aris.</source>
         <translation>Ce cauți în el și ce deschizi de la el. Biblioteca ta, ce vezi prin alte add-on-uri și istoricul tău rămân în Aris.</translation>
+    </message>
+    <message>
+        <source>It asks for nothing: it is ready as it is.</source>
+        <translation>Nu cere nimic: e gata așa cum e.</translation>
+    </message>
+    <message>
+        <source>Its rows in Discover</source>
+        <translation>Rândurile lui în Descoperă</translation>
+    </message>
+    <message>
+        <source>In the order you put them, by their dots. One turned off leaves Home and Discover, not the add-on.</source>
+        <translation>În ordinea pe care le-o dai, trăgând de puncte. Unul oprit iese din Acasă și Descoperă, nu din add-on.</translation>
+    </message>
+    <message>
+        <source>Off: it still plays and is searched, but shows no rows.</source>
+        <translation>Oprit: încă redă și apare în căutare, dar fără rânduri.</translation>
+    </message>
+    <message>
+        <source>It says so itself</source>
+        <translation>O spune chiar el</translation>
+    </message>
+    <message>
+        <source>Kept in the drawer, out of sight</source>
+        <translation>În sertar, ferit de priviri</translation>
+    </message>
+</context>
+<context>
+    <name>AddonSlip</name>
+    <message>
+        <source>Alt and the arrows move it</source>
+        <translation>Alt și săgețile îl mută</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Reia</translation>
+    </message>
+</context>
+<context>
+    <name>AddonStall</name>
+    <message>
+        <source>Options of “%1”</source>
+        <translation>Opțiuni pentru „%1”</translation>
+    </message>
+    <message>
+        <source>New group</source>
+        <translation>Grup nou</translation>
+    </message>
+    <message>
+        <source>Put up another stall</source>
+        <translation>Ridică încă o tarabă</translation>
+    </message>
+    <message>
+        <source>Let it go here</source>
+        <translation>Lasă-l aici</translation>
+    </message>
+    <message>
+        <source>Paste an address or drop an .arise</source>
+        <translation>Lipește o adresă sau lasă un .arise</translation>
     </message>
 </context>
 <context>
@@ -1058,40 +1287,12 @@
         <translation>„%1” a fost adăugat. Cataloagele lui sunt în Descoperă.</translation>
     </message>
     <message>
-        <source>1 add-on</source>
-        <translation>1 add-on</translation>
-    </message>
-    <message>
-        <source>%1 add-ons</source>
-        <translation>%1 add-on-uri</translation>
-    </message>
-    <message>
         <source>Add-ons</source>
         <translation>Add-on-uri</translation>
     </message>
     <message>
-        <source>An add-on&apos;s address</source>
-        <translation>Adresa unui add-on</translation>
-    </message>
-    <message>
-        <source>Paste an add-on&apos;s address (…/manifest.json)</source>
-        <translation>Lipește adresa unui add-on (…/manifest.json)</translation>
-    </message>
-    <message>
         <source>Add</source>
         <translation>Adaugă</translation>
-    </message>
-    <message>
-        <source>Add the one you copied</source>
-        <translation>Adaugă-l pe cel copiat</translation>
-    </message>
-    <message>
-        <source>Open its setup page</source>
-        <translation>Deschide pagina lui de configurare</translation>
-    </message>
-    <message>
-        <source>An add-on is a web service with catalogs, and with links to play or pages to read. Paste one&apos;s address above: its films and series come into Discover, its manga and comics into Read.</source>
-        <translation>Un add-on este un serviciu web cu cataloage și cu linkuri de redat sau pagini de citit. Lipește adresa lui mai sus: filmele și serialele lui ajung în Descoperă, manga și benzile desenate în Citește.</translation>
     </message>
     <message>
         <source>To Watch</source>
@@ -1142,40 +1343,12 @@
         <translation>Cântărește împreună imaginea, câți oameni o partajează și dimensiunea: calitate bună care pornește repede, fără fișiere uriașe.</translation>
     </message>
     <message>
-        <source>Import…</source>
-        <translation>Importă…</translation>
-    </message>
-    <message>
-        <source>Export…</source>
-        <translation>Exportă…</translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation>Dezactivat</translation>
     </message>
     <message>
-        <source>Links to play, for the films and series of the others</source>
-        <translation>Linkuri de redare pentru filmele și serialele celorlalte</translation>
-    </message>
-    <message>
-        <source>On</source>
-        <translation>Activat</translation>
-    </message>
-    <message>
         <source>More</source>
         <translation>Mai mult</translation>
-    </message>
-    <message>
-        <source>Turned on</source>
-        <translation>Activat</translation>
-    </message>
-    <message>
-        <source>In Discover</source>
-        <translation>În Descoperă</translation>
-    </message>
-    <message>
-        <source>A tab in Video</source>
-        <translation>Filă în Video</translation>
     </message>
     <message>
         <source>Pages to read</source>
@@ -1202,18 +1375,6 @@
         <translation>Subtitrări</translation>
     </message>
     <message>
-        <source>1 catalog</source>
-        <translation>1 catalog</translation>
-    </message>
-    <message>
-        <source>%1 catalogs</source>
-        <translation>%1 cataloage</translation>
-    </message>
-    <message>
-        <source>Search</source>
-        <translation>Căutare</translation>
-    </message>
-    <message>
         <source>The ones turned on (%1)</source>
         <translation>Cele activate (%1)</translation>
     </message>
@@ -1230,48 +1391,12 @@
         <translation>Mută în jos</translation>
     </message>
     <message>
-        <source>Settings…</source>
-        <translation>Setări…</translation>
-    </message>
-    <message>
-        <source>Set it up again…</source>
-        <translation>Configurează-l din nou…</translation>
-    </message>
-    <message>
         <source>Remove</source>
         <translation>Elimină</translation>
     </message>
     <message>
-        <source>Set up</source>
-        <translation>Configurează</translation>
-    </message>
-    <message>
         <source>“%1” read again from its folder.</source>
         <translation>„%1” a fost citit din nou din folderul lui.</translation>
-    </message>
-    <message>
-        <source>From a folder…</source>
-        <translation>Dintr-un folder…</translation>
-    </message>
-    <message>
-        <source>Ready to add</source>
-        <translation>Gata de adăugat</translation>
-    </message>
-    <message>
-        <source>In development</source>
-        <translation>În dezvoltare</translation>
-    </message>
-    <message>
-        <source>Forget this folder</source>
-        <translation>Uită acest folder</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Anulează</translation>
-    </message>
-    <message>
-        <source>Add It</source>
-        <translation>Adaugă-l</translation>
     </message>
     <message>
         <source>That file was not installed: %1</source>
@@ -1288,18 +1413,6 @@
     <message>
         <source>“%1” installed again from its file.</source>
         <translation>„%1” reinstalat din fișierul lui.</translation>
-    </message>
-    <message>
-        <source>From a file…</source>
-        <translation>Dintr-un fișier…</translation>
-    </message>
-    <message>
-        <source>From a file</source>
-        <translation>Dintr-un fișier</translation>
-    </message>
-    <message>
-        <source>Delete its files</source>
-        <translation>Șterge-i fișierele</translation>
     </message>
     <message>
         <source>Safe mode</source>
@@ -1322,18 +1435,6 @@
         <translation>Pauză</translation>
     </message>
     <message>
-        <source>Turn Back On</source>
-        <translation>Pornește din nou</translation>
-    </message>
-    <message>
-        <source>Open Its Page</source>
-        <translation>Deschide pagina lui</translation>
-    </message>
-    <message>
-        <source>Mark as NSFW</source>
-        <translation>Marchează ca NSFW</translation>
-    </message>
-    <message>
         <source>The folder of an Aris add-on</source>
         <translation>Folderul unui add-on Aris</translation>
     </message>
@@ -1346,14 +1447,6 @@
         <translation>Fișierul unui add-on Aris</translation>
     </message>
     <message>
-        <source>Install an Aris add-on from its file (.arise, or a .zip of its folder)</source>
-        <translation>Instalează un add-on Aris din fișierul lui (.arise sau un .zip al folderului)</translation>
-    </message>
-    <message>
-        <source>Add an Aris add-on you are making, read from its folder (for developers)</source>
-        <translation>Adaugă un add-on Aris la care lucrezi, citit din folderul lui (pentru dezvoltatori)</translation>
-    </message>
-    <message>
         <source>Your Aris add-ons are paused</source>
         <translation>Add-on-urile tale Aris sunt în pauză</translation>
     </message>
@@ -1362,24 +1455,156 @@
         <translation>%1 lucra când Aris a încetat să răspundă: lasă-l la final.</translation>
     </message>
     <message>
-        <source>From Aris</source>
-        <translation>De la Aris</translation>
-    </message>
-    <message>
-        <source>It runs inside Aris, closed off from your files and programs. It can only:</source>
-        <translation>Rulează în Aris, izolat de fișierele și programele tale. Poate doar:</translation>
-    </message>
-    <message>
-        <source>What you watch and read online comes through them. %1 starts with none, and keeps what you watch to itself.</source>
-        <translation>Ce vezi și citești online vine prin ele. %1 pornește fără niciunul și păstrează pentru sine ce vezi.</translation>
-    </message>
-    <message>
-        <source>%1 starts with no add-ons and draws it all; an add-on sees what you look for and play. Stremio is a trademark of Smart Code OOD; %1 is not affiliated with it.</source>
-        <translation>%1 pornește fără add-on-uri și le desenează pe toate; un add-on vede ce cauți și ce redai. Stremio este o marcă comercială a Smart Code OOD; %1 nu este afiliat cu aceasta.</translation>
-    </message>
-    <message>
         <source>Put it first</source>
         <translation>Pune-l primul</translation>
+    </message>
+    <message>
+        <source>Films, series and channels. They come into Discover and the search.</source>
+        <translation>Filme, seriale și canale. Apar în Descoperă și în căutare.</translation>
+    </message>
+    <message>
+        <source>Manga and comics. They come into Read, beside your own files.</source>
+        <translation>Manga și benzi desenate. Apar în Citește, lângă fișierele tale.</translation>
+    </message>
+    <message>
+        <source>They complete the others: where to watch it, and with which subtitles.</source>
+        <translation>Le completează pe celelalte: de unde să vezi și cu ce subtitrări.</translation>
+    </message>
+    <message>
+        <source>Bring here the ones you want together.</source>
+        <translation>Adu aici ce vrei să stea împreună.</translation>
+    </message>
+    <message>
+        <source>“%1” says itself that it is NSFW: it stays in its drawer.</source>
+        <translation>„%1” spune chiar el că este NSFW: rămâne în sertarul lui.</translation>
+    </message>
+    <message>
+        <source>Its name</source>
+        <translation>Numele</translation>
+    </message>
+    <message>
+        <source>New group</source>
+        <translation>Grup nou</translation>
+    </message>
+    <message>
+        <source>Another stall</source>
+        <translation>Încă o tarabă</translation>
+    </message>
+    <message>
+        <source>Free Classics</source>
+        <translation>Clasice gratuite</translation>
+    </message>
+    <message>
+        <source>Films in the public domain, to watch now</source>
+        <translation>Filme din domeniul public, de văzut acum</translation>
+    </message>
+    <message>
+        <source>%1 comes with none on.</source>
+        <translation>%1 vine fără niciunul pornit.</translation>
+    </message>
+    <message>
+        <source>The one on top goes first: in Discover, and when Aris asks.</source>
+        <translation>Cel de sus e primul: în Descoperă și când întreabă Aris.</translation>
+    </message>
+    <message>
+        <source>On Play: %1</source>
+        <translation>La Play: %1</translation>
+    </message>
+    <message>
+        <source>Open the drawer</source>
+        <translation>Deschide sertarul</translation>
+    </message>
+    <message>
+        <source>Shut the drawer</source>
+        <translation>Închide sertarul</translation>
+    </message>
+    <message>
+        <source>Drag here the ones you want out of sight. They stay out of Discover, Home and the search until you press NSFW.</source>
+        <translation>Trage aici ce nu vrei la vedere. Nu apar în Descoperă, Acasă și căutare până nu apeși NSFW.</translation>
+    </message>
+    <message>
+        <source>Do you make your own?</source>
+        <translation>Îți faci propriile add-on-uri?</translation>
+    </message>
+    <message>
+        <source>Two files are enough. The guide takes you to the first one in ten minutes.</source>
+        <translation>Ajung două fișiere. Ghidul te duce la primul în zece minute.</translation>
+    </message>
+    <message>
+        <source>Read the guide</source>
+        <translation>Citește ghidul</translation>
+    </message>
+    <message>
+        <source>Open its folder…</source>
+        <translation>Deschide dosarul lui…</translation>
+    </message>
+    <message>
+        <source>An add-on sees what you look for in it and what of it you open. Stremio is a trademark of Smart Code OOD; %1 is not affiliated with it.</source>
+        <translation>Un add-on vede ce cauți în el și ce deschizi din el. Stremio este o marcă Smart Code OOD; %1 nu este afiliat cu ea.</translation>
+    </message>
+    <message>
+        <source>Import a list…</source>
+        <translation>Importă o listă…</translation>
+    </message>
+    <message>
+        <source>Export my list…</source>
+        <translation>Exportă lista mea…</translation>
+    </message>
+    <message>
+        <source>One of mine, from its folder…</source>
+        <translation>Unul de-al meu, din dosarul lui…</translation>
+    </message>
+    <message>
+        <source>How to make one</source>
+        <translation>Cum faci unul</translation>
+    </message>
+    <message>
+        <source>Rename…</source>
+        <translation>Redenumește…</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Redenumește</translation>
+    </message>
+    <message>
+        <source>Move before</source>
+        <translation>Mută înainte</translation>
+    </message>
+    <message>
+        <source>Move after</source>
+        <translation>Mută după</translation>
+    </message>
+    <message>
+        <source>Turn all on</source>
+        <translation>Pornește-le pe toate</translation>
+    </message>
+    <message>
+        <source>Turn all off</source>
+        <translation>Oprește-le pe toate</translation>
+    </message>
+    <message>
+        <source>Undo the group</source>
+        <translation>Desfă grupul</translation>
+    </message>
+    <message>
+        <source>Take the stall down</source>
+        <translation>Strânge taraba</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Setări</translation>
+    </message>
+    <message>
+        <source>To “%1”</source>
+        <translation>La „%1”</translation>
+    </message>
+    <message>
+        <source>To the NSFW drawer</source>
+        <translation>În sertarul NSFW</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Creează</translation>
     </message>
 </context>
 <context>
@@ -16257,6 +16482,30 @@
     <message>
         <source>Aris finds the VPN you already have connected and sends torrents only through it. If it disconnects, they stop at once. Turn it on in Settings › Network &amp; Streaming.</source>
         <translation>Aris găsește VPN-ul pe care îl ai deja conectat și trimite torrentele doar prin el. Dacă se deconectează, se opresc imediat. Se activează în Setări › Rețea și streaming.</translation>
+    </message>
+    <message>
+        <source>Your add-ons, on stalls</source>
+        <translation>Add-on-urile tale, pe tarabe</translation>
+    </message>
+    <message>
+        <source>Take one and drop it where you want it, or put up a stall of your own. The one on top goes first in Discover.</source>
+        <translation>Ia unul și lasă-l unde vrei sau ridică o tarabă a ta. Cel de sus apare primul în Descoperă.</translation>
+    </message>
+    <message>
+        <source>A drawer for NSFW</source>
+        <translation>Un sertar pentru NSFW</translation>
+    </message>
+    <message>
+        <source>At the foot of the page. It opens with a click, and also when you drag an add-on over it.</source>
+        <translation>În josul paginii. Se deschide cu un clic și atunci când tragi un add-on peste el.</translation>
+    </message>
+    <message>
+        <source>Each one with its page</source>
+        <translation>Fiecare cu pagina lui</translation>
+    </message>
+    <message>
+        <source>Its settings, and its rows in Discover in the order you like. And to add one, a single note: its address or its .arise file.</source>
+        <translation>Setările lui și rândurile din Descoperă în ordinea dorită. Iar ca să adaugi unul, o singură notă: adresa sau fișierul .arise.</translation>
     </message>
 </context>
 <context>

@@ -17,6 +17,69 @@
     </message>
 </context>
 <context>
+    <name>AddonAddNote</name>
+    <message>
+        <source>Add “%1”?</source>
+        <translation>Adicionar “%1”?</translation>
+    </message>
+    <message>
+        <source>Add an add-on</source>
+        <translation>Adicionar um add-on</translation>
+    </message>
+    <message>
+        <source>It runs inside Aris, closed off from your files and programs. It can only:</source>
+        <translation>Funciona dentro do Aris, isolado dos teus ficheiros e programas. Só pode:</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Add It</source>
+        <translation>Adicionar</translation>
+    </message>
+    <message>
+        <source>An add-on&apos;s address</source>
+        <translation>Endereço de um add-on</translation>
+    </message>
+    <message>
+        <source>Let it go: it is read here</source>
+        <translation>Largue-o: é lido aqui</translation>
+    </message>
+    <message>
+        <source>Paste its address, or drop its .arise file here</source>
+        <translation>Cole o endereço ou largue aqui o ficheiro .arise</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Adicionar</translation>
+    </message>
+    <message>
+        <source>Open its setup page</source>
+        <translation>Abrir a página de configuração</translation>
+    </message>
+    <message>
+        <source>You have copied one</source>
+        <translation>Copiou um</translation>
+    </message>
+    <message>
+        <source>Ready to use</source>
+        <translation>Prontos a usar</translation>
+    </message>
+    <message>
+        <source>.arise file…</source>
+        <translation>Ficheiro .arise…</translation>
+    </message>
+    <message>
+        <source>From a folder…</source>
+        <translation>De uma pasta…</translation>
+    </message>
+    <message>
+        <source>A list of mine…</source>
+        <translation>Uma lista minha…</translation>
+    </message>
+</context>
+<context>
     <name>AddonAppPage</name>
     <message>
         <source>Add a tab or a folder</source>
@@ -390,7 +453,100 @@
     </message>
 </context>
 <context>
-    <name>AddonSetupPage</name>
+    <name>AddonNote</name>
+    <message>
+        <source>Version %1</source>
+        <translation>Versão %1</translation>
+    </message>
+    <message>
+        <source>of the web</source>
+        <translation>da web</translation>
+    </message>
+    <message>
+        <source>in development</source>
+        <translation>em desenvolvimento</translation>
+    </message>
+    <message>
+        <source>from a file</source>
+        <translation>de um ficheiro</translation>
+    </message>
+    <message>
+        <source>from Aris</source>
+        <translation>do Aris</translation>
+    </message>
+    <message>
+        <source>Its rows in Discover</source>
+        <translation>As suas filas em Descobrir</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 de %2</translation>
+    </message>
+    <message>
+        <source>In Discover</source>
+        <translation>Em Descobrir</translation>
+    </message>
+    <message>
+        <source>It says so itself</source>
+        <translation>É ele próprio que o diz</translation>
+    </message>
+    <message>
+        <source>Kept in the drawer, out of sight</source>
+        <translation>Na gaveta, fora da vista</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Retomar</translation>
+    </message>
+    <message>
+        <source>Turned on</source>
+        <translation>Ativado</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Ativado</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desativado</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Remover</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Definições</translation>
+    </message>
+</context>
+<context>
+    <name>AddonOffer</name>
+    <message>
+        <source>Added</source>
+        <translation>Adicionado</translation>
+    </message>
+    <message>
+        <source>Forget this folder</source>
+        <translation>Esquecer esta pasta</translation>
+    </message>
+    <message>
+        <source>Delete its files</source>
+        <translation>Apagar os seus ficheiros</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Adicionar</translation>
+    </message>
+</context>
+<context>
+    <name>AddonPaper</name>
+    <message>
+        <source>Close</source>
+        <translation>Fechar</translation>
+    </message>
+</context>
+<context>
+    <name>AddonRows</name>
     <message>
         <source>Films</source>
         <translation>Filmes</translation>
@@ -410,6 +566,29 @@
     <message>
         <source>Comics</source>
         <translation>Banda desenhada</translation>
+    </message>
+    <message>
+        <source>Alt and the arrows move it</source>
+        <translation>Alt e as setas movem-no</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Pesquisar</translation>
+    </message>
+</context>
+<context>
+    <name>AddonSetupPage</name>
+    <message>
+        <source>Films</source>
+        <translation>Filmes</translation>
+    </message>
+    <message>
+        <source>Series</source>
+        <translation>Séries</translation>
+    </message>
+    <message>
+        <source>TV</source>
+        <translation>TV</translation>
     </message>
     <message>
         <source>Pages to read</source>
@@ -464,16 +643,8 @@
         <translation>Em Descobrir</translation>
     </message>
     <message>
-        <source>Its catalogs</source>
-        <translation>Os seus catálogos</translation>
-    </message>
-    <message>
         <source>Where it shows its works: in Read.</source>
         <translation>Onde mostra as suas obras: em Ler.</translation>
-    </message>
-    <message>
-        <source>Where they show: turning one off takes it out of Home and Discover, not out of the add-on.</source>
-        <translation>Onde aparecem: desligar um tira-o do Início e de Descobrir, não do add-on.</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -534,6 +705,64 @@
     <message>
         <source>What you look for in it and what of it you open. Your library, what you watch through other add-ons and your history stay in Aris.</source>
         <translation>O que procuras nele e o que dele abres. A tua biblioteca, o que vês com outros add-ons e o teu histórico ficam no Aris.</translation>
+    </message>
+    <message>
+        <source>It asks for nothing: it is ready as it is.</source>
+        <translation>Não pede nada: está pronto assim.</translation>
+    </message>
+    <message>
+        <source>Its rows in Discover</source>
+        <translation>As suas filas em Descobrir</translation>
+    </message>
+    <message>
+        <source>In the order you put them, by their dots. One turned off leaves Home and Discover, not the add-on.</source>
+        <translation>Na ordem que lhes der, pelos pontos. Uma desligada sai de Início e Descobrir, não do add-on.</translation>
+    </message>
+    <message>
+        <source>Off: it still plays and is searched, but shows no rows.</source>
+        <translation>Desligado: continua a reproduzir e na pesquisa, mas sem filas.</translation>
+    </message>
+    <message>
+        <source>It says so itself</source>
+        <translation>É ele próprio que o diz</translation>
+    </message>
+    <message>
+        <source>Kept in the drawer, out of sight</source>
+        <translation>Na gaveta, fora da vista</translation>
+    </message>
+</context>
+<context>
+    <name>AddonSlip</name>
+    <message>
+        <source>Alt and the arrows move it</source>
+        <translation>Alt e as setas movem-no</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Retomar</translation>
+    </message>
+</context>
+<context>
+    <name>AddonStall</name>
+    <message>
+        <source>Options of “%1”</source>
+        <translation>Opções de “%1”</translation>
+    </message>
+    <message>
+        <source>New group</source>
+        <translation>Novo grupo</translation>
+    </message>
+    <message>
+        <source>Put up another stall</source>
+        <translation>Montar outra banca</translation>
+    </message>
+    <message>
+        <source>Let it go here</source>
+        <translation>Largue-o aqui</translation>
+    </message>
+    <message>
+        <source>Paste an address or drop an .arise</source>
+        <translation>Cole um endereço ou largue um .arise</translation>
     </message>
 </context>
 <context>
@@ -1051,40 +1280,12 @@
         <translation>“%1” foi adicionado. Os catálogos estão em Descobrir.</translation>
     </message>
     <message>
-        <source>1 add-on</source>
-        <translation>1 add-on</translation>
-    </message>
-    <message>
-        <source>%1 add-ons</source>
-        <translation>%1 add-ons</translation>
-    </message>
-    <message>
         <source>Add-ons</source>
         <translation>Add-ons</translation>
     </message>
     <message>
-        <source>An add-on&apos;s address</source>
-        <translation>Endereço de um add-on</translation>
-    </message>
-    <message>
-        <source>Paste an add-on&apos;s address (…/manifest.json)</source>
-        <translation>Cola o endereço de um add-on (…/manifest.json)</translation>
-    </message>
-    <message>
         <source>Add</source>
         <translation>Adicionar</translation>
-    </message>
-    <message>
-        <source>Add the one you copied</source>
-        <translation>Adicionar o que copiaste</translation>
-    </message>
-    <message>
-        <source>Open its setup page</source>
-        <translation>Abrir a página de configuração</translation>
-    </message>
-    <message>
-        <source>An add-on is a web service with catalogs, and with links to play or pages to read. Paste one&apos;s address above: its films and series come into Discover, its manga and comics into Read.</source>
-        <translation>Um add-on é um serviço web com catálogos, e com ligações para reproduzir ou páginas para ler. Cola o endereço acima: os filmes e séries chegam a Descobrir, os mangás e banda desenhada a Ler.</translation>
     </message>
     <message>
         <source>To Watch</source>
@@ -1135,40 +1336,12 @@
         <translation>Pondera a imagem, quantas pessoas partilham e o tamanho em conjunto: boa qualidade que começa bem, sem ficheiros enormes.</translation>
     </message>
     <message>
-        <source>Import…</source>
-        <translation>Importar…</translation>
-    </message>
-    <message>
-        <source>Export…</source>
-        <translation>Exportar…</translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation>Desativado</translation>
     </message>
     <message>
-        <source>Links to play, for the films and series of the others</source>
-        <translation>Links para reproduzir os filmes e séries dos outros</translation>
-    </message>
-    <message>
-        <source>On</source>
-        <translation>Ativado</translation>
-    </message>
-    <message>
         <source>More</source>
         <translation>Mais</translation>
-    </message>
-    <message>
-        <source>Turned on</source>
-        <translation>Ativado</translation>
-    </message>
-    <message>
-        <source>In Discover</source>
-        <translation>Em Descobrir</translation>
-    </message>
-    <message>
-        <source>A tab in Video</source>
-        <translation>Separador em Vídeo</translation>
     </message>
     <message>
         <source>Pages to read</source>
@@ -1195,18 +1368,6 @@
         <translation>Legendas</translation>
     </message>
     <message>
-        <source>1 catalog</source>
-        <translation>1 catálogo</translation>
-    </message>
-    <message>
-        <source>%1 catalogs</source>
-        <translation>%1 catálogos</translation>
-    </message>
-    <message>
-        <source>Search</source>
-        <translation>Pesquisar</translation>
-    </message>
-    <message>
         <source>The ones turned on (%1)</source>
         <translation>Os ativados (%1)</translation>
     </message>
@@ -1223,48 +1384,12 @@
         <translation>Mover para baixo</translation>
     </message>
     <message>
-        <source>Settings…</source>
-        <translation>Definições…</translation>
-    </message>
-    <message>
-        <source>Set it up again…</source>
-        <translation>Configurar novamente…</translation>
-    </message>
-    <message>
         <source>Remove</source>
         <translation>Remover</translation>
     </message>
     <message>
-        <source>Set up</source>
-        <translation>Configurar</translation>
-    </message>
-    <message>
         <source>“%1” read again from its folder.</source>
         <translation>“%1” lido de novo da sua pasta.</translation>
-    </message>
-    <message>
-        <source>From a folder…</source>
-        <translation>De uma pasta…</translation>
-    </message>
-    <message>
-        <source>Ready to add</source>
-        <translation>Prontos a adicionar</translation>
-    </message>
-    <message>
-        <source>In development</source>
-        <translation>Em desenvolvimento</translation>
-    </message>
-    <message>
-        <source>Forget this folder</source>
-        <translation>Esquecer esta pasta</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Cancelar</translation>
-    </message>
-    <message>
-        <source>Add It</source>
-        <translation>Adicionar</translation>
     </message>
     <message>
         <source>That file was not installed: %1</source>
@@ -1281,18 +1406,6 @@
     <message>
         <source>“%1” installed again from its file.</source>
         <translation>«%1» instalado de novo a partir do seu ficheiro.</translation>
-    </message>
-    <message>
-        <source>From a file…</source>
-        <translation>De um ficheiro…</translation>
-    </message>
-    <message>
-        <source>From a file</source>
-        <translation>De um ficheiro</translation>
-    </message>
-    <message>
-        <source>Delete its files</source>
-        <translation>Apagar os seus ficheiros</translation>
     </message>
     <message>
         <source>Safe mode</source>
@@ -1315,18 +1428,6 @@
         <translation>Em pausa</translation>
     </message>
     <message>
-        <source>Turn Back On</source>
-        <translation>Voltar a ligar</translation>
-    </message>
-    <message>
-        <source>Open Its Page</source>
-        <translation>Abrir a sua página</translation>
-    </message>
-    <message>
-        <source>Mark as NSFW</source>
-        <translation>Marcar como NSFW</translation>
-    </message>
-    <message>
         <source>The folder of an Aris add-on</source>
         <translation>A pasta de um add-on do Aris</translation>
     </message>
@@ -1339,14 +1440,6 @@
         <translation>O ficheiro de um add-on do Aris</translation>
     </message>
     <message>
-        <source>Install an Aris add-on from its file (.arise, or a .zip of its folder)</source>
-        <translation>Instalar um add-on do Aris a partir do seu ficheiro (.arise, ou um .zip da sua pasta)</translation>
-    </message>
-    <message>
-        <source>Add an Aris add-on you are making, read from its folder (for developers)</source>
-        <translation>Adiciona um add-on do Aris que estejas a criar, lido da sua pasta (para programadores)</translation>
-    </message>
-    <message>
         <source>Your Aris add-ons are paused</source>
         <translation>Os teus add-ons do Aris estão em pausa</translation>
     </message>
@@ -1355,24 +1448,156 @@
         <translation>%1 estava a trabalhar quando o Aris deixou de responder: deixa-o para o fim.</translation>
     </message>
     <message>
-        <source>From Aris</source>
-        <translation>Do Aris</translation>
-    </message>
-    <message>
-        <source>It runs inside Aris, closed off from your files and programs. It can only:</source>
-        <translation>Funciona dentro do Aris, isolado dos teus ficheiros e programas. Só pode:</translation>
-    </message>
-    <message>
-        <source>What you watch and read online comes through them. %1 starts with none, and keeps what you watch to itself.</source>
-        <translation>O que vês e lês online chega através deles. %1 começa sem nenhum e guarda para si o que vês.</translation>
-    </message>
-    <message>
-        <source>%1 starts with no add-ons and draws it all; an add-on sees what you look for and play. Stremio is a trademark of Smart Code OOD; %1 is not affiliated with it.</source>
-        <translation>%1 começa sem add-ons e desenha tudo; um add-on vê o que procuras e reproduzes. Stremio é uma marca comercial da Smart Code OOD; %1 não tem qualquer afiliação com ela.</translation>
-    </message>
-    <message>
         <source>Put it first</source>
         <translation>Pôr em primeiro</translation>
+    </message>
+    <message>
+        <source>Films, series and channels. They come into Discover and the search.</source>
+        <translation>Filmes, séries e canais. Aparecem em Descobrir e na pesquisa.</translation>
+    </message>
+    <message>
+        <source>Manga and comics. They come into Read, beside your own files.</source>
+        <translation>Manga e BD. Aparecem em Ler, junto aos seus ficheiros.</translation>
+    </message>
+    <message>
+        <source>They complete the others: where to watch it, and with which subtitles.</source>
+        <translation>Completam os outros: onde ver e com que legendas.</translation>
+    </message>
+    <message>
+        <source>Bring here the ones you want together.</source>
+        <translation>Traga para aqui os que quer juntos.</translation>
+    </message>
+    <message>
+        <source>“%1” says itself that it is NSFW: it stays in its drawer.</source>
+        <translation>“%1” diz ele próprio que é NSFW: fica na sua gaveta.</translation>
+    </message>
+    <message>
+        <source>Its name</source>
+        <translation>O nome</translation>
+    </message>
+    <message>
+        <source>New group</source>
+        <translation>Novo grupo</translation>
+    </message>
+    <message>
+        <source>Another stall</source>
+        <translation>Outra banca</translation>
+    </message>
+    <message>
+        <source>Free Classics</source>
+        <translation>Clássicos gratuitos</translation>
+    </message>
+    <message>
+        <source>Films in the public domain, to watch now</source>
+        <translation>Filmes do domínio público, para ver já</translation>
+    </message>
+    <message>
+        <source>%1 comes with none on.</source>
+        <translation>%1 chega sem nenhum ligado.</translation>
+    </message>
+    <message>
+        <source>The one on top goes first: in Discover, and when Aris asks.</source>
+        <translation>O de cima vai primeiro: em Descobrir e quando o Aris pergunta.</translation>
+    </message>
+    <message>
+        <source>On Play: %1</source>
+        <translation>Ao dar Play: %1</translation>
+    </message>
+    <message>
+        <source>Open the drawer</source>
+        <translation>Abrir a gaveta</translation>
+    </message>
+    <message>
+        <source>Shut the drawer</source>
+        <translation>Fechar a gaveta</translation>
+    </message>
+    <message>
+        <source>Drag here the ones you want out of sight. They stay out of Discover, Home and the search until you press NSFW.</source>
+        <translation>Arraste para aqui os que não quer à vista. Ficam fora de Descobrir, Início e da pesquisa até premir NSFW.</translation>
+    </message>
+    <message>
+        <source>Do you make your own?</source>
+        <translation>Faz os seus?</translation>
+    </message>
+    <message>
+        <source>Two files are enough. The guide takes you to the first one in ten minutes.</source>
+        <translation>Bastam dois ficheiros. O guia leva-o ao primeiro em dez minutos.</translation>
+    </message>
+    <message>
+        <source>Read the guide</source>
+        <translation>Ler o guia</translation>
+    </message>
+    <message>
+        <source>Open its folder…</source>
+        <translation>Abrir a sua pasta…</translation>
+    </message>
+    <message>
+        <source>An add-on sees what you look for in it and what of it you open. Stremio is a trademark of Smart Code OOD; %1 is not affiliated with it.</source>
+        <translation>Um add-on vê o que procura nele e o que abre dele. Stremio é uma marca da Smart Code OOD; %1 não tem ligação com ela.</translation>
+    </message>
+    <message>
+        <source>Import a list…</source>
+        <translation>Importar uma lista…</translation>
+    </message>
+    <message>
+        <source>Export my list…</source>
+        <translation>Exportar a minha lista…</translation>
+    </message>
+    <message>
+        <source>One of mine, from its folder…</source>
+        <translation>Um meu, da sua pasta…</translation>
+    </message>
+    <message>
+        <source>How to make one</source>
+        <translation>Como fazer um</translation>
+    </message>
+    <message>
+        <source>Rename…</source>
+        <translation>Mudar o nome…</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Mudar o nome</translation>
+    </message>
+    <message>
+        <source>Move before</source>
+        <translation>Mover para antes</translation>
+    </message>
+    <message>
+        <source>Move after</source>
+        <translation>Mover para depois</translation>
+    </message>
+    <message>
+        <source>Turn all on</source>
+        <translation>Ligar todos</translation>
+    </message>
+    <message>
+        <source>Turn all off</source>
+        <translation>Desligar todos</translation>
+    </message>
+    <message>
+        <source>Undo the group</source>
+        <translation>Desfazer o grupo</translation>
+    </message>
+    <message>
+        <source>Take the stall down</source>
+        <translation>Desmontar a banca</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Definições</translation>
+    </message>
+    <message>
+        <source>To “%1”</source>
+        <translation>Para “%1”</translation>
+    </message>
+    <message>
+        <source>To the NSFW drawer</source>
+        <translation>Para a gaveta NSFW</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Criar</translation>
     </message>
 </context>
 <context>
@@ -16205,6 +16430,30 @@
     <message>
         <source>Aris finds the VPN you already have connected and sends torrents only through it. If it disconnects, they stop at once. Turn it on in Settings › Network &amp; Streaming.</source>
         <translation>O Aris encontra a VPN que já tens ligada e envia os torrents só por ela. Se se desligar, param logo. Ativa-se em Definições › Rede e streaming.</translation>
+    </message>
+    <message>
+        <source>Your add-ons, on stalls</source>
+        <translation>Os seus add-ons, em bancas</translation>
+    </message>
+    <message>
+        <source>Take one and drop it where you want it, or put up a stall of your own. The one on top goes first in Discover.</source>
+        <translation>Pegue num e largue-o onde quiser, ou monte uma banca sua. O de cima aparece primeiro em Descobrir.</translation>
+    </message>
+    <message>
+        <source>A drawer for NSFW</source>
+        <translation>Uma gaveta para o NSFW</translation>
+    </message>
+    <message>
+        <source>At the foot of the page. It opens with a click, and also when you drag an add-on over it.</source>
+        <translation>Ao fundo da página. Abre com um clique, e também ao arrastar um add-on para cima dela.</translation>
+    </message>
+    <message>
+        <source>Each one with its page</source>
+        <translation>Cada um com a sua página</translation>
+    </message>
+    <message>
+        <source>Its settings, and its rows in Discover in the order you like. And to add one, a single note: its address or its .arise file.</source>
+        <translation>As suas definições e as suas filas em Descobrir pela ordem que quiser. E para adicionar um, uma só nota: o endereço ou o ficheiro .arise.</translation>
     </message>
 </context>
 <context>

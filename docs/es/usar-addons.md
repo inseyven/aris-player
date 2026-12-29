@@ -10,17 +10,17 @@ ninguno**: tú decides cuáles usas y respondes de lo que ves con ellos.
 
 | Tienes | Haz |
 |---|---|
-| Una dirección que acaba en `/manifest.json` | *Add-ons*, pégala arriba y *Añadir* |
-| Un archivo `.arise` | Doble clic, o *Desde un archivo…* |
-| Una carpeta que estás programando | *Desde una carpeta…* |
-| La copia de tus add-ons | *Importar…* |
+| Una dirección que acaba en `/manifest.json` | *Add-ons › Añadir*, y pégala |
+| Un archivo `.arise` | Suéltalo en un puesto, doble clic, o *Añadir › Archivo .arise…* |
+| Una carpeta que estás programando | *Añadir › Desde una carpeta…* |
+| La copia de tus add-ons | *Añadir › Una lista mía…* |
 
 Antes de añadirlo, Aris te enseña a qué direcciones se conecta un add-on
 `.arise`. Si pide «cualquier web» y no entiendes por qué, no lo añadas.
 
 ## Vigilante: qué ver
 
-Vigilante viene con Aris y espera en *Add-ons › Listos para añadir*. Trae películas
+Vigilante viene con Aris y espera en *Add-ons › Añadir*. Trae películas
 y series para curiosear, con su ficha, su reparto y cuándo sale cada episodio.
 **Es solo información: no tiene vídeos ni enlaces a ellos.**
 
@@ -43,9 +43,9 @@ La mayoría funcionan en Aris, porque hablan el mismo formato.
    `https://mi-addon.example/manifest.json`.
 2. Si el add-on se configura en su web, hazlo allí primero y copia la dirección
    que te dé: lleva dentro tus ajustes.
-3. En Aris, abre *Add-ons*, pégala y pulsa *Añadir*.
+3. En Aris, abre *Add-ons › Añadir* y pégala.
 
-Si tienes tu colección exportada en un archivo, *Importar…* la lee entera.
+Si tienes tu colección exportada en un archivo, *Una lista mía…* la lee entera.
 
 > La dirección de un add-on configurado puede llevar tus claves. Trátala como
 > una contraseña: no la publiques ni salga en una captura.
@@ -53,14 +53,18 @@ Si tienes tu colección exportada en un archivo, *Importar…* la lee entera.
 Stremio es una marca de Smart Code OOD. Aris Player no está afiliado a ellos ni
 cuenta con su respaldo.
 
-## Tenerlos a mano
+## Tenerlos en orden
 
-- El interruptor de su entrada lo **apaga** sin borrarlo. *En Descubrir* decide
-  si sus catálogos salen allí.
-- Su menú «…» lo configura, lo marca como **NSFW** o lo quita.
-- Lo marcado como NSFW no se ve hasta que pulses ese botón, y se esconde otra
+- Cada grupo es un puesto. **Arrastra** un add-on dentro de su puesto o a otro, o
+  monta uno tuyo. Con el teclado: *Alt* y las flechas.
+- El de arriba manda: sus filas salen antes en Descubrir y Aris le pregunta primero.
+- El interruptor lo **apaga** sin borrarlo.
+- Un clic abre su nota, con sus filas de Descubrir: cada una se ve o no, en el orden
+  que quieras. *Ajustes* abre su página.
+- **El cajón NSFW** está abajo del todo. Arrastra ahí lo que no quieras a la vista. No
+  sale en Descubrir, Inicio ni el buscador hasta que pulses *NSFW*, y se esconde otra
   vez al cerrar Aris.
-- *Exportar…* guarda una copia. También puede llevar claves.
+- *… › Exportar mi lista…* guarda una copia. También puede llevar claves.
 
 ## Qué puede ver un add-on
 

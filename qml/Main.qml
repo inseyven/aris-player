@@ -689,6 +689,12 @@ Window {
             list.forEach(u => Rooms.install(u))
             return
         }
+        // (an add-on's file: to Add-ons, on the stall it was let go over)
+        const pack = list.find(u => /^file:.*\.arise$/i.test(u))
+        if (pack) {
+            NativeAddons.openPackage(decodeURIComponent(pack.replace(/^file:\/\/(?=\/)|^file:\/\/\/(?=[A-Za-z]:)/, "")).replace(/^\/(?=[A-Za-z]:)/, ""))
+            return
+        }
         // (a comic: to the reader)
         if (list.length > 0 && /\.(cbz|zip)$/i.test(list[0]) && Reader.openComic(decodeURIComponent(list[0].replace(/^file:\/\/(?=\/)|^file:\/\/\/(?=[A-Za-z]:)/, ""))))
             return
@@ -1410,7 +1416,19 @@ Window {
 
         DropArea {
             anchors.fill: parent
-            onDropped: (drop) => { if (drop.hasUrls) win.openDropped(drop.urls) }
+            function told(drag) {
+                const its = drag.hasUrls && Array.from(drag.urls).some(u => /\.arise$/i.test(u.toString()))
+                Theme.fileOver = its ? mapToItem(null, drag.x, drag.y) : null
+            }
+            onEntered: (drag) => told(drag)
+            onPositionChanged: (drag) => told(drag)
+            onExited: Theme.fileOver = null
+            onDropped: (drop) => {
+                Theme.fileDrop = Theme.fileOver
+                Theme.fileOver = null
+                if (drop.hasUrls)
+                    win.openDropped(drop.urls)
+            }
         }
     }
 
@@ -1971,7 +1989,19 @@ Window {
 
         DropArea {
             anchors.fill: parent
-            onDropped: (drop) => { if (drop.hasUrls) win.openDropped(drop.urls) }
+            function told(drag) {
+                const its = drag.hasUrls && Array.from(drag.urls).some(u => /\.arise$/i.test(u.toString()))
+                Theme.fileOver = its ? mapToItem(null, drag.x, drag.y) : null
+            }
+            onEntered: (drag) => told(drag)
+            onPositionChanged: (drag) => told(drag)
+            onExited: Theme.fileOver = null
+            onDropped: (drop) => {
+                Theme.fileDrop = Theme.fileOver
+                Theme.fileOver = null
+                if (drop.hasUrls)
+                    win.openDropped(drop.urls)
+            }
         }
     }
 

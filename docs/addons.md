@@ -440,7 +440,7 @@ add-on's color. When its settings change, its pages are asked again.
 
 ## Trying it: developer mode
 
-*Manage add-ons › From a folder…* reads an add-on from its folder. It shows
+*Add-ons › Add › From a folder…* reads an add-on from its folder. It shows
 under “In development”: add it (its permissions are asked, as for any other),
 and in its settings *Read Again* reads the folder again and shows what its
 script writes (`aris.log`, `console`).
@@ -452,7 +452,7 @@ example: a playlist, its groups, a TV guide, and its tab.
 
 To give an add-on to others, zip its folder and name the zip
 `<name>.arise` (a plain `.zip` works too, and `.arisaddon`, its first name). Double-clicking it opens Aris
-(Windows and macOS), or *Manage add-ons › From a file…* picks it: Aris
+(Windows and macOS), or *Add-ons › Add › .arise file…* picks it: Aris
 unpacks it into its own folder, shows what it may reach and adds it. The
 folder the user downloaded it to can go afterwards.
 

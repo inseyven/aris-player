@@ -1,9 +1,9 @@
 // Copyright © 2026 Seyven. SPDX-License-Identifier: GPL-3.0-or-later
-// ARIS: the add-ons, a section of the rail's online side — one added by its
-// address, then each one there is as a ticket: its stub in its own note
-// color (its logo or its initials, its version, a strip of tape), what it
-// gives, a perforated line, and its switches (on, in Discover, a tab of
-// Video). Grouped by what they give: to watch, to read, links and subtitles.
+// ARIS: the add-ons, a section of the rail's online side: a market. Each
+// group is a stall (to watch, to read, links and subtitles, and the ones put
+// up by hand) with its add-ons on slips one takes and moves, within it or to
+// another; at the foot, the drawer of the NSFW ones. The order is Discover's,
+// and the one they are asked in. A click on a slip opens its note.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
@@ -18,17 +18,241 @@ Flickable {
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     contentWidth: width
-    contentHeight: column.implicitHeight + bottomInset + Theme.dp(56)
+    contentHeight: column.y + column.implicitHeight + bottomInset + Theme.dp(30)
     function toTop() { contentY = originY }
 
-    readonly property var sec: Theme.section("addons")
-    readonly property color ink: Theme.dark ? sec.deep : sec.onFill
+    // ---- who is where ----
     function reads(a) { return (a.resources || []).indexOf("pages") >= 0 }
     readonly property var all: Addons.installed
-    readonly property var toWatch: all.filter(a => !reads(a) && !a.linksOnly && a.hasCatalogs)
-    readonly property var toRead: all.filter(a => reads(a))
-    readonly property var others: all.filter(a => !reads(a) && (a.linksOnly || !a.hasCatalogs))
-    readonly property int columns: width > Theme.dp(1060) ? 2 : 1
+    readonly property var byUrl: {
+        const o = {}
+        for (const a of all)
+            o[a.url] = a
+        return o
+    }
+    readonly property bool firstDay: all.length === 0
+    readonly property var tones: ["#E2705A", "#5E8A5F", "#6E8FC0", "#B9739A", "#8F7FC2", "#C9943A", "#4F9AA2"]
+    function kindOf(a) { return reads(a) ? "read" : a.linksOnly || !a.hasCatalogs ? "more" : "watch" }
+    // the stalls, in their order (the three it comes with always among them)
+    readonly property var kept: {
+        let list = []
+        try { list = JSON.parse(Settings.addonStalls || "[]") } catch (e) { }
+        list = (Array.isArray(list) ? list : []).filter(s => s && s.id)
+        for (const id of ["watch", "read", "more"])
+            if (!list.some(s => s.id === id))
+                list.push({ id: id, name: "" })
+        return list
+    }
+    function keep(list) { Settings.addonStalls = JSON.stringify(list.map(s => ({ id: s.id, name: s.name || "", tone: s.tone || 0 }))) }
+    function stallOf(a) { return a.nsfw ? "nsfw" : a.stall && kept.some(s => s.id === a.stall) ? a.stall : kindOf(a) }
+    readonly property var stalls: kept.map(s => {
+        const own = ["watch", "read", "more"].indexOf(s.id)
+        return {
+            id: s.id, own: own < 0, name: s.name || "",
+            title: s.name || [qsTr("To Watch"), qsTr("To Read"), qsTr("Links and Subtitles")][own] || "",
+            words: [qsTr("Films, series and channels. They come into Discover and the search."),
+                    qsTr("Manga and comics. They come into Read, beside your own files."),
+                    qsTr("They complete the others: where to watch it, and with which subtitles.")][own] || qsTr("Bring here the ones you want together."),
+            color: String(tones[own >= 0 ? own : s.tone || 3]),
+            urls: all.filter(a => stallOf(a) === s.id).map(a => a.url)
+        }
+    })
+    readonly property var drawerUrls: all.filter(a => a.nsfw).map(a => a.url)
+    // (what each stall is made of, only when it changes: the slips stay)
+    readonly property string stallsTold: JSON.stringify(stalls)
+    property var shownStalls: []
+    onStallsToldChanged: {
+        const ids = stalls.map(s => s.id)
+        if (ids.join("\n") !== shownStalls.join("\n"))
+            shownStalls = ids
+    }
+    function isPaused(a) { return !!a.native && NativeAddons.paused.indexOf(NativeAddons.idOf(a.url)) >= 0 }
+    // what it gives, in a line
+    function wordsOf(a) {
+        if (!a.url)
+            return ""
+        const types = a.types || [], r = a.resources || [], out = []
+        if (types.indexOf("movie") >= 0) out.push(qsTr("Films"))
+        if (types.indexOf("series") >= 0) out.push(qsTr("Series"))
+        if (types.indexOf("tv") >= 0 || types.indexOf("channel") >= 0) out.push(qsTr("TV"))
+        const kinds = reads(a) ? [qsTr("Pages to read")] : a.linksOnly && r.indexOf("stream") >= 0 ? [qsTr("Links to play")]
+                    : !a.hasCatalogs && r.indexOf("subtitles") >= 0 ? [qsTr("Subtitles")] : out
+        return [kinds.join(", "), isPaused(a) ? qsTr("Paused") : !a.enabled ? qsTr("Off") : ""].filter(x => x).join(" · ")
+    }
+
+    // ---- moving one ----
+    property string taken: ""
+    property string aimStall: ""
+    property int aimAt: 0
+    property point holdAt           // where in the slip it is held
+    property point pointer          // (in the window)
+    property string focusUrl: ""
+    // a place for every one: {stall: [urls]} → the add-ons' order
+    function placed(url, stall, at) {
+        const out = []
+        for (const s of stalls.concat([{ id: "nsfw", urls: drawerUrls }])) {
+            const list = s.urls.filter(u => u !== url)
+            if (s.id === stall)
+                list.splice(Math.max(0, Math.min(list.length, at)), 0, url)
+            for (const u of list)
+                out.push({ url: u, stall: u === url && stall !== "nsfw" ? stall : byUrl[u].stall || "" })
+        }
+        return out
+    }
+    function place(url, stall, at) {
+        const a = byUrl[url]
+        if (!a)
+            return
+        if (a.adult && stall !== "nsfw") {
+            message = qsTr("“%1” says itself that it is NSFW: it stays in its drawer.").arg(a.name)
+            failed = true
+            return
+        }
+        message = ""
+        Addons.arrange(placed(url, stall, at))
+        if (a.nsfw !== (stall === "nsfw"))
+            Addons.setNsfw(url, stall === "nsfw")
+    }
+    // (by the keyboard: up and down, or to the stall beside)
+    function shift(url, dx, dy) {
+        const here = stallOf(byUrl[url]), ids = stalls.map(s => s.id).concat(["nsfw"])
+        const list = here === "nsfw" ? drawerUrls : stalls.find(s => s.id === here).urls
+        const to = ids[ids.indexOf(here) + dx]
+        const at = list.indexOf(url) + dy
+        if (!to || at < 0 || (!dx && at >= list.length))
+            return
+        focusUrl = url
+        if (to === "nsfw")
+            drawer.shut = false
+        place(url, to, at)
+    }
+    function take(url, slip, at) {
+        const p = slip.mapFromItem(null, at.x, at.y)
+        holdAt = p
+        ghost.width = slip.width
+        pointer = at
+        const s = stallOf(byUrl[url])
+        aimStall = s
+        aimAt = (s === "nsfw" ? drawerUrls : stalls.find(x => x.id === s).urls).indexOf(url)
+        taken = url
+    }
+    function shelfOf(id) {
+        if (id === "nsfw")
+            return drawer.shelf
+        for (let i = 0; i < stallsAgain.count; ++i)
+            if (stallsAgain.itemAt(i) && stallsAgain.itemAt(i).stall.id === id)
+                return stallsAgain.itemAt(i).shelf
+        return null
+    }
+    // the stall under a point of the window ("" none)
+    function stallUnder(p) {
+        const inside = (item) => { const q = item.mapFromItem(null, p.x, p.y); return q.x >= 0 && q.y >= 0 && q.x < item.width && q.y < item.height }
+        if (inside(drawer))
+            return "nsfw"
+        for (let i = 0; i < stallsAgain.count; ++i)
+            if (inside(stallsAgain.itemAt(i)))
+                return stallsAgain.itemAt(i).stall.id
+        return ""
+    }
+    function carry(at) {
+        pointer = at
+        const id = stallUnder(at) || aimStall
+        const shelf = shelfOf(id)
+        if (!shelf)
+            return
+        if (id === "nsfw")
+            drawer.shut = false
+        const middle = Qt.point(at.x - holdAt.x + ghost.width / 2, at.y - holdAt.y + Theme.dp(31))
+        aimStall = id
+        aimAt = shelf.slotAt(middle)
+    }
+    function drop() {
+        const url = taken, stall = aimStall, at = aimAt
+        letGo()
+        const list = stall === "nsfw" ? drawerUrls : stalls.find(s => s.id === stall).urls
+        if (list.indexOf(url) !== at)
+            place(url, stall, at)
+    }
+    function letGo() { taken = ""; aimStall = "" }
+    // (held near an edge: the page follows)
+    Timer {
+        interval: 16
+        repeat: true
+        running: root.taken.length > 0
+        onTriggered: {
+            const y = root.mapFromItem(null, root.pointer.x, root.pointer.y).y, edge = Theme.dp(64)
+            const push = y < edge ? y - edge : y > root.height - edge ? y - root.height + edge : 0
+            const to = Math.max(0, Math.min(Math.max(0, root.contentHeight - root.height), root.contentY + push * 0.2))
+            if (push && to !== root.contentY) {
+                root.contentY = to
+                root.carry(root.pointer)
+            }
+        }
+    }
+
+    // ---- the stalls themselves ----
+    property string pendingStall: ""
+    // one just added: to the stall it was asked from
+    function settle() {
+        const stall = pendingStall, a = all[all.length - 1]
+        pendingStall = ""
+        if (stall && a && stallOf(a) !== stall)
+            place(a.url, stall, 999)
+    }
+    function newStall() {
+        namePrompt.placeholder = qsTr("Its name")
+        namePrompt.acceptText = qsTr("Create")
+        namePrompt.ask(Theme.sober ? qsTr("New group") : qsTr("Another stall"), (name) => {
+            const used = kept.filter(s => s.tone).map(s => s.tone)
+            const free = [3, 4, 5, 6].find(t => used.indexOf(t) < 0) || 3 + kept.length % 4
+            keep(kept.concat([{ id: "s" + Date.now().toString(36), name: name, tone: free }]))
+        })
+    }
+    function openNote(url) { note.show(url) }
+    function openAdd(stall) { pendingStall = stall || ""; message = ""; failed = false; configureUrl = ""; addNote.open() }
+    function openMenu(from, url) { rowMenu.url = url; rowMenu.popupAt(from, from.width - Theme.dp(220), from.height + Theme.dp(4)) }
+    function openStallMenu(from, stall, index) { stallMenu.stall = stall; stallMenu.index = index; stallMenu.popupAt(from, 0, from.height + Theme.dp(4)) }
+
+    // ---- what is ready to add ----
+    readonly property var offered: {
+        const out = NativeAddons.packages.map(p => ({ id: p.id, name: p.name, description: p.description, picture: p.icon, pkg: p, stall: offeredStall(p.resources || []),
+                                                      added: all.some(a => a.url === p.url) }))
+        out.unshift({ id: "sample", sample: true, stall: "watch", name: qsTr("Free Classics"), picture: "qrc:/sample/logo.png",
+                      description: qsTr("Films in the public domain, to watch now"), added: Addons.sampleInstalled })
+        return out.sort((a, b) => (a.added ? 1 : 0) - (b.added ? 1 : 0))
+    }
+    function offeredStall(resources) {
+        const r = Array.from(resources).map(x => typeof x === "string" ? x : x.name)
+        return r.indexOf("pages") >= 0 ? "read" : r.indexOf("catalog") >= 0 || r.indexOf("meta") >= 0 ? "watch" : "more"
+    }
+    function accept(offer) {
+        message = ""
+        failed = false
+        if (offer.sample) {
+            Addons.install(Addons.sampleUrl)
+        } else {
+            pendingNative = offer.pkg
+            addNote.open()
+        }
+    }
+    // not that one, after all
+    function callOff() {
+        const p = pendingNative
+        pendingNative = null
+        if (p && p.pendingFolder)
+            NativeAddons.forgetFolder(p.id)
+        if (p && p.pendingFile)
+            NativeAddons.removePackage(p.id)
+    }
+    function importList() { failed = false; configureUrl = ""; message = Addons.importSet(); if (message) addNote.close() }
+    function exportList(from) {
+        failed = false
+        configureUrl = ""
+        if (all.some(a => !a.enabled))
+            exportMenu.popupAt(from, 0, from.height + Theme.dp(8))
+        else
+            message = Addons.exportSet(false)
+    }
 
     // ---- adding one ----
     property string message: ""
@@ -68,6 +292,7 @@ Flickable {
         const p = NativeAddons.packages.find(x => x.id === seen.id)
         pendingNative = Object.assign({ pendingFolder: !known }, p)
         message = ""
+        addNote.open()
     }
     // an add-on's file (.arise, or a .zip of its folder): installed into
     // ARIS's own folder; `path` given (a double click on it), or chosen
@@ -95,12 +320,17 @@ Flickable {
         pendingNative = Object.assign({ pendingFile: r.isNew }, p)
         message = r.older ? qsTr("“%1” is now %2, older than the %3 it replaces.").arg(r.name).arg(r.version).arg(r.previous) : ""
         failed = r.older
+        addNote.open()
     }
     // one opened from outside (double-clicked): taken when this page is up
     function takeOpened() {
         const path = NativeAddons.takePendingPackage()
-        if (path)
-            fromFile(path)
+        if (!path)
+            return
+        // (let go over a stall: there)
+        pendingStall = Theme.fileDrop ? stallUnder(Theme.fileDrop) : ""
+        Theme.fileDrop = null
+        fromFile(path)
     }
     Component.onCompleted: Qt.callLater(takeOpened)
     Connections {
@@ -115,7 +345,7 @@ Flickable {
         add(p.url)
     }
     function add(text) {
-        const a = (text === undefined ? address.text : text).trim()
+        const a = String(text || "").trim()
         if (a.length === 0)
             return
         message = qsTr("Asking it what it offers…")
@@ -130,10 +360,11 @@ Flickable {
             root.message = reads ? qsTr("“%1” is in. Its works are in Read.").arg(name)
                                  : qsTr("“%1” is in. Its catalogs are in Discover.").arg(name)
             root.failed = false
-            address.text = ""
+            root.settle()
+            addNote.close()
             // (one of ARIS's own with something to fill in: its settings now)
             if (root.settingsAfter.length > 0) {
-                nativeSettings.openFor(root.settingsAfter)
+                root.navigateTo("aset|" + (Addons.installed.find(a => a.native && NativeAddons.idOf(a.url) === root.settingsAfter) || { url: "" }).url)
                 root.settingsAfter = ""
             }
         }
@@ -148,170 +379,79 @@ Flickable {
         return Addons.installed.some(a => a.url === https || a.url === t) ? "" : t
     }
 
+    Component.onDestruction: letGo()
+
+    readonly property var plays: [
+        { v: 3, t: qsTr("Balanced"), w: qsTr("Weighs the picture, how many people share it and the size together: good quality that starts well, without huge files.") },
+        { v: 0, t: qsTr("Best picture"), w: qsTr("The best picture (4K, HDR, Atmos) with enough people sharing it.") },
+        { v: 1, t: qsTr("Lighter files"), w: qsTr("1080p or less, the lighter files first.") },
+        { v: 2, t: qsTr("Starts at once"), w: qsTr("The ones that start at once (direct links) first.") }]
+    readonly property var play: plays.find(p => p.v === Settings.addonPreference) || plays[0]
+
     ColumnLayout {
         id: column
         x: Theme.pageMargin
+        y: Theme.dp(24)
         width: root.width - 2 * Theme.pageMargin
         spacing: 0
 
-        HeaderCard {
+        RowLayout {
             Layout.fillWidth: true
-            section: "addons"
-            showPlus: false
-            windowKind: "none"
-            cardHeight: Theme.dp(176) + Theme.dp(58)
-            eyebrow: root.all.length === 1 ? qsTr("1 add-on") : root.all.length > 1 ? qsTr("%1 add-ons").arg(root.all.length) : ""
-            title: qsTr("Add-ons")
-            subtitle: qsTr("What you watch and read online comes through them. %1 starts with none, and keeps what you watch to itself.").arg(Theme.appName)
-
-            // its address, pasted, and Add
-            // (the other ways in under it, beside the market)
-            GridLayout {
-                Layout.topMargin: Theme.dp(12)
-                columns: 1
-                columnSpacing: Theme.dp(10)
-                rowSpacing: Theme.dp(10)
-            RowLayout {
-                spacing: Theme.dp(10)
-                SoftRect {
-                    Layout.preferredWidth: Math.min(Theme.dp(370), root.width * (0.32))
-                    Layout.preferredHeight: Theme.dp(42)
-                    radius: Theme.dp(14)
-                    color: Theme.alpha(Theme.paper, Theme.dark ? 0.35 : 0.7)
-                    border.width: address.activeFocus ? Theme.dp(2) : Math.max(1, Theme.dp(1.5))
-                    border.color: Theme.alpha(root.ink, address.activeFocus ? 0.6 : 0.3)
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: Theme.dp(12)
-                        anchors.rightMargin: Theme.dp(12)
-                        spacing: Theme.dp(10)
-                        SectionGlyph {
-                            section: "addons"
-                            size: Theme.dp(17)
-                            color: root.ink
-                        }
-                        TextInput {
-                            id: address
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            verticalAlignment: TextInput.AlignVCenter
-                            clip: true
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.dp(14)
-                            color: Theme.ink
-                            selectByMouse: true
-                            Accessible.role: Accessible.EditableText
-                            Accessible.name: qsTr("An add-on's address")
-                            onAccepted: root.add()
-                            Label {
-                                anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
-                                visible: address.text.length === 0
-                                text: qsTr("Paste an add-on's address (…/manifest.json)")
-                                color: Theme.inkSoft
-                                font.pixelSize: Theme.dp(14)
-                                elide: Text.ElideRight
-                            }
-                        }
-                    }
-                }
-                InkButton {
-                    text: qsTr("Add")
-                    enabled: address.text.trim().length > 0 && !Addons.installing
-                    onClicked: root.add()
-                }
-                InkButton {
-                    visible: root.clipAddress.length > 0 && address.text.length === 0
-                    outlined: true
-                    text: qsTr("Add the one you copied")
-                    onClicked: root.add(root.clipAddress)
-                }
-                Item { Layout.fillWidth: true }
+            Layout.minimumHeight: Theme.dp(42)
+            spacing: Theme.dp(8)
+            Label {
+                text: qsTr("Add-ons")
+                font.family: Theme.displayFamily
+                font.pixelSize: Theme.dp(33)
+                font.weight: Font.ExtraBold
+                font.letterSpacing: -Theme.dp(0.6)
+                color: Theme.ink
+                Accessible.role: Accessible.Heading
             }
-            RowLayout {
-                spacing: Theme.dp(10)
-                // an add-on's file (.arise, or a zip of its folder)
-                InkButton {
-                    outlined: true
-                    text: qsTr("From a file…")
-                    onClicked: root.fromFile("")
-                    Tip {
-                        text: qsTr("Install an Aris add-on from its file (.arise, or a .zip of its folder)")
-                        visible: parent.hovered
-                        delay: 500
-                        y: parent.height + Theme.dp(8)
-                    }
-                }
-                // (a developer's: an ARIS add-on being made, read from its folder)
-                InkButton {
-                    outlined: true
-                    text: qsTr("From a folder…")
-                    onClicked: root.fromFolder()
-                    Tip {
-                        text: qsTr("Add an Aris add-on you are making, read from its folder (for developers)")
-                        visible: parent.hovered
-                        delay: 500
-                        y: parent.height + Theme.dp(8)
-                    }
-                }
-                // the whole set, from and to a file
-                InkButton {
-                    outlined: true
-                    text: qsTr("Import…")
-                    onClicked: { root.failed = false; root.configureUrl = ""; root.message = Addons.importSet() }
-                }
-                InkButton {
-                    id: exportButton
-                    visible: Addons.installed.length > 0
-                    outlined: true
-                    text: qsTr("Export…")
-                    onClicked: {
-                        root.failed = false
-                        root.configureUrl = ""
-                        if (Addons.installed.some(a => !a.enabled))
-                            exportMenu.popupAt(exportButton, 0, exportButton.height + Theme.dp(8))
-                        else
-                            root.message = Addons.exportSet(false)
-                    }
-                }
-                NsfwButton {
-                    Layout.preferredHeight: exportButton.implicitHeight
-                    tone: Theme.ink
-                    onPicture: true
-                }
+            Label {
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.dp(8)
+                Layout.topMargin: Theme.dp(8)
+                text: root.firstDay ? qsTr("%1 comes with none on.").arg(Theme.appName) : qsTr("The one on top goes first: in Discover, and when Aris asks.")
+                font.pixelSize: Theme.dp(14)
+                color: Theme.inkSoft
+                elide: Text.ElideRight
             }
+            PillButton {
+                id: playButton
+                iconText: Icons.chevron_down
+                iconRight: true
+                text: qsTr("On Play: %1").arg(root.play.t.toLowerCase())
+                onClicked: playMenu.popupAt(playButton, 0, playButton.height + Theme.dp(6))
+            }
+            PillButton {
+                accent: true
+                iconText: Icons.add
+                text: qsTr("Add")
+                onClicked: root.openAdd("")
+            }
+            ToolButton {
+                id: moreButton
+                size: Theme.dp(38)
+                radius: Theme.pill(size)
+                iconText: Icons.ellipsis
+                iconSize: Theme.dp(15)
+                SoftRect { z: -1; anchors.fill: parent; radius: parent.radius; color: Theme.keyPaper(parent.hovered) }
+                description: qsTr("More")
+                onClicked: moreMenu.popupAt(moreButton, moreButton.width - Theme.dp(260), moreButton.height + Theme.dp(6))
             }
         }
 
         // what came of it
         Label {
-            visible: root.message.length > 0
+            visible: root.message.length > 0 && !addNote.opened
             Layout.fillWidth: true
-            Layout.topMargin: -Theme.dp(10)
-            Layout.bottomMargin: Theme.dp(14)
-            Layout.leftMargin: Theme.dp(6)
+            Layout.topMargin: Theme.dp(8)
             wrapMode: Text.Wrap
             font.pixelSize: Theme.dp(13.5)
             font.weight: root.failed ? Font.DemiBold : Font.Normal
             color: root.failed ? Theme.sections.video.deep : Theme.inkSoft
             text: root.message
-        }
-        Label {
-            visible: root.configureUrl.length > 0
-            Layout.leftMargin: Theme.dp(6)
-            Layout.bottomMargin: Theme.dp(14)
-            text: qsTr("Open its setup page")
-            font.pixelSize: Theme.dp(13)
-            font.weight: Font.DemiBold
-            font.underline: true
-            color: root.ink
-            Accessible.role: Accessible.Link
-            MouseArea {
-                anchors.fill: parent
-                anchors.margins: -Theme.dp(6)
-                cursorShape: Qt.PointingHandCursor
-                onClicked: Qt.openUrlExternally(root.configureUrl)
-            }
         }
 
         // ---- paused (safe mode): turned back on all at once, or one by one ----
@@ -320,7 +460,7 @@ Flickable {
             readonly property var suspects: SafeMode.suspects.filter(id => NativeAddons.paused.indexOf(id) >= 0)
             visible: NativeAddons.paused.length > 0
             Layout.fillWidth: true
-            Layout.bottomMargin: Theme.dp(26)
+            Layout.topMargin: Theme.dp(20)
             implicitHeight: pausedRow.implicitHeight + Theme.dp(32)
             radius: Theme.dp(18)
             color: Theme.notePaper
@@ -373,702 +513,256 @@ Flickable {
                               + qsTr("Their scripts do not run until you turn them back on, here or one by one in their tickets.")
                     }
                 }
-                InkButton {
+                PillButton {
                     visible: pausedNote.suspects.length > 0 && pausedNote.suspects.length < NativeAddons.paused.length
-                    outlined: true
                     text: qsTr("All but That One")
                     onClicked: root.resumeAllBut(pausedNote.suspects)
                 }
-                InkButton {
+                PillButton {
+                    accent: true
                     text: qsTr("Turn All Back On")
                     onClicked: NativeAddons.resume("")
                 }
             }
         }
 
-        // ---- ready to add: the sample, ARIS's own, the folders read ----
-        ColumnLayout {
-            visible: root.ready.length > 0 || !Addons.sampleInstalled || !!root.pendingNative
-            Layout.fillWidth: true
-            Layout.bottomMargin: Theme.dp(26)
-            spacing: Theme.dp(14)
-            Label {
-                text: qsTr("Ready to add")
-                font.family: Theme.displayFamily
-                font.pixelSize: Theme.dp(22)
-                font.weight: Font.Bold
-                color: Theme.ink
-            }
-            SampleAddonCard {
-                visible: !Addons.sampleInstalled
-                Layout.fillWidth: true
-            }
-            GridLayout {
-                // (nothing in it: no room kept)
-                visible: root.ready.length > 0 || !!root.pendingNative
-                Layout.fillWidth: true
-                columns: root.columns
-                columnSpacing: Theme.dp(18)
-                rowSpacing: Theme.dp(16)
-                Repeater {
-                    model: root.ready
-                    delegate: OwnCard {
-                        required property var modelData
-                        pkg: modelData
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                    }
-                }
-                // (one from a folder, read just now: asked here)
-                OwnCard {
-                    visible: !!root.pendingNative && !root.ready.some(p => p.id === root.pendingNative.id)
-                    pkg: root.pendingNative || ({})
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                }
-            }
-        }
-
-        // none yet
-        Item {
-            visible: root.all.length === 0
-            Layout.fillWidth: true
-            Layout.preferredHeight: Theme.dp(220)
-            EmptyState {
-                glyph: Icons.stream
-                text: qsTr("An add-on is a web service with catalogs, and with links to play or pages to read. Paste one's address above: its films and series come into Discover, its manga and comics into Read.")
-            }
-        }
-
-        Group { title: qsTr("To Watch"); tint: Theme.sections.discover; addons: root.toWatch }
-        Group { title: qsTr("To Read"); tint: Theme.sections.read; addons: root.toRead }
-        Group { title: qsTr("Links and Subtitles"); tint: Theme.sections.music; addons: root.others }
-
-        // what Play takes of their links
-        Label {
-            visible: root.toWatch.length + root.others.length > 0
-            Layout.topMargin: Theme.dp(18)
-            text: qsTr("When you press Play")
-            font.family: Theme.displayFamily
-            font.pixelSize: Theme.dp(20)
-            font.weight: Font.Bold
-            color: Theme.ink
-        }
-        Flow {
-            visible: root.toWatch.length + root.others.length > 0
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.dp(10)
-            spacing: Theme.dp(6)
-            Repeater {
-                model: [{ v: 3, t: qsTr("Balanced") }, { v: 0, t: qsTr("Best picture") }, { v: 1, t: qsTr("Lighter files") },
-                        { v: 2, t: qsTr("Starts at once") }]
-                delegate: NoteChip {
-                    required property var modelData
-                    text: modelData.t
-                    selected: Settings.addonPreference === modelData.v
-                    Accessible.role: Accessible.RadioButton
-                    onClicked: Settings.addonPreference = modelData.v
-                }
-            }
-        }
-        Label {
-            visible: root.toWatch.length + root.others.length > 0
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.dp(8)
-            wrapMode: Text.Wrap
-            font.pixelSize: Theme.dp(13)
-            color: Theme.inkSoft
-            text: [qsTr("The best picture (4K, HDR, Atmos) with enough people sharing it."),
-                   qsTr("1080p or less, the lighter files first."),
-                   qsTr("The ones that start at once (direct links) first."),
-                   qsTr("Weighs the picture, how many people share it and the size together: good quality that starts well, without huge files.")][Settings.addonPreference] || ""
-        }
-
-        // what they are
-        Label {
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.dp(26)
-            wrapMode: Text.Wrap
-            font.pixelSize: Theme.dp(12.5)
-            color: Theme.inkSoft
-            text: qsTr("%1 starts with no add-ons and draws it all; an add-on sees what you look for and play. Stremio is a trademark of Smart Code OOD; %1 is not affiliated with it.").arg(Theme.appName)
-        }
-    }
-
-    // ---- a group of tickets ----
-    component Group: ColumnLayout {
-        id: group
-        property string title
-        property var tint
-        property var addons: []
-        visible: addons.length > 0
-        Layout.fillWidth: true
-        Layout.bottomMargin: Theme.dp(26)
-        spacing: Theme.dp(14)
-        RowLayout {
-            spacing: Theme.dp(10)
-            Label {
-                text: group.title
-                font.family: Theme.displayFamily
-                font.pixelSize: Theme.dp(22)
-                font.weight: Font.Bold
-                color: Theme.dark ? group.tint.deep : Theme.ink
-            }
-            Label {
-                text: group.addons.length
-                font.family: Theme.cineFamily
-                font.pixelSize: Theme.dp(15)
-                font.weight: Font.Bold
-                color: Theme.inkSoft
-            }
-        }
         GridLayout {
+            id: market
             Layout.fillWidth: true
-            columns: root.columns
-            columnSpacing: Theme.dp(18)
-            rowSpacing: Theme.dp(16)
+            Layout.topMargin: Theme.dp(20)
+            // (one row of stalls: as tall as the page)
+            readonly property bool oneRow: root.shownStalls.length <= columns
+            Layout.minimumHeight: oneRow ? Math.max(0, root.height - root.bottomInset - column.y - y - Theme.dp(20) - drawer.implicitHeight - Theme.dp(50) - (root.firstDay ? Theme.dp(100) : 0)) : 0
+            columns: Math.max(1, Math.min(Math.max(3, root.shownStalls.length), Math.floor((column.width + columnSpacing) / (Theme.dp(300) + columnSpacing))))
+            columnSpacing: Theme.dp(22)
+            rowSpacing: Theme.dp(22)
             Repeater {
-                model: group.addons
-                delegate: Ticket {
-                    required property var modelData
-                    addon: modelData
+                id: stallsAgain
+                model: root.shownStalls
+                delegate: AddonStall {
+                    required property string modelData
+                    required property int index
+                    market: root
+                    spot: index
+                    stall: root.stalls.find(s => s.id === modelData) || ({ id: modelData, urls: [] })
+                    last: index === root.shownStalls.length - 1
                     Layout.fillWidth: true
+                    Layout.fillHeight: true
                     Layout.preferredWidth: 1
                 }
             }
         }
-    }
 
-    // ---- one of ARIS's own (or a folder's), not added: Add, and before it
-    // what it may reach ----
-    component OwnCard: SoftRect {
-        id: own
-        property var pkg: ({})
-        readonly property bool asking: !!root.pendingNative && root.pendingNative.id === pkg.id
-        readonly property bool dev: (pkg.folder || "").length > 0
-        readonly property bool fromFile: pkg.installed === true
-        readonly property var tint: Theme.sections.lists
-        implicitHeight: ownColumn.implicitHeight + Theme.dp(28)
-        radius: Theme.dp(18)
-        color: Theme.notePaper
-        border.width: own.asking ? Theme.dp(2) : 0
-        border.color: Theme.alpha(own.tint.deep, 0.5)
-        ColumnLayout {
-            id: ownColumn
-            x: Theme.dp(14)
-            y: Theme.dp(14)
-            width: parent.width - Theme.dp(28)
-            spacing: Theme.dp(10)
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Theme.dp(12)
-                SoftRect {
-                    Layout.preferredWidth: Theme.dp(46)
-                    Layout.preferredHeight: Theme.dp(46)
-                    radius: Theme.dp(12)
-                    color: ownIcon.status === Image.Ready ? "transparent" : own.tint.fill
-                    Label {
-                        anchors.centerIn: parent
-                        visible: ownIcon.status !== Image.Ready
-                        text: String(own.pkg.name || "?").charAt(0).toUpperCase()
-                        font.family: Theme.cineFamily
-                        font.pixelSize: Theme.dp(24)
-                        font.weight: Font.Bold
-                        color: own.tint.onFill
-                    }
-                    RoundedImage {
-                        id: ownIcon
-                        anchors.fill: parent
-                        radius: Theme.dp(12)
-                        source: own.pkg.icon || ""
-                    }
-                }
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: Theme.dp(1)
-                    Label {
-                        text: (own.dev ? qsTr("In development") : own.fromFile ? qsTr("From a file") : qsTr("From Aris")).toUpperCase()
-                        font.family: Theme.cineFamily
-                        font.pixelSize: Theme.dp(11)
-                        font.weight: Font.DemiBold
-                        font.letterSpacing: Theme.dp(1.2)
-                        color: Theme.dark ? own.tint.deep : own.tint.onFill
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        text: own.pkg.name || ""
-                        font.pixelSize: Theme.dp(15)
-                        font.weight: Font.Bold
-                        color: Theme.ink
-                        elide: Text.ElideRight
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        visible: text.length > 0
-                        text: own.pkg.description || ""
-                        font.pixelSize: Theme.dp(12.5)
-                        color: Theme.inkSoft
-                        wrapMode: Text.Wrap
-                        maximumLineCount: 2
-                        elide: Text.ElideRight
-                    }
-                }
-                InkButton {
-                    visible: !own.asking
-                    text: qsTr("Add")
-                    enabled: !Addons.installing
-                    onClicked: { root.message = ""; root.pendingNative = own.pkg }
-                }
-                ToolButton {
-                    visible: own.dev && !own.asking
-                    size: Theme.dp(30)
-                    radius: size / 2
-                    iconText: Icons.close
-                    iconSize: Theme.dp(10)
-                    iconColor: Theme.inkSoft
-                    description: qsTr("Forget this folder")
-                    onClicked: NativeAddons.forgetFolder(own.pkg.id)
-                }
-                ToolButton {
-                    visible: own.fromFile && !own.asking
-                    size: Theme.dp(30)
-                    radius: size / 2
-                    iconText: Icons.close
-                    iconSize: Theme.dp(10)
-                    iconColor: Theme.inkSoft
-                    description: qsTr("Delete its files")
-                    onClicked: NativeAddons.removePackage(own.pkg.id)
-                }
-            }
-            // before it is added: what it may reach
-            Label {
-                visible: own.asking
-                Layout.fillWidth: true
-                text: qsTr("It runs inside Aris, closed off from your files and programs. It can only:")
-                font.pixelSize: Theme.dp(13.5)
-                color: Theme.inkSoft
-                wrapMode: Text.Wrap
-            }
-            Repeater {
-                model: own.asking ? (own.pkg.permissions || []) : []
-                delegate: Label {
-                    required property string modelData
-                    Layout.fillWidth: true
-                    text: "•  " + modelData
-                    font.pixelSize: Theme.dp(13.5)
-                    font.weight: Font.DemiBold
-                    color: Theme.ink
-                    wrapMode: Text.Wrap
-                }
-            }
-            RowLayout {
-                visible: own.asking
-                Layout.fillWidth: true
-                spacing: Theme.dp(8)
-                Item { Layout.fillWidth: true }
-                InkButton {
-                    outlined: true
-                    text: qsTr("Cancel")
-                    onClicked: {
-                        // (a folder read for this: not kept)
-                        if (root.pendingNative && root.pendingNative.pendingFolder)
-                            NativeAddons.forgetFolder(root.pendingNative.id)
-                        // (a file installed for this: its files gone)
-                        if (root.pendingNative && root.pendingNative.pendingFile)
-                            NativeAddons.removePackage(root.pendingNative.id)
-                        root.pendingNative = null
-                    }
-                }
-                InkButton {
-                    text: qsTr("Add It")
-                    enabled: !Addons.installing
-                    onClicked: root.addNative(root.pendingNative)
-                }
-            }
-        }
-    }
-
-    // ---- one add-on: a ticket ----
-    component Ticket: Item {
-        id: ticket
-        property var addon
-        readonly property int index: Addons.installed.findIndex(a => a.url === addon.url)
-        readonly property var tint: Theme.addonTint(addon, index)
-        readonly property bool on: addon.enabled
-        // (one of ARIS's own, paused by safe mode)
-        readonly property string nativeId: addon.native ? NativeAddons.idOf(addon.url) : ""
-        readonly property bool paused: nativeId.length > 0 && NativeAddons.paused.indexOf(nativeId) >= 0
-        readonly property bool watches: !root.reads(addon) && addon.hasCatalogs
-        readonly property bool inDiscover: Settings.discoverHidden.indexOf(addon.url) < 0
-        readonly property bool inVideo: Addons.tabs.some(t => t.url === addon.url)
-        function setInDiscover(v) {
-            const list = Settings.discoverHidden.filter(u => u !== addon.url)
-            if (!v)
-                list.push(addon.url)
-            Settings.discoverHidden = list
-        }
-        readonly property real stubWidth: Theme.dp(96)
-        readonly property real sideWidth: Theme.dp(186)
-        implicitHeight: Math.max(Theme.dp(118), body.implicitHeight + Theme.dp(28), side.implicitHeight + Theme.dp(24))
-        readonly property string initials: {
-            const words = String(addon.name || "?").replace(/[^A-Za-z0-9\u00C0-\u024F ]/g, " ").trim().split(/\s+/)
-            return (words.length > 1 ? words[0].charAt(0) + words[1].charAt(0) : String(addon.name || "?").slice(0, 2)).toUpperCase()
-        }
-
-        Shade {
-            target: paper
-            cornerRadius: paper.radius
-            color: Theme.shadowColor
-            strength: ticket.on ? 0.1 : 0.04
-            spread: Theme.dp(12)
-            offsetY: Theme.dp(5)
-        }
+        // ---- the NSFW ones: a drawer, shut until it is opened ----
         SoftRect {
-            id: paper
-            anchors.fill: parent
-            radius: Theme.dp(18)
-            color: ticketHover.hovered ? Theme.mix(Theme.notePaper, Theme.ink, 0.025) : Theme.notePaper
+            id: drawer
+            property bool shut: true
+            readonly property alias shelf: drawerShelf
+            readonly property bool aimed: root.taken.length > 0 && root.aimStall === "nsfw"
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.dp(20)
+            implicitHeight: Theme.dp(54) + (shut ? 0 : drawerBody.implicitHeight + Theme.dp(16))
+            Behavior on implicitHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            radius: Theme.dp(20)
+            clip: true
+            color: Theme.alpha(Theme.ink, aimed ? 0.14 : 0.08)
             Behavior on color { ColorAnimation { duration: 140 } }
-        }
-        HoverHandler { id: ticketHover }
-
-        // its stub: the note color, the logo or initials, the version
-        // (off: the stub and what it gives, faded as one; its switches as they are)
-        Item {
-            id: stub
-            width: ticket.stubWidth
-            height: parent.height
-            opacity: ticket.on ? 1 : 0.42
-            layer.enabled: !ticket.on
-            Behavior on opacity { NumberAnimation { duration: 180 } }
-            SoftRect {
-                anchors.fill: parent
-                radius: paper.radius
-                color: ticket.tint.fill
-                // (square where it meets the rest)
-                Rectangle {
-                    anchors.right: parent.right
-                    width: parent.radius
-                    height: parent.height
-                    color: parent.color
-                }
-            }
-            Column {
-                anchors.centerIn: parent
-                spacing: Theme.dp(4)
-                Item {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: Theme.dp(46)
-                    height: Theme.dp(40)
-                    RoundedImage {
-                        id: logo
-                        anchors.centerIn: parent
-                        width: Theme.dp(40)
-                        height: width
-                        radius: Theme.dp(10)
-                        source: ticket.addon.logo || ""
-                        fillMode: Image.PreserveAspectFit
-                        visible: status === Image.Ready
-                    }
-                    Label {
-                        anchors.centerIn: parent
-                        visible: logo.status !== Image.Ready
-                        text: ticket.initials
-                        font.family: Theme.cineFamily
-                        font.pixelSize: Theme.dp(30)
-                        font.weight: Font.Bold
-                        font.letterSpacing: Theme.dp(1)
-                        color: ticket.tint.onFill
-                    }
-                }
-                Label {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    visible: (ticket.addon.version || "").length > 0
-                    text: "v" + ticket.addon.version
-                    font.family: Theme.cineFamily
-                    font.pixelSize: Theme.dp(11)
-                    font.weight: Font.DemiBold
-                    font.letterSpacing: Theme.dp(0.8)
-                    color: Theme.alpha(ticket.tint.onFill, 0.75)
-                }
-            }
-            // a strip of tape across its top
-            Rectangle {
-                visible: !Theme.sober
-                x: Theme.dp(18)
-                y: -Theme.dp(7)
-                width: Theme.dp(54)
-                height: Theme.dp(17)
-                radius: Theme.dp(2)
-                rotation: -5
-                antialiasing: true
-                color: Theme.alpha(Theme.dark ? "#F4E8C8" : "#FFFFFF", Theme.dark ? 0.3 : 0.55)
-            }
-        }
-
-        // what it is and gives
-        ColumnLayout {
-            id: body
-            x: ticket.stubWidth + Theme.dp(16)
-            width: ticket.width - ticket.stubWidth - ticket.sideWidth - Theme.dp(32)
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Theme.dp(5)
-            opacity: ticket.on ? 1 : 0.55
-            Behavior on opacity { NumberAnimation { duration: 180 } }
-            // (its name, or anywhere on it: its page)
-            MouseArea {
-                id: bodyArea
-                parent: ticket
-                x: body.x
-                y: body.y
-                width: body.width
-                height: body.height
+            T.AbstractButton {
+                id: pull
+                width: parent.width
+                height: Theme.dp(54)
                 hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.navigateTo("aset|" + ticket.addon.url)
-            }
-            Label {
-                Layout.fillWidth: true
-                text: ticket.addon.name
-                font.underline: bodyArea.containsMouse
-                font.family: Theme.displayFamily
-                font.pixelSize: Theme.dp(18)
-                font.weight: Font.ExtraBold
-                color: Theme.ink
-                elide: Text.ElideRight
-            }
-            Label {
-                Layout.fillWidth: true
-                text: ticket.addon.linksOnly ? qsTr("Links to play, for the films and series of the others")
-                      : (ticket.addon.description || "")
-                visible: text.length > 0
-                maximumLineCount: 2
-                wrapMode: Text.Wrap
-                elide: Text.ElideRight
-                font.pixelSize: Theme.dp(12.5)
-                color: Theme.inkSoft
-            }
-            Flow {
-                Layout.fillWidth: true
-                Layout.topMargin: Theme.dp(2)
-                spacing: Theme.dp(6)
-                Repeater {
-                    model: root.givesOf(ticket.addon)
-                    delegate: Rectangle {
-                        required property string modelData
-                        width: pillText.implicitWidth + Theme.dp(18)
-                        height: Theme.dp(22)
-                        radius: height / 2
-                        color: Theme.alpha(Theme.ink, 0.07)
+                focusPolicy: Qt.TabFocus
+                text: "NSFW"
+                Accessible.name: "NSFW, " + root.drawerUrls.length
+                Accessible.description: drawer.shut ? qsTr("Open the drawer") : qsTr("Shut the drawer")
+                onClicked: drawer.shut = !drawer.shut
+                background: SoftRect {
+                    radius: drawer.radius
+                    color: Theme.alpha(Theme.ink, pull.hovered ? 0.05 : 0)
+                    border.width: pull.visualFocus ? Theme.dp(2) : 0
+                    border.color: Theme.ink
+                }
+                contentItem: Item {
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: Theme.dp(20)
+                        anchors.rightMargin: Theme.dp(10)
+                        spacing: Theme.dp(10)
                         Label {
-                            id: pillText
-                            anchors.centerIn: parent
-                            text: parent.modelData
-                            font.pixelSize: Theme.dp(11.5)
+                            text: "NSFW"
+                            font.family: Theme.displayFamily
+                            font.pixelSize: Theme.dp(17)
+                            font.weight: Font.Bold
+                            color: Theme.ink
+                        }
+                        Label {
+                            text: root.drawerUrls.length
+                            font.pixelSize: Theme.dp(14)
                             font.weight: Font.Bold
                             color: Theme.inkSoft
+                        }
+                        // (its handle)
+                        Item {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: Theme.dp(64)
+                                height: Theme.dp(7)
+                                radius: height / 2
+                                color: Theme.alpha(Theme.ink, pull.hovered ? 0.36 : 0.22)
+                            }
+                        }
+                        NsfwButton { visible: root.drawerUrls.length > 0 && !drawer.shut; implicitHeight: Theme.dp(32); onPicture: true }
+                        IconLabel {
+                            text: Icons.chevron_down
+                            font.pixelSize: Theme.dp(14)
+                            color: Theme.inkSoft
+                            rotation: drawer.shut ? 0 : 180
+                            Behavior on rotation { NumberAnimation { duration: 180 } }
+                            Layout.rightMargin: Theme.dp(8)
                         }
                     }
                 }
             }
-        }
-
-        // the perforated line: its dashes, and a bite out of each edge
-        Item {
-            x: ticket.width - ticket.sideWidth
-            width: 1
-            height: parent.height
             Column {
-                y: Theme.dp(14)
-                spacing: Theme.dp(5)
-                Repeater {
-                    model: Math.max(0, Math.floor((ticket.height - Theme.dp(28)) / Theme.dp(11)))
-                    delegate: Rectangle { width: Theme.dp(2); height: Theme.dp(6); radius: Theme.dp(1); color: Theme.alpha(Theme.ink, 0.14) }
-                }
-            }
-            Rectangle { x: -Theme.dp(9); y: -Theme.dp(9); width: Theme.dp(18); height: width; radius: width / 2; color: Theme.sheetSeen }
-            Rectangle { x: -Theme.dp(9); y: ticket.height - Theme.dp(9); width: Theme.dp(18); height: width; radius: width / 2; color: Theme.sheetSeen }
-        }
-
-        // its switches, and the rest in a menu
-        ColumnLayout {
-            id: side
-            x: ticket.width - ticket.sideWidth + Theme.dp(16)
-            width: ticket.sideWidth - Theme.dp(26)
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Theme.dp(7)
-            RowLayout {
-                Layout.fillWidth: true
+                id: drawerBody
+                visible: !drawer.shut
+                x: Theme.dp(16)
+                y: Theme.dp(56)
+                width: parent.width - Theme.dp(32)
                 Label {
+                    visible: root.drawerUrls.length === 0 && !drawer.aimed
+                    width: parent.width
+                    leftPadding: Theme.dp(4)
+                    bottomPadding: Theme.dp(8)
+                    text: qsTr("Drag here the ones you want out of sight. They stay out of Discover, Home and the search until you press NSFW.")
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.dp(14)
+                    color: Theme.inkSoft
+                }
+                AddonShelf {
+                    id: drawerShelf
+                    width: parent.width
+                    market: root
+                    stall: "nsfw"
+                    told: root.drawerUrls
+                    across: Math.max(1, Math.floor(width / Theme.dp(300)))
+                }
+            }
+        }
+
+        // the first day: making them
+        SoftRect {
+            visible: root.firstDay
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.dp(20)
+            implicitHeight: makeRow.implicitHeight + Theme.dp(36)
+            radius: Theme.dp(22)
+            color: Theme.notePaper
+            RowLayout {
+                id: makeRow
+                x: Theme.dp(26)
+                y: Theme.dp(18)
+                width: parent.width - Theme.dp(46)
+                spacing: Theme.dp(8)
+                ColumnLayout {
                     Layout.fillWidth: true
-                    text: ticket.paused ? qsTr("Paused") : ticket.on ? qsTr("On") : qsTr("Off")
-                    font.family: Theme.cineFamily
-                    font.pixelSize: Theme.dp(12)
-                    font.weight: Font.DemiBold
-                    font.letterSpacing: Theme.dp(1)
-                    font.capitalization: Font.AllUppercase
-                    color: ticket.on ? (Theme.dark ? ticket.tint.deep : ticket.tint.onFill) : Theme.inkSoft
+                    spacing: 0
+                    Label { text: qsTr("Do you make your own?"); font.pixelSize: Theme.dp(17); font.weight: Font.Bold; color: Theme.ink }
+                    Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: qsTr("Two files are enough. The guide takes you to the first one in ten minutes."); font.pixelSize: Theme.dp(14); color: Theme.inkSoft }
                 }
-                // its own settings (asked for after it is added): at hand
-                PillButton {
-                    visible: !!ticket.addon.configurable
-                    implicitHeight: Theme.dp(26)
-                    text: qsTr("Set up")
-                    onClicked: root.setUp(ticket.addon)
-                }
-                ToolButton {
-                    id: moreButton
-                    size: Theme.dp(28)
-                    radius: size / 2
-                    iconText: Icons.ellipsis
-                    iconSize: Theme.dp(14)
-                    iconColor: Theme.inkSoft
-                    description: qsTr("More")
-                    onClicked: {
-                        rowMenu.addon = ticket.addon
-                        rowMenu.index = ticket.index
-                        rowMenu.popupAt(moreButton, 0, moreButton.height + Theme.dp(4))
-                    }
-                }
-            }
-            InkButton {
-                visible: ticket.paused
-                Layout.topMargin: Theme.dp(2)
-                text: qsTr("Turn Back On")
-                onClicked: NativeAddons.resume(ticket.nativeId)
-            }
-            Switch {
-                visible: !ticket.paused
-                text: qsTr("Turned on")
-                checked: ticket.on
-                tint: ticket.tint
-                onFlip: Addons.setEnabled(ticket.addon.url, !ticket.on)
-            }
-            Switch {
-                visible: ticket.on && ticket.watches && !ticket.paused
-                text: qsTr("In Discover")
-                checked: ticket.inDiscover
-                tint: ticket.tint
-                onFlip: ticket.setInDiscover(!ticket.inDiscover)
-            }
-            // (no tab in Video any more: Video is your files alone)
-            Switch {
-                visible: false
-                text: qsTr("A tab in Video")
-                checked: ticket.inVideo
-                tint: ticket.tint
-                onFlip: Addons.setTab(ticket.addon.url, !ticket.inVideo)
+                PillButton { accent: true; text: qsTr("Read the guide"); onClicked: Qt.openUrlExternally(root.guide) }
+                PillButton { text: qsTr("Open its folder…"); onClicked: root.fromFolder() }
             }
         }
-    }
-    // ARIS's own add-ons by their ids: their names, as shown
-    function namesOf(ids) {
-        return ids.map(id => (NativeAddons.packages.find(p => p.id === id) || { name: id }).name).join(", ")
-    }
-    function resumeAllBut(ids) {
-        for (const id of Array.from(NativeAddons.paused))
-            if (ids.indexOf(id) < 0)
-                NativeAddons.resume(id)
-    }
-    // its settings: ARIS's own (a sheet here), or its page on the web
-    // its settings: on its page (one of the web: its page of the web)
-    function setUp(a) {
-        if (a.native)
-            root.navigateTo("aset|" + a.url)
-        else
-            Qt.openUrlExternally(Addons.configureUrl(a.url))
-    }
-    // what an add-on gives, in words
-    function givesOf(a) {
-        const out = []
-        const r = a.resources || []
-        const types = a.types || []
-        if (reads(a))
-            out.push(qsTr("Pages to read"))
-        if (types.indexOf("movie") >= 0) out.push(qsTr("Films"))
-        if (types.indexOf("series") >= 0) out.push(qsTr("Series"))
-        if (types.indexOf("tv") >= 0 || types.indexOf("channel") >= 0) out.push(qsTr("TV"))
-        if (r.indexOf("stream") >= 0) out.push(qsTr("Links to play"))
-        if (r.indexOf("subtitles") >= 0) out.push(qsTr("Subtitles"))
-        const n = Addons.catalogs.filter(c => c.addonUrl === a.url).length
-        if (n === 1) out.push(qsTr("1 catalog"))
-        else if (n > 1) out.push(qsTr("%1 catalogs").arg(n))
-        if (Addons.catalogs.some(c => c.addonUrl === a.url && c.searchable)) out.push(qsTr("Search"))
-        if (a.nsfw) out.push("NSFW")
-        return out
-    }
-
-    // a switch with its name, in the add-on's note
-    component Switch: T.AbstractButton {
-        id: sw
-        property var tint
-        signal flip()
-        Layout.fillWidth: true
-        implicitHeight: Theme.dp(24)
-        hoverEnabled: true
-        focusPolicy: Qt.TabFocus
-        checkable: false
-        Accessible.role: Accessible.CheckBox
-        Accessible.name: text
-        Accessible.checked: checked
-        onClicked: flip()
-        contentItem: RowLayout {
-            spacing: Theme.dp(9)
-            SoftRect {
-                Layout.preferredWidth: Theme.dp(36)
-                Layout.preferredHeight: Theme.dp(21)
-                radius: Theme.pill(height)
-                color: sw.checked ? (sw.tint ? sw.tint.fill : Theme.ink) : Theme.alpha(Theme.ink, 0.16)
-                Behavior on color { ColorAnimation { duration: 140 } }
-                border.width: sw.visualFocus ? Theme.dp(2) : 0
-                border.color: Theme.ink
-                SoftRect {
-                    width: parent.height - Theme.dp(6)
-                    height: width
-                    radius: Theme.disc(width)
-                    y: Theme.dp(3)
-                    x: sw.checked ? parent.width - width - Theme.dp(3) : Theme.dp(3)
-                    Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                    color: sw.checked ? (sw.tint ? sw.tint.onFill : Theme.paper) : Theme.notePaper
-                }
-            }
-            Label {
-                Layout.fillWidth: true
-                text: sw.text
-                font.pixelSize: Theme.dp(12.5)
-                font.weight: Font.Bold
-                color: sw.hovered ? Theme.ink : Theme.inkSoft
-                elide: Text.ElideRight
-            }
-        }
-    }
-    // a button in ink (or its outline)
-    component InkButton: T.AbstractButton {
-        id: ib
-        property bool outlined: false
-        implicitHeight: Theme.dp(42)
-        implicitWidth: ibLabel.implicitWidth + Theme.dp(34)
-        hoverEnabled: true
-        focusPolicy: Qt.TabFocus
-        opacity: enabled ? 1 : 0.5
-        background: SoftRect {
-            radius: Theme.pill(height)
-            color: ib.outlined ? (Theme.keyPaper(ib.hovered))
-                               : (ib.hovered ? Theme.mix(Theme.ink, Theme.paper, 0.15) : Theme.ink)
-            border.width: ib.outlined && (ib.visualFocus ? Theme.dp(2) : 0)
-            border.color: ib.outlined ? Theme.alpha(Theme.ink, 0.3) : Theme.accent
-        }
-        contentItem: Label {
-            id: ibLabel
-            text: ib.text
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            font.pixelSize: Theme.dp(14)
-            font.weight: Font.Bold
-            color: ib.outlined ? Theme.ink : Theme.paper
+        Label {
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.dp(18)
+            wrapMode: Text.Wrap
+            font.pixelSize: Theme.dp(12.5)
+            color: Theme.inkSoft
+            text: qsTr("An add-on sees what you look for in it and what of it you open. Stremio is a trademark of Smart Code OOD; %1 is not affiliated with it.").arg(Theme.appName)
         }
     }
 
+    // the one taken, under the pointer
+    Shade {
+        visible: ghost.visible
+        z: 99
+        target: ghost
+        rotation: ghost.rotation
+        cornerRadius: ghost.radius
+        color: Theme.shadowColor
+        strength: 0.34
+        spread: Theme.dp(22)
+        offsetY: Theme.dp(12)
+    }
+    AddonSlip {
+        id: ghost
+        ghost: true
+        visible: root.taken.length > 0
+        z: 100
+        readonly property point at: { root.contentY; return root.contentItem.mapFromItem(null, root.pointer.x, root.pointer.y) }
+        x: at.x - root.holdAt.x
+        y: at.y - root.holdAt.y
+        addon: root.byUrl[root.taken] || ({})
+        words: root.wordsOf(addon)
+        paused: root.isPaused(addon)
+        rotation: Theme.tilt(-2)
+    }
+
+    readonly property string guide: "https://github.com/inseyven/aris-player/blob/main/docs/" + (Qt.locale().name.substring(0, 2) === "es" ? "es/primer-addon.md" : "en/first-addon.md")
+    AddonNote {
+        id: note
+        paused: !!addon && root.isPaused(addon)
+        onSettingsWanted: root.navigateTo("aset|" + url)
+        onMessage: (text) => root.message = text
+    }
+    AddonAddNote { id: addNote; market: root }
+    NamePrompt { id: namePrompt }
+
+    GlassMenu {
+        id: playMenu
+        parent: T.Overlay.overlay
+        themed: true
+        width: Theme.dp(280)
+        GlassMenu.Header { text: qsTr("When you press Play") }
+        Repeater {
+            model: root.plays
+            delegate: GlassMenu.Entry {
+                required property var modelData
+                readonly property var menu: playMenu
+                text: modelData.t
+                checked: Settings.addonPreference === modelData.v
+                closeOnClick: false
+                onClicked: Settings.addonPreference = modelData.v
+            }
+        }
+        Label {
+            Layout.fillWidth: true
+            leftPadding: Theme.dp(12)
+            rightPadding: Theme.dp(12)
+            topPadding: Theme.dp(6)
+            bottomPadding: Theme.dp(8)
+            wrapMode: Text.Wrap
+            text: root.play.w
+            font.pixelSize: Theme.dp(12.5)
+            color: Theme.inkSoft
+        }
+    }
+    GlassMenu {
+        id: moreMenu
+        parent: T.Overlay.overlay
+        themed: true
+        width: Theme.dp(260)
+        GlassMenu.Entry { text: qsTr("Import a list…"); onClicked: root.importList() }
+        GlassMenu.Entry { visible: root.all.length > 0; text: qsTr("Export my list…"); onClicked: Qt.callLater(() => root.exportList(moreButton)) }
+        GlassMenu.Separator { }
+        GlassMenu.Entry { text: qsTr("One of mine, from its folder…"); onClicked: root.fromFolder() }
+        GlassMenu.Entry { text: qsTr("How to make one"); onClicked: Qt.openUrlExternally(root.guide) }
+    }
     // what goes to the file
     GlassMenu {
         id: exportMenu
@@ -1085,56 +779,87 @@ Flickable {
             onClicked: root.message = Addons.exportSet(false)
         }
     }
-    // an add-on's: its order, its settings, away with it
+    // a stall's
+    GlassMenu {
+        id: stallMenu
+        parent: T.Overlay.overlay
+        themed: true
+        width: Theme.dp(230)
+        property var stall: ({})
+        property int index: 0
+        function go(by) {
+            const list = root.kept.slice(), s = list.splice(index, 1)[0]
+            list.splice(index + by, 0, s)
+            root.keep(list)
+            Addons.arrange(root.placed("", "", 0))
+        }
+        GlassMenu.Entry {
+            text: qsTr("Rename…")
+            onClicked: {
+                const id = stallMenu.stall.id
+                namePrompt.acceptText = qsTr("Rename")
+                namePrompt.placeholder = qsTr("Its name")
+                namePrompt.ask(qsTr("Rename"), (name) => root.keep(root.kept.map(s => s.id === id ? Object.assign({}, s, { name: name }) : s)), stallMenu.stall.title)
+            }
+        }
+        GlassMenu.Entry { visible: stallMenu.index > 0; text: qsTr("Move before"); onClicked: stallMenu.go(-1) }
+        GlassMenu.Entry { visible: stallMenu.index < root.stalls.length - 1; text: qsTr("Move after"); onClicked: stallMenu.go(1) }
+        GlassMenu.Separator { visible: (stallMenu.stall.urls || []).length > 0 }
+        GlassMenu.Entry {
+            visible: (stallMenu.stall.urls || []).some(u => !(root.byUrl[u] || {}).enabled)
+            text: qsTr("Turn all on")
+            onClicked: stallMenu.stall.urls.forEach(u => Addons.setEnabled(u, true))
+        }
+        GlassMenu.Entry {
+            visible: (stallMenu.stall.urls || []).some(u => (root.byUrl[u] || {}).enabled)
+            text: qsTr("Turn all off")
+            onClicked: stallMenu.stall.urls.forEach(u => Addons.setEnabled(u, false))
+        }
+        GlassMenu.Separator { visible: !!stallMenu.stall.own }
+        GlassMenu.Entry {
+            visible: !!stallMenu.stall.own
+            text: Theme.sober ? qsTr("Undo the group") : qsTr("Take the stall down")
+            // (its add-ons go back where they were)
+            onClicked: root.keep(root.kept.filter(s => s.id !== stallMenu.stall.id))
+        }
+    }
+    // an add-on's, with the right button
     GlassMenu {
         id: rowMenu
         parent: T.Overlay.overlay
         themed: true
         width: Theme.dp(220)
-        property var addon: null
-        property int index: -1
-        GlassMenu.Entry {
-            text: qsTr("Open Its Page")
-            onClicked: root.navigateTo("aset|" + rowMenu.addon.url)
-        }
+        property string url: ""
+        readonly property var addon: root.byUrl[url] || null
+        readonly property string here: addon ? root.stallOf(addon) : ""
+        readonly property var beside: here === "nsfw" ? root.drawerUrls : (root.stalls.find(s => s.id === here) || { urls: [] }).urls
+        readonly property int spot: beside.indexOf(url)
+        GlassMenu.Entry { text: qsTr("Settings"); onClicked: root.navigateTo("aset|" + rowMenu.url) }
         GlassMenu.Separator { }
-        // (past the next of its own group: the ones between, of the others,
-        // are not seen there)
-        readonly property var group: !addon ? [] : [root.toWatch, root.toRead, root.others].find(g => g.some(a => a.url === addon.url)) || []
-        readonly property int spot: group.findIndex(a => a.url === (addon ? addon.url : ""))
-        function put(at) { Addons.move(index, Addons.installed.findIndex(a => a.url === group[at].url)) }
-        GlassMenu.Entry {
-            visible: rowMenu.spot > 1
-            text: qsTr("Put it first")
-            onClicked: rowMenu.put(0)
+        GlassMenu.Entry { visible: rowMenu.spot > 0; text: qsTr("Put it first"); onClicked: root.place(rowMenu.url, rowMenu.here, 0) }
+        GlassMenu.Entry { visible: rowMenu.spot > 0; text: qsTr("Move up"); onClicked: root.place(rowMenu.url, rowMenu.here, rowMenu.spot - 1) }
+        GlassMenu.Entry { visible: rowMenu.spot >= 0 && rowMenu.spot < rowMenu.beside.length - 1; text: qsTr("Move down"); onClicked: root.place(rowMenu.url, rowMenu.here, rowMenu.spot + 1) }
+        Repeater {
+            model: root.stalls
+            delegate: GlassMenu.Entry {
+                required property var modelData
+                readonly property var menu: rowMenu
+                visible: modelData.id !== rowMenu.here && !(rowMenu.addon && rowMenu.addon.adult)
+                text: qsTr("To “%1”").arg(modelData.title)
+                onClicked: root.place(rowMenu.url, modelData.id, 999)
+            }
         }
-        GlassMenu.Entry {
-            visible: rowMenu.spot > 0
-            text: qsTr("Move up")
-            onClicked: rowMenu.put(rowMenu.spot - 1)
-        }
-        GlassMenu.Entry {
-            visible: rowMenu.spot >= 0 && rowMenu.spot < rowMenu.group.length - 1
-            text: qsTr("Move down")
-            onClicked: rowMenu.put(rowMenu.spot + 1)
-        }
-        GlassMenu.Entry {
-            visible: !!rowMenu.addon && rowMenu.addon.hasCatalogs
-            text: qsTr("Mark as NSFW")
-            checked: !!rowMenu.addon && rowMenu.addon.nsfw
-            enabled: !!rowMenu.addon && !rowMenu.addon.adult
-            onClicked: Addons.setNsfw(rowMenu.addon.url, !rowMenu.addon.nsfw)
-        }
-        GlassMenu.Entry {
-            visible: !!rowMenu.addon && (rowMenu.addon.configurable || rowMenu.addon.native)
-            text: rowMenu.addon && rowMenu.addon.native ? qsTr("Settings…") : qsTr("Set it up again…")
-            onClicked: root.setUp(rowMenu.addon)
-        }
+        GlassMenu.Entry { visible: rowMenu.here !== "nsfw"; text: qsTr("To the NSFW drawer"); onClicked: root.place(rowMenu.url, "nsfw", 999) }
         GlassMenu.Separator { }
-        GlassMenu.Entry {
-            text: qsTr("Remove")
-            onClicked: { root.message = ""; Addons.remove(rowMenu.addon.url) }
-        }
+        GlassMenu.Entry { text: qsTr("Remove"); onClicked: { root.message = ""; Addons.remove(rowMenu.url) } }
     }
-    NativeAddonSettings { id: nativeSettings }
+    // ARIS's own add-ons by their ids: their names, as shown
+    function namesOf(ids) {
+        return ids.map(id => (NativeAddons.packages.find(p => p.id === id) || { name: id }).name).join(", ")
+    }
+    function resumeAllBut(ids) {
+        for (const id of Array.from(NativeAddons.paused))
+            if (ids.indexOf(id) < 0)
+                NativeAddons.resume(id)
+    }
 }

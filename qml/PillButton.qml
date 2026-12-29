@@ -7,6 +7,8 @@ T.AbstractButton {
     id: pill
     property bool accent: false
     property string iconText: ""
+    // on a note (white on its paper was hardly a button): a wash of ink
+    property bool onPaper: false
     property bool iconRight: false   // a disclosure chevron after the text
     hoverEnabled: true
     focusPolicy: Qt.TabFocus
@@ -19,6 +21,7 @@ T.AbstractButton {
     background: SoftRect {
         radius: Theme.pill(height)
         color: pill.accent ? (pill.hovered ? Qt.lighter(Theme.ink, 1.5) : Theme.ink)
+                           : pill.onPaper ? Theme.alpha(Theme.ink, pill.hovered ? 0.14 : 0.075)
                            : Theme.keyPaper(pill.hovered)
         border.width: pill.visualFocus ? Theme.dp(2) : (pill.accent || 0)
         border.color: pill.visualFocus ? Theme.accent : Theme.alpha(Theme.ink, 0.22)

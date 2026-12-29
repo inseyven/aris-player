@@ -404,6 +404,8 @@ void Addons::load()
         a.enabled = o.value(QStringLiteral("enabled")).toBool(true);
         a.tab = o.value(QStringLiteral("tab")).toBool();
         a.tabColor = o.value(QStringLiteral("tabColor")).toInt(-1);
+        a.stall = o.value(QStringLiteral("stall")).toString();
+        a.shelves = strings(o.value(QStringLiteral("shelves")));
         if (!a.url.isEmpty() && validate(a.manifest).isEmpty())
             m_addons.append(a);
     }
@@ -419,6 +421,10 @@ void Addons::save() const
             o.insert(QStringLiteral("tab"), true);
             o.insert(QStringLiteral("tabColor"), a.tabColor);
         }
+        if (!a.stall.isEmpty())
+            o.insert(QStringLiteral("stall"), a.stall);
+        if (!a.shelves.isEmpty())
+            o.insert(QStringLiteral("shelves"), QJsonArray::fromStringList(a.shelves));
         list.append(o);
     }
     QSaveFile f(dataFile(QStringLiteral("addons.json")));
@@ -668,6 +674,7 @@ QVariantList Addons::installed() const
             {QStringLiteral("hasCatalogs"), hasCatalogs},
             {QStringLiteral("tab"), a.tab},
             {QStringLiteral("tabColor"), a.tabColor},
+            {QStringLiteral("stall"), a.stall},
         });
     }
     return out;
@@ -694,7 +701,19 @@ QVariantList Addons::catalogs() const
         if (!a.enabled)
             continue;
         const QString addonName = plain(a.manifest.value(QStringLiteral("name")).toString());
-        for (const QJsonValue &v : a.manifest.value(QStringLiteral("catalogs")).toArray()) {
+        QList<QJsonValue> own;
+        for (const QJsonValue &v : a.manifest.value(QStringLiteral("catalogs")).toArray())
+            own << v;
+        if (!a.shelves.isEmpty()) {
+            const auto rank = [&a](const QJsonValue &v) {
+                const QJsonObject c = v.toObject();
+                const qsizetype at = a.shelves.indexOf(c.value(QStringLiteral("type")).toString() + QLatin1Char('|')
+                                                       + c.value(QStringLiteral("id")).toString());
+                return at < 0 ? a.shelves.size() : at;
+            };
+            std::stable_sort(own.begin(), own.end(), [&rank](const QJsonValue &x, const QJsonValue &y) { return rank(x) < rank(y); });
+        }
+        for (const QJsonValue &v : std::as_const(own)) {
             const QJsonObject c = v.toObject();
             const QString type = c.value(QStringLiteral("type")).toString();
             const QString id = c.value(QStringLiteral("id")).toString();
@@ -860,6 +879,10 @@ QString Addons::exportSet(bool onlyEnabled)
             o.insert(QStringLiteral("tab"), true);
             o.insert(QStringLiteral("tabColor"), a.tabColor);
         }
+        if (!a.stall.isEmpty())
+            o.insert(QStringLiteral("stall"), a.stall);
+        if (!a.shelves.isEmpty())
+            o.insert(QStringLiteral("shelves"), QJsonArray::fromStringList(a.shelves));
         list.append(o);
     }
     const QJsonObject doc{{QStringLiteral("format"), QStringLiteral("visiv-addons")},
@@ -885,7 +908,7 @@ QString Addons::importSet()
         return tr("The file could not be read: %1").arg(f.errorString());
     const QByteArray data = f.readAll().left(16 * 1024 * 1024);
 
-    struct Entry { QString url; QJsonObject manifest; bool enabled = true; bool tab = false; int tabColor = -1; };
+    struct Entry { QString url; QJsonObject manifest; bool enabled = true; bool tab = false; int tabColor = -1; QString stall; QStringList shelves; };
     QList<Entry> entries;
     QJsonParseError error{};
     const QJsonDocument doc = QJsonDocument::fromJson(data, &error);
@@ -906,6 +929,8 @@ QString Addons::importSet()
                 e.enabled = o.value(QStringLiteral("enabled")).toBool(true);
                 e.tab = o.value(QStringLiteral("tab")).toBool();
                 e.tabColor = o.value(QStringLiteral("tabColor")).toInt(-1);
+                e.stall = o.value(QStringLiteral("stall")).toString();
+                e.shelves = strings(o.value(QStringLiteral("shelves")));
             }
             entries << e;
         }
@@ -941,6 +966,8 @@ QString Addons::importSet()
             Addon a{url, url.chopped(qMin(url.size(), qsizetype(14))), e.manifest, e.enabled};
             a.tab = e.tab;
             a.tabColor = e.tabColor;
+            a.stall = e.stall;
+            a.shelves = e.shelves;
             m_addons.append(a);
             ++added;
         } else {
@@ -1034,6 +1061,44 @@ void Addons::move(int from, int to)
     m_addons.move(from, to);
     save();
     changedNow();
+}
+
+void Addons::arrange(const QVariantList &places)
+{
+    // (one not told of keeps its place, after the ones that were)
+    QList<Addon> sorted;
+    for (const QVariant &v : places) {
+        const QVariantMap p = v.toMap();
+        const QString url = p.value(QStringLiteral("url")).toString();
+        for (qsizetype i = 0; i < m_addons.size(); ++i) {
+            if (m_addons.at(i).url != url)
+                continue;
+            Addon a = m_addons.takeAt(i);
+            a.stall = p.value(QStringLiteral("stall")).toString();
+            sorted << a;
+            break;
+        }
+    }
+    m_addons = sorted + m_addons;
+    save();
+    changedNow();
+}
+
+void Addons::setShelfOrder(const QString &url, const QStringList &keys)
+{
+    for (Addon &a : m_addons) {
+        if (a.url != url)
+            continue;
+        QStringList order;
+        for (const QString &k : keys)
+            order << (k.startsWith(url) ? k.mid(url.size() + 1) : k);
+        if (a.shelves == order)
+            return;
+        a.shelves = order;
+        save();
+        changedNow();
+        return;
+    }
 }
 
 QString Addons::configureUrl(const QString &url) const

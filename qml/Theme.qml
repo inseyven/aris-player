@@ -590,8 +590,21 @@ QtObject {
     function addonTint(addon, index) {
         const p = addon ? NativeAddons.packages.find(x => x.url === addon.url) : null
         return p && p.tab && p.tab.accent ? accentPalette(p.tab.accent)
-                                          : tabPalette(addon && addon.tabColor >= 0 ? addon.tabColor : (index || 0))
+                                          : tabPalette(addon && addon.tabColor >= 0 ? addon.tabColor : ownColor(addon ? addon.id || addon.url : "", index))
     }
+    // (its own from its id: the same wherever it is, and after it is moved)
+    function ownColor(id, index) {
+        if (!id)
+            return index || 0
+        let n = 0
+        for (let i = 0; i < id.length; ++i)
+            n = (n * 31 + id.charCodeAt(i)) % 9973
+        return n
+    }
+    // an add-on's file (.arise) held over the window: where, in the window
+    // (null: none), and where it was let go
+    property var fileOver: null
+    property var fileDrop: null
     // the notes' colors in turn (for cards that are none of the sections':
     // Your series, Your films, stickers, tape)
     readonly property var noteCycle: ["music", "explore", "video", "settings", "lists", "home"]

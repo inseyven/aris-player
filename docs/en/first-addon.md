@@ -97,7 +97,7 @@ aris.stream(function (q) {
 
 ![The example add-on in Discover](../img/en/first.webp)
 
-1. In Aris: *Add-ons › From a folder…* and choose `my-shorts`.
+1. In Aris: *Add-ons › Add › From a folder…* and choose `my-shorts`.
 2. It shows under *In development*. Add it.
 3. In its settings, write `http://127.0.0.1:8000/`.
 4. Go to *Discover*: there are your two films.

@@ -97,7 +97,7 @@ aris.stream(function (q) {
 
 ![El add-on de ejemplo en Descubrir](../img/es/first.webp)
 
-1. En Aris: *Add-ons › Desde una carpeta…* y elige `mis-cortos`.
+1. En Aris: *Add-ons › Añadir › Desde una carpeta…* y elige `mis-cortos`.
 2. Sale en *En desarrollo*. Añádelo.
 3. En su configuración escribe `http://127.0.0.1:8000/`.
 4. Ve a *Descubrir*: ahí están tus dos películas.

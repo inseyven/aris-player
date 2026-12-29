@@ -136,6 +136,8 @@ class Settings : public QObject
     Q_PROPERTY(int windowState READ windowState WRITE setWindowState NOTIFY windowStateChanged FINAL) // as the window was left: 0 a window, 1 maximized, 2 full screen
     Q_PROPERTY(QString windowGeometry READ windowGeometry WRITE setWindowGeometry NOTIFY windowGeometryChanged FINAL) // the window's place and size as a window: x,y,width,height
     Q_PROPERTY(QString whatsNewSeen READ whatsNewSeen WRITE setWhatsNewSeen NOTIFY whatsNewSeenChanged FINAL) // the version whose What's new was shown (or a new install's)
+    // the stalls of Add-ons, in their order: a JSON [{id, name}] ("": the three it comes with)
+    Q_PROPERTY(QString addonStalls READ addonStalls WRITE setAddonStalls NOTIFY addonStallsChanged FINAL)
     Q_PROPERTY(QStringList discoverHidden READ discoverHidden WRITE setDiscoverHidden NOTIFY discoverHiddenChanged FINAL)
     Q_PROPERTY(QStringList nsfwAddons READ nsfwAddons WRITE setNsfwAddons NOTIFY nsfwAddonsChanged FINAL) // add-ons the user marked NSFW
     // catalogs (their keys) kept out of Discover and Home, one by one (on an add-on's page)
@@ -411,6 +413,8 @@ public:
     void setWhatsNewSeen(const QString &v) { if (whatsNewSeen() == v) return; m_store.setValue(QStringLiteral("intro/whatsNew"), v); emit whatsNewSeenChanged(); }
     QStringList nsfwAddons() const { return m_store.value(QStringLiteral("addons/nsfw"), QStringList()).value<QStringList>(); }
     void setNsfwAddons(const QStringList &v) { if (nsfwAddons() == v) return; m_store.setValue(QStringLiteral("addons/nsfw"), v); emit nsfwAddonsChanged(); }
+    QString addonStalls() const { return m_store.value(QStringLiteral("addons/stalls")).toString(); }
+    void setAddonStalls(const QString &v) { if (addonStalls() == v) return; m_store.setValue(QStringLiteral("addons/stalls"), v); emit addonStallsChanged(); }
     QStringList discoverHidden() const { return m_store.value(QStringLiteral("addons/discoverHidden"), QStringList()).value<QStringList>(); }
     void setDiscoverHidden(const QStringList &v) { if (discoverHidden() == v) return; m_store.setValue(QStringLiteral("addons/discoverHidden"), v); emit discoverHiddenChanged(); }
     QStringList catalogsHidden() const { return m_store.value(QStringLiteral("addons/catalogsHidden"), QStringList()).value<QStringList>(); }
@@ -558,6 +562,7 @@ signals:
     void windowStateChanged();
     void windowGeometryChanged();
     void whatsNewSeenChanged();
+    void addonStallsChanged();
     void discoverHiddenChanged();
     void nsfwAddonsChanged();
     void catalogsHiddenChanged();

@@ -130,6 +130,11 @@ public:
     Q_INVOKABLE void remove(const QString &url);
     Q_INVOKABLE void setEnabled(const QString &url, bool enabled);
     Q_INVOKABLE void move(int from, int to);
+    // the whole market at once: [{url, stall}] in their order (Discover's, and
+    // the one they are asked in). `stall`: "" by what it gives
+    Q_INVOKABLE void arrange(const QVariantList &places);
+    // the order of one's catalogs in Discover (their keys); a new one goes last
+    Q_INVOKABLE void setShelfOrder(const QString &url, const QStringList &keys);
     // a set of add-ons in a file, to take elsewhere (another computer, ARIS
     // ↔ VISIV): every one with its address (keys and all), name, on or off,
     // order, tab, and its manifest (it comes back at once, even offline).
@@ -318,6 +323,8 @@ private:
         bool enabled = true;
         bool tab = false;   // a tab of Video
         int tabColor = -1;  // its color (Theme.tabPalette)
+        QString stall;      // where it is in Add-ons ("" by what it gives)
+        QStringList shelves; // its catalogs' order ("type|id"), by hand
     };
     struct StreamQuery
     {

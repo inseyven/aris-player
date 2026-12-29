@@ -134,7 +134,7 @@ public:
     Q_INVOKABLE void removePackage(const QString &id);
     // one opened from outside (a double click on it): kept for the add-ons'
     // page, which takes it
-    void openPackage(const QString &path);
+    Q_INVOKABLE void openPackage(const QString &path);
     Q_INVOKABLE QString takePendingPackage();
     QString pendingPackage() const { return m_pendingPackage; }
     static QString installedDir();

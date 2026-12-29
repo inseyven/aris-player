@@ -1748,6 +1748,7 @@ QVariantList NativeAddons::packages() const
         out << QVariantMap{
             {QStringLiteral("id"), p.id},
             {QStringLiteral("name"), text(p.manifest.value(QStringLiteral("name")))},
+            {QStringLiteral("resources"), p.manifest.value(QStringLiteral("resources")).toArray().toVariantList()},
             {QStringLiteral("description"), text(p.manifest.value(QStringLiteral("description")))},
             {QStringLiteral("author"), text(p.manifest.value(QStringLiteral("author")))},
             {QStringLiteral("version"), p.manifest.value(QStringLiteral("version")).toString()},

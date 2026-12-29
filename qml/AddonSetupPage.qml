@@ -29,6 +29,7 @@ Flickable {
     readonly property bool inDiscover: Settings.discoverHidden.indexOf(url) < 0
     readonly property var catalogs: Addons.catalogs.filter(c => c.addonUrl === url)
     readonly property var sec: Theme.sections.addons
+    readonly property bool nothingToSet: !(isNative && pkg && pkg.settings.length > 0) && !(!isNative && addon && addon.configurable)
     readonly property int columns: width > Theme.dp(1060) ? 2 : 1
 
     function setInDiscover(v) {
@@ -36,15 +37,6 @@ Flickable {
         if (!v)
             list.push(url)
         Settings.discoverHidden = list
-    }
-    function setCatalogShown(key, v) {
-        const list = Settings.catalogsHidden.filter(k => k !== key)
-        if (!v)
-            list.push(key)
-        Settings.catalogsHidden = list
-    }
-    function typeName(t) {
-        return ({ movie: qsTr("Films"), series: qsTr("Series"), tv: qsTr("TV"), channel: qsTr("TV"), manga: qsTr("Manga"), comic: qsTr("Comics") })[t] || t
     }
     // what it gives, in words
     readonly property var gives: {
@@ -69,165 +61,127 @@ Flickable {
         width: root.width - 2 * Theme.pageMargin
         spacing: 0
 
-        HeaderCard {
+        RowLayout {
             Layout.fillWidth: true
-            section: "addons"
-            tileLogo: root.addon ? (root.addon.logo || (root.pkg ? root.pkg.icon : "") || "") : ""
-            showPlus: false
-            windowKind: "none"
-            cardHeight: Theme.dp(176) + Theme.dp(40)
-            eyebrow: !root.addon ? "" : !root.isNative ? qsTr("An add-on of the web") + (root.addon.version ? " · v" + root.addon.version : "")
-                     : (root.pkg && root.pkg.folder ? qsTr("Aris add-on · in development") : root.pkg && root.pkg.installed ? qsTr("Aris add-on · from a file") : qsTr("Aris add-on"))
-                       + (root.pkg && root.pkg.version ? " · v" + root.pkg.version : "")
-            title: root.addon ? root.addon.name : qsTr("Add-on")
-            subtitle: root.addon ? (root.addon.description || "") : qsTr("This add-on is no longer installed.")
-
-            // what it gives
-            Flow {
-                visible: root.gives.length > 0
+            Layout.topMargin: Theme.dp(24)
+            spacing: Theme.dp(20)
+            AddonTile {
+                size: Theme.dp(84)
+                Layout.alignment: Qt.AlignTop
+                addon: root.addon
+                picture: root.addon ? root.addon.logo || (root.pkg ? root.pkg.icon : "") || "" : ""
+            }
+            ColumnLayout {
                 Layout.fillWidth: true
-                Layout.topMargin: Theme.dp(12)
-                spacing: Theme.dp(6)
-                Repeater {
-                    model: root.gives
-                    delegate: Rectangle {
-                        required property string modelData
-                        implicitWidth: giveLabel.implicitWidth + Theme.dp(22)
-                        implicitHeight: Theme.dp(28)
-                        radius: height / 2
-                        color: Theme.alpha(Theme.ink, 0.1)
-                        Label {
-                            id: giveLabel
-                            anchors.centerIn: parent
-                            text: parent.modelData
-                            font.pixelSize: Theme.dp(12.5)
-                            font.weight: Font.DemiBold
-                            color: Theme.ink
+                spacing: 0
+                Label {
+                    Layout.fillWidth: true
+                    text: root.addon ? root.addon.name : qsTr("Add-on")
+                    font.family: Theme.displayFamily
+                    font.pixelSize: Theme.dp(33)
+                    font.weight: Font.ExtraBold
+                    font.letterSpacing: -Theme.dp(0.6)
+                    color: Theme.ink
+                    elide: Text.ElideRight
+                    Accessible.role: Accessible.Heading
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: !root.addon ? qsTr("This add-on is no longer installed.")
+                          : (!root.isNative ? qsTr("An add-on of the web") + (root.addon.version ? " · v" + root.addon.version : "")
+                             : (root.pkg && root.pkg.folder ? qsTr("Aris add-on · in development") : root.pkg && root.pkg.installed ? qsTr("Aris add-on · from a file") : qsTr("Aris add-on"))
+                               + (root.pkg && root.pkg.version ? " · v" + root.pkg.version : ""))
+                    font.pixelSize: Theme.dp(14)
+                    color: Theme.inkSoft
+                    elide: Text.ElideRight
+                }
+                Label {
+                    visible: text.length > 0
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: Theme.dp(720)
+                    Layout.topMargin: Theme.dp(8)
+                    text: root.addon ? root.addon.description || "" : ""
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.dp(15)
+                    lineHeight: 1.15
+                    color: Theme.ink
+                }
+                // what it gives
+                Flow {
+                    visible: root.gives.length > 0
+                    Layout.fillWidth: true
+                    Layout.topMargin: Theme.dp(12)
+                    spacing: Theme.dp(6)
+                    Repeater {
+                        model: root.gives
+                        delegate: Rectangle {
+                            required property string modelData
+                            implicitWidth: giveLabel.implicitWidth + Theme.dp(22)
+                            implicitHeight: Theme.dp(28)
+                            radius: height / 2
+                            color: Theme.alpha(Theme.ink, 0.1)
+                            Label {
+                                id: giveLabel
+                                anchors.centerIn: parent
+                                text: parent.modelData
+                                font.pixelSize: Theme.dp(12.5)
+                                font.weight: Font.DemiBold
+                                color: Theme.ink
+                            }
                         }
                     }
                 }
             }
-            aside: [
-                ColumnLayout {
-                    visible: !!root.addon
-                    spacing: Theme.dp(10)
-                    Label {
-                        text: (root.paused ? qsTr("Paused") : root.on ? qsTr("On") : qsTr("Off")).toUpperCase()
-                        font.family: Theme.cineFamily
-                        font.pixelSize: Theme.dp(13)
-                        font.weight: Font.DemiBold
-                        font.letterSpacing: Theme.dp(1.2)
-                        color: root.sec.deep
-                    }
-                    PillButton {
-                        visible: root.paused
-                        accent: true
-                        text: qsTr("Turn Back On")
-                        onClicked: NativeAddons.resume(root.nativeId)
-                    }
-                    Toggle {
-                        visible: !root.paused
-                        text: qsTr("Turned on")
-                        checked: root.on
-                        onFlip: Addons.setEnabled(root.url, !root.on)
-                    }
-                    Toggle {
-                        visible: !root.paused && root.on && root.catalogs.some(c => !c.reading)
-                        text: qsTr("In Discover")
-                        checked: root.inDiscover
-                        onFlip: root.setInDiscover(!root.inDiscover)
-                    }
-                    // NSFW: out of Discover, Home and search unless shown there
-                    // (one whose manifest says so stays NSFW)
-                    Toggle {
-                        visible: !root.paused && root.catalogs.some(c => !c.reading)
-                        text: "NSFW"
-                        checked: !!root.addon && root.addon.nsfw
-                        enabled: !(root.addon && root.addon.adult)
-                        onFlip: Addons.setNsfw(root.url, !root.addon.nsfw)
-                    }
+            RowLayout {
+                visible: !!root.addon
+                Layout.alignment: Qt.AlignTop
+                Layout.topMargin: Theme.dp(8)
+                spacing: Theme.dp(10)
+                Label {
+                    text: root.paused ? qsTr("Paused") : root.on ? qsTr("On") : qsTr("Off")
+                    font.pixelSize: Theme.dp(15)
+                    font.weight: Font.Bold
+                    color: Theme.ink
                 }
-            ]
+                AddonSwitch { visible: !root.paused; text: qsTr("Turned on"); checked: root.on; onFlip: Addons.setEnabled(root.url, !root.on) }
+                PillButton { visible: root.paused; accent: true; text: qsTr("Turn Back On"); onClicked: NativeAddons.resume(root.nativeId) }
+            }
         }
 
         GridLayout {
             visible: !!root.addon
             Layout.fillWidth: true
-            Layout.topMargin: Theme.dp(6)
+            Layout.topMargin: Theme.dp(28)
             columns: root.columns
-            columnSpacing: Theme.dp(40)
+            columnSpacing: Theme.dp(24)
             rowSpacing: Theme.dp(30)
 
             // ---- the left: its catalogs and its settings ----
-            ColumnLayout {
+            SoftRect {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 Layout.alignment: Qt.AlignTop
+                implicitHeight: setColumn.implicitHeight + Theme.dp(44)
+                radius: Theme.dp(22)
+                color: Theme.notePaper
+            ColumnLayout {
+                id: setColumn
+                x: Theme.dp(24)
+                y: Theme.dp(20)
+                width: parent.width - Theme.dp(48)
                 spacing: Theme.dp(10)
-
-                Heading { visible: root.catalogs.length > 0; text: qsTr("Its catalogs") }
                 Label {
-                    visible: root.catalogs.length > 0
+                    visible: root.nothingToSet
                     Layout.fillWidth: true
-                    Layout.bottomMargin: Theme.dp(4)
                     wrapMode: Text.Wrap
-                    font.pixelSize: Theme.dp(13)
+                    font.pixelSize: Theme.dp(14)
                     color: Theme.inkSoft
-                    text: root.catalogs.every(c => c.reading)
-                          ? qsTr("Where it shows its works: in Read.")
-                          : qsTr("Where they show: turning one off takes it out of Home and Discover, not out of the add-on.")
-                }
-                Repeater {
-                    model: root.catalogs
-                    delegate: SoftRect {
-                        id: catRow
-                        required property var modelData
-                        readonly property bool shown: Settings.catalogsHidden.indexOf(modelData.key) < 0
-                        Layout.fillWidth: true
-                        implicitHeight: Theme.dp(58)
-                        radius: Theme.dp(16)
-                        color: Theme.alpha(Theme.ink, 0.045)
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: Theme.dp(16)
-                            anchors.rightMargin: Theme.dp(16)
-                            spacing: Theme.dp(14)
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: Theme.dp(1)
-                                Label {
-                                    Layout.fillWidth: true
-                                    text: catRow.modelData.name || ""
-                                    font.pixelSize: Theme.dp(14.5)
-                                    font.weight: Font.Bold
-                                    color: Theme.ink
-                                    elide: Text.ElideRight
-                                }
-                                Label {
-                                    Layout.fillWidth: true
-                                    text: [root.typeName(catRow.modelData.type), catRow.modelData.searchable ? qsTr("Search") : ""].filter(x => x).join(" · ")
-                                    font.pixelSize: Theme.dp(12.5)
-                                    color: Theme.inkSoft
-                                    elide: Text.ElideRight
-                                }
-                            }
-                            Toggle {
-                                visible: catRow.modelData.browsable && !catRow.modelData.reading
-                                Layout.fillWidth: false
-                                Layout.preferredWidth: implicitWidth
-                                text: qsTr("In Discover")
-                                checked: catRow.shown && root.inDiscover
-                                enabled: root.inDiscover
-                                onFlip: root.setCatalogShown(catRow.modelData.key, !catRow.shown)
-                            }
-                        }
-                    }
+                    text: qsTr("It asks for nothing: it is ready as it is.")
                 }
 
                 // its settings: ARIS's own here, one of the web's on its page
                 Heading {
                     visible: (root.isNative && root.pkg && root.pkg.settings.length > 0) || (!root.isNative && root.addon && root.addon.configurable)
-                    Layout.topMargin: root.catalogs.length > 0 ? Theme.dp(22) : 0
                     text: qsTr("Settings")
                 }
                 NativeAddonFields {
@@ -244,11 +198,50 @@ Flickable {
                     color: Theme.inkSoft
                     text: qsTr("An add-on of the web keeps its settings on its own page; set it up again there and its new address comes back here.")
                 }
-                PillButton {
+                PillButton { onPaper: true;
                     visible: !root.isNative && !!root.addon && root.addon.configurable
                     text: qsTr("Set It Up Again…")
                     onClicked: Qt.openUrlExternally(Addons.configureUrl(root.url))
                 }
+
+                // where it shows
+                Heading { visible: rows.all.length > 0; Layout.topMargin: Theme.dp(20); text: qsTr("Its rows in Discover") }
+                Label {
+                    visible: rows.all.length > 0
+                    Layout.fillWidth: true
+                    Layout.bottomMargin: Theme.dp(4)
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.dp(13)
+                    color: Theme.inkSoft
+                    text: qsTr("In the order you put them, by their dots. One turned off leaves Home and Discover, not the add-on.")
+                }
+                AddonRows { id: rows; Layout.fillWidth: true; url: root.url }
+                Label {
+                    visible: root.catalogs.length > 0 && root.catalogs.every(c => c.reading)
+                    Layout.fillWidth: true
+                    Layout.topMargin: Theme.dp(20)
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.dp(14)
+                    color: Theme.inkSoft
+                    text: qsTr("Where it shows its works: in Read.")
+                }
+                Choice {
+                    visible: root.on && !root.paused && rows.all.length > 0
+                    Layout.topMargin: Theme.dp(14)
+                    title: qsTr("In Discover")
+                    words: qsTr("Off: it still plays and is searched, but shows no rows.")
+                    checked: root.inDiscover
+                    onFlip: root.setInDiscover(!root.inDiscover)
+                }
+                Choice {
+                    visible: !!root.addon
+                    title: "NSFW"
+                    words: root.addon && root.addon.adult ? qsTr("It says so itself") : qsTr("Kept in the drawer, out of sight")
+                    enabled: !(root.addon && root.addon.adult)
+                    checked: !!root.addon && root.addon.nsfw
+                    onFlip: Addons.setNsfw(root.url, !root.addon.nsfw)
+                }
+            }
             }
 
             // ---- the right: what it can do, what it sees, its files ----
@@ -310,22 +303,23 @@ Flickable {
                                       ? qsTr("It runs inside Aris, closed off: it cannot open your files, run programs or reach anything else of your computer.")
                                       : qsTr("It is a service on the web: Aris asks it for catalogs, details and links, and nothing of it runs on your computer.")
                             }
+                            Label {
+                                Layout.topMargin: Theme.dp(10)
+                                text: qsTr("What it sees")
+                                font.pixelSize: Theme.dp(16)
+                                font.weight: Font.Bold
+                                color: Theme.ink
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                wrapMode: Text.Wrap
+                                font.pixelSize: Theme.dp(13.5)
+                                color: Theme.inkSoft
+                                text: qsTr("What you look for in it and what of it you open. Your library, what you watch through other add-ons and your history stay in Aris.")
+                            }
                         }
                     }
                 }
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: Theme.dp(6)
-                    Heading { text: qsTr("What it sees") }
-                    Label {
-                        Layout.fillWidth: true
-                        wrapMode: Text.Wrap
-                        font.pixelSize: Theme.dp(13.5)
-                        color: Theme.inkSoft
-                        text: qsTr("What you look for in it and what of it you open. Your library, what you watch through other add-ons and your history stay in Aris.")
-                    }
-                }
-
                 // one being made: its folder and what its script says
                 ColumnLayout {
                     visible: !!root.pkg && root.pkg.folder.length > 0
@@ -407,46 +401,22 @@ Flickable {
         font.weight: Font.Bold
         color: Theme.ink
     }
-    // a switch, with its words
-    component Toggle: T.AbstractButton {
-        id: sw
+    // a line with its switch
+    component Choice: RowLayout {
+        id: choice
+        property string title
+        property string words
+        property bool checked: false
         signal flip()
-        implicitHeight: Theme.dp(26)
-        implicitWidth: swRow.implicitWidth
-        hoverEnabled: true
-        focusPolicy: Qt.TabFocus
-        opacity: enabled ? 1 : 0.5
-        Accessible.role: Accessible.CheckBox
-        Accessible.name: text
-        Accessible.checked: checked
-        onClicked: flip()
-        contentItem: RowLayout {
-            id: swRow
-            spacing: Theme.dp(9)
-            SoftRect {
-                Layout.preferredWidth: Theme.dp(38)
-                Layout.preferredHeight: Theme.dp(22)
-                radius: Theme.pill(height)
-                color: sw.checked ? root.sec.fill : Theme.alpha(Theme.ink, 0.16)
-                Behavior on color { ColorAnimation { duration: 140 } }
-                border.width: sw.visualFocus ? Theme.dp(2) : 0
-                border.color: Theme.ink
-                SoftRect {
-                    width: parent.height - Theme.dp(6)
-                    height: width
-                    radius: Theme.disc(width)
-                    y: Theme.dp(3)
-                    x: sw.checked ? parent.width - width - Theme.dp(3) : Theme.dp(3)
-                    Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                    color: sw.checked ? root.sec.onFill : Theme.notePaper
-                }
-            }
-            Label {
-                text: sw.text
-                font.pixelSize: Theme.dp(13)
-                font.weight: Font.Bold
-                color: sw.hovered ? Theme.ink : Theme.inkSoft
-            }
+        Layout.fillWidth: true
+        Layout.topMargin: Theme.dp(8)
+        spacing: Theme.dp(14)
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+            Label { text: choice.title; font.pixelSize: Theme.dp(15); font.weight: Font.Bold; color: Theme.ink }
+            Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: choice.words; font.pixelSize: Theme.dp(13); color: Theme.inkSoft }
         }
+        AddonSwitch { text: choice.title; enabled: choice.enabled; checked: choice.checked; onFlip: choice.flip() }
     }
 }

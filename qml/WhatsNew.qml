@@ -13,6 +13,11 @@ NoteDialog {
 
     // per version, the changes to see
     readonly property var notes: ({
+        "1.4.0": [
+            { glyph: Icons.stream, title: qsTr("Your add-ons, on stalls"), text: qsTr("Take one and drop it where you want it, or put up a stall of your own. The one on top goes first in Discover.") },
+            { glyph: Icons.info, title: qsTr("A drawer for NSFW"), text: qsTr("At the foot of the page. It opens with a click, and also when you drag an add-on over it.") },
+            { glyph: Icons.settings, title: qsTr("Each one with its page"), text: qsTr("Its settings, and its rows in Discover in the order you like. And to add one, a single note: its address or its .arise file.") }
+        ],
         "1.3.0": [
             { glyph: Icons.topbar_network, title: qsTr("Torrents only through your VPN"), text: qsTr("Aris finds the VPN you already have connected and sends torrents only through it. If it disconnects, they stop at once. Turn it on in Settings › Network & Streaming.") }
         ],
