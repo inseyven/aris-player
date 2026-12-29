@@ -76,6 +76,19 @@ el rápido, más el cuidadoso).
 El botón de la pantalla, abajo a la izquierda, abre el modo TV: todo grande y
 con mando. También se entra al conectar uno.
 
+## Los torrents y tu VPN
+
+Si usas una VPN, Aris puede mandar los torrents solo por ella: *Ajustes › Red y
+streaming › Tu VPN*.
+
+1. Conecta tu VPN en su propia app, como siempre. Aris no trae ninguna.
+2. Activa *Torrents solo por tu VPN*. Aris dice cuál ha encontrado; si tienes varias
+   (la del trabajo, por ejemplo), elígela ahí.
+
+Si la VPN se desconecta, los torrents se paran al momento y siguen cuando vuelve.
+Cubre los torrents: los add-ons y las webs usan la red como la use el ordenador.
+Aris no puede saber si una VPN es buena ni si guarda registros.
+
 ## Si algo falla
 
 - Mantén pulsada `Mayús` al abrir Aris para arrancar en modo seguro, con los

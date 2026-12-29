@@ -36,6 +36,7 @@
 #include <thread>
 
 class Settings;
+class Vpn;
 
 namespace libtorrent {
 class session;
@@ -59,6 +60,9 @@ class TorrentEngine : public QObject
 public:
     explicit TorrentEngine(Settings *settings, QObject *parent = nullptr);
     ~TorrentEngine() override;
+
+    // the user's VPN, for when the torrents may only go through it
+    void setVpn(Vpn *vpn);
 
     static constexpr const char *kProtocol = "visiv-torrent";
     // magnet:, a .torrent file, or a visiv-torrent:// address
@@ -124,6 +128,11 @@ private:
     struct Torrent;
     void ensureSession();
     void applySettings();
+    // where its sockets live: anywhere, or only on the VPN's address (or,
+    // without it, on this computer alone: nothing gets out)
+    void networkSettings(libtorrent::settings_pack &pack) const;
+    void applyNetwork();
+    QString through() const;
     void sharingSettings(libtorrent::settings_pack &pack) const;
     void alertLoop();
     void handleAlerts();
@@ -151,6 +160,8 @@ private:
     void letGo(const std::shared_ptr<Torrent> &t, bool deleteFiles);
 
     Settings *m_settings;
+    Vpn *m_vpn = nullptr;
+    QString m_through;      // what its sockets were given last
     std::unique_ptr<libtorrent::session> m_session;
     std::thread m_alertThread;
     std::atomic<bool> m_stopping{false};

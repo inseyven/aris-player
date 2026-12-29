@@ -1,5 +1,6 @@
 // Copyright © 2026 Seyven. SPDX-License-Identifier: GPL-3.0-or-later
 #include "torrents.h"
+#include "vpn.h"
 #include <QRandomGenerator>
 
 #include "folders.h"
@@ -276,14 +277,7 @@ void TorrentEngine::ensureSession()
                                                     | lt::alert_category::storage | lt::alert_category::piece_progress);
     pack.set_str(lt::settings_pack::user_agent,
                  QStringLiteral("ARIS/%1").arg(QCoreApplication::applicationVersion()).toStdString());
-#ifdef Q_OS_LINUX
-    {
-        const std::string port = std::to_string(m_settings->torrentPort());
-        pack.set_str(lt::settings_pack::listen_interfaces, "0.0.0.0:" + port + ",[::]:" + port);
-    }
-#else
-    pack.set_str(lt::settings_pack::listen_interfaces, "0.0.0.0:0,[::]:0");
-#endif
+    networkSettings(pack);
     // leaving does not wait long for the trackers
     pack.set_int(lt::settings_pack::stop_tracker_timeout, 1);
     pack.set_int(lt::settings_pack::connections_limit, 300);
@@ -291,9 +285,71 @@ void TorrentEngine::ensureSession()
     lt::session_params params(pack);
     params.extensions.push_back(std::make_shared<NoUpload>(&m_noSharing));
     m_session = std::make_unique<lt::session>(std::move(params));
+    m_through = through();
+    if (m_through == u"none")
+        m_session->pause();
     m_stopping = false;
     m_alertThread = std::thread([this] { alertLoop(); });
     qCInfo(lcTorrent) << "session started";
+}
+
+void TorrentEngine::setVpn(Vpn *vpn)
+{
+    m_vpn = vpn;
+    connect(vpn, &Vpn::changed, this, &TorrentEngine::applyNetwork);
+    connect(m_settings, &Settings::torrentVpnChanged, this, &TorrentEngine::applyNetwork);
+}
+
+// "any" network, only this address (the VPN's), or "none" (it is not there)
+QString TorrentEngine::through() const
+{
+    if (!m_settings->torrentVpn())
+        return QStringLiteral("any");
+    const QString address = m_vpn ? m_vpn->address() : QString();
+    return address.isEmpty() ? QStringLiteral("none") : address;
+}
+
+// Only through the VPN: every socket (peers, trackers, the DHT) is tied to its
+// address. When it goes, that address is no longer this computer's and
+// nothing leaves by another way, before anyone notices. IPv4 alone: an IPv6
+// one could go around it.
+void TorrentEngine::networkSettings(lt::settings_pack &pack) const
+{
+    const QString to = through();
+    const bool any = to == u"any";
+#ifdef Q_OS_LINUX
+    const std::string port = std::to_string(m_settings->torrentPort());
+#else
+    const std::string port = "0";
+#endif
+    const std::string address = to == u"none" ? std::string("127.0.0.1") : to.toStdString();
+    pack.set_str(lt::settings_pack::listen_interfaces, any ? "0.0.0.0:" + port + ",[::]:" + port : address + ":" + port);
+    pack.set_str(lt::settings_pack::outgoing_interfaces, any ? std::string() : address);
+    // (asking the router to open a port, and the home network for peers:
+    // both go around the VPN)
+    pack.set_bool(lt::settings_pack::enable_upnp, any);
+    pack.set_bool(lt::settings_pack::enable_natpmp, any);
+    pack.set_bool(lt::settings_pack::enable_lsd, any);
+}
+
+void TorrentEngine::applyNetwork()
+{
+    const QString to = through();
+    if (!m_session || to == m_through)
+        return;
+    m_through = to;
+    // the peers met by the other way are let go of first
+    m_session->pause();
+    lt::settings_pack pack;
+    networkSettings(pack);
+    m_session->apply_settings(pack);
+    qCInfo(lcTorrent) << (to == u"any" ? "through any network" : to == u"none" ? "waiting for the VPN" : "through the VPN");
+    if (to == u"none")
+        return;
+    m_session->resume();
+    // the one being opened: its time counts from now
+    if (!m_pending.isEmpty())
+        watchOpening(m_pending);
 }
 
 void TorrentEngine::sharingSettings(lt::settings_pack &pack) const
@@ -512,7 +568,8 @@ void TorrentEngine::watchOpening(const QString &hash)
         });
     }
     QTimer::singleShot(kOpenTimeoutMs, this, [this, hash, serial] {
-        if (serial != m_openSerial || m_pending != hash)
+        // (waiting for the VPN: its time starts when it comes)
+        if (serial != m_openSerial || m_pending != hash || m_through == u"none")
             return;
         const auto t = find(hash);
         if (!t || t->info)
@@ -1247,6 +1304,7 @@ void TorrentEngine::keepTick()
         QVariantMap info{{QStringLiteral("rate"), st.download_payload_rate},
                          {QStringLiteral("peers"), st.num_peers},
                          {QStringLiteral("seeds"), st.num_seeds},
+                         {QStringLiteral("noVpn"), m_through == u"none"},
                          {QStringLiteral("paused"), t->keepPaused}};
         if (!t->info || t->keepFile < 0) {
             info.insert(QStringLiteral("state"), QStringLiteral("metadata"));

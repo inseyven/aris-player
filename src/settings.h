@@ -87,6 +87,8 @@ class Settings : public QObject
     Q_PROPERTY(QString torrentDownloadFolder READ torrentDownloadFolder WRITE setTorrentDownloadFolder NOTIFY torrentDownloadFolderChanged FINAL) // where downloads go (empty: Downloads/VISIV)
     Q_PROPERTY(bool torrentNoSharing READ torrentNoSharing WRITE setTorrentNoSharing NOTIFY torrentNoSharingChanged FINAL) // download only: nothing is sent to other peers
     Q_PROPERTY(int torrentUploadLimit READ torrentUploadLimit WRITE setTorrentUploadLimit NOTIFY torrentUploadLimitChanged FINAL) // KB/s shared with other peers (0: no limit)
+    Q_PROPERTY(bool torrentVpn READ torrentVpn WRITE setTorrentVpn NOTIFY torrentVpnChanged FINAL) // torrents only through the user's VPN (none connected: they wait)
+    Q_PROPERTY(QString torrentVpnName READ torrentVpnName WRITE setTorrentVpnName NOTIFY torrentVpnNameChanged FINAL) // which one, by its connection's name (empty: the one connected)
     Q_PROPERTY(int torrentPort READ torrentPort WRITE setTorrentPort NOTIFY torrentPortChanged FINAL) // Linux: the port peers reach it on, chosen once and kept (0: not chosen yet)
     Q_PROPERTY(QString offlineFolder READ offlineFolder WRITE setOfflineFolder NOTIFY offlineFolderChanged FINAL) // ARIS: where films and episodes downloaded to watch offline go (empty: Videos/ARIS)
     Q_PROPERTY(bool tvAsk READ tvAsk WRITE setTvAsk NOTIFY tvAskChanged FINAL) // ARIS: a controller plugged in asks whether to go to TV mode
@@ -309,6 +311,10 @@ public:
     void setTorrentNoSharing(const bool &v) { if (torrentNoSharing() == v) return; m_store.setValue(QStringLiteral("torrents/noSharing"), v); emit torrentNoSharingChanged(); }
     int torrentUploadLimit() const { return m_store.value(QStringLiteral("torrents/uploadLimit"), 0).value<int>(); }
     void setTorrentUploadLimit(const int &v) { if (torrentUploadLimit() == v) return; m_store.setValue(QStringLiteral("torrents/uploadLimit"), v); emit torrentUploadLimitChanged(); }
+    bool torrentVpn() const { return m_store.value(QStringLiteral("torrents/vpn"), false).value<bool>(); }
+    void setTorrentVpn(const bool &v) { if (torrentVpn() == v) return; m_store.setValue(QStringLiteral("torrents/vpn"), v); emit torrentVpnChanged(); }
+    QString torrentVpnName() const { return m_store.value(QStringLiteral("torrents/vpnName"), QString()).value<QString>(); }
+    void setTorrentVpnName(const QString &v) { if (torrentVpnName() == v) return; m_store.setValue(QStringLiteral("torrents/vpnName"), v); emit torrentVpnNameChanged(); }
     int torrentPort() const { return m_store.value(QStringLiteral("torrents/port"), 0).value<int>(); }
     void setTorrentPort(const int &v) { if (torrentPort() == v) return; m_store.setValue(QStringLiteral("torrents/port"), v); emit torrentPortChanged(); }
     QString offlineFolder() const { return m_store.value(QStringLiteral("offline/folder"), QString()).value<QString>(); }
@@ -503,6 +509,8 @@ signals:
     void torrentDownloadFolderChanged();
     void torrentNoSharingChanged();
     void torrentUploadLimitChanged();
+    void torrentVpnChanged();
+    void torrentVpnNameChanged();
     void torrentPortChanged();
     void offlineFolderChanged();
     void tvAskChanged();

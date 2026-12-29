@@ -29,8 +29,9 @@ Item {
     readonly property string torrentLine: {
         if (!isTorrent || !ts.hash) return ""
         if (ts.state === "finished" && !ts.cache) return qsTr("Downloaded")
+        if (Vpn.missing) return qsTr("No VPN")
         const peers = ts.peers || 0
-        return (peers === 1 ? qsTr("1 peer") : qsTr("%1 peers").arg(peers)) + " · ↓ " + rate(ts.downloadRate)
+        return (Settings.torrentVpn ? "VPN · " : "") + (peers === 1 ? qsTr("1 peer") : qsTr("%1 peers").arg(peers)) + " · ↓ " + rate(ts.downloadRate)
     }
     Timer { id: flashLater; interval: 1400; onTriggered: root.flash = "" }
     function say(t, lasting) { flash = t; flashLater.interval = lasting ? 5000 : 1400; flashLater.restart() }

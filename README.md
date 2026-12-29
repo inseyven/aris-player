@@ -39,9 +39,9 @@ copy* says whether yours is signed by Seyven.
 
 ## What comes next
 
-1. **Aris Player for Mac.** It is on its way.
-2. **Your VPN, linked to Aris.** The one you already have, from another provider.
-   The step after that.
+**Aris Player for Mac.** It is on its way.
+
+New in 1.3.0: torrents [only through the VPN you already have](docs/en/getting-started.md#torrents-and-your-vpn).
 
 ## For those who make things
 

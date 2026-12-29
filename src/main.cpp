@@ -57,6 +57,7 @@
 #include "mpvplayer.h"
 #include "drmplayback.h"
 #include "torrents.h"
+#include "vpn.h"
 #include "updater.h"
 #include "addons.h"
 #include "reader.h"
@@ -650,7 +651,9 @@ int main(int argc, char *argv[])
     MpvPlayer player(&settings);
     // VS mode (a lab): what plays, also on another monitor
     MirrorPlayer mirror(&player, &settings);
+    Vpn vpn(&settings);
     TorrentEngine torrents(&settings);
+    torrents.setVpn(&vpn);
     player.setTorrentEngine(&torrents);
     // videos on other websites (MEGA; the pages yt-dlp knows)
     Hosts hosts;
@@ -730,6 +733,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("VISIV.Core", 1, 0, "Associations", &associations);
     qmlRegisterSingletonInstance("VISIV.Core", 1, 0, "Library", &library);
     qmlRegisterSingletonInstance("VISIV.Core", 1, 0, "Torrents", &torrents);
+    qmlRegisterSingletonInstance("VISIV.Core", 1, 0, "Vpn", &vpn);
     qmlRegisterSingletonInstance("VISIV.Core", 1, 0, "Addons", &addons);
     qmlRegisterSingletonInstance("VISIV.Core", 1, 0, "Estrenos", &estrenos);
     qmlRegisterSingletonInstance("VISIV.Core", 1, 0, "Studio", &studio);

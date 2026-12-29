@@ -2639,6 +2639,78 @@ Flickable {
                     }
                 }
             }
+            // the user's own VPN: the torrents only through it
+            Group {
+                id: vpnGroup
+                title: qsTr("Your VPN")
+                caption: qsTr("The one you already have, connected in its own app. Aris does not bring one.")
+                Component.onCompleted: Vpn.setShown(true)
+                Component.onDestruction: Vpn.setShown(false)
+                SwitchRow {
+                    separator: false
+                    title: qsTr("Torrents only through your VPN")
+                    description: qsTr("If it disconnects, they stop at once and go on when it is back. The rest of Aris uses the network as the computer does.")
+                    checked: Settings.torrentVpn
+                    onToggled: (value) => Settings.torrentVpn = value
+                }
+                RowBase {
+                    content: RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.dp(12)
+                        Rectangle {
+                            implicitWidth: Theme.dp(10)
+                            implicitHeight: width
+                            radius: width / 2
+                            color: Vpn.current.length > 0 ? "#3FA66B" : Settings.torrentVpn ? "#D9593B" : Theme.alpha(Theme.ink, 0.3)
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.Wrap
+                            elide: Text.ElideNone
+                            text: Vpn.current.length > 0
+                                  ? (Settings.torrentVpn ? qsTr("Torrents go through “%1”.").arg(Vpn.current) : qsTr("“%1” is connected.").arg(Vpn.current))
+                                  : Settings.torrentVpn && Settings.torrentVpnName.length > 0 ? qsTr("“%1” is not connected. Torrents wait for it.").arg(Settings.torrentVpnName)
+                                  : Settings.torrentVpn ? qsTr("No VPN is connected. Torrents wait for it.")
+                                  : qsTr("No VPN is connected.")
+                        }
+                    }
+                }
+                // which one (when there is more than one, or one chosen)
+                RowBase {
+                    id: vpnWhich
+                    readonly property var names: {
+                        const all = Vpn.connections.map(c => c.name)
+                        return Settings.torrentVpnName.length > 0 && all.indexOf(Settings.torrentVpnName) < 0 ? all.concat([Settings.torrentVpnName]) : all
+                    }
+                    visible: Settings.torrentVpn && (names.length > 1 || Settings.torrentVpnName.length > 0)
+                    content: ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.dp(8)
+                        Label { Layout.fillWidth: true; text: qsTr("Which one") }
+                        Caption { Layout.fillWidth: true; text: qsTr("If one is your work’s, choose the other.") }
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: Theme.dp(6)
+                            NoteChip {
+                                text: qsTr("The one connected")
+                                selected: Settings.torrentVpnName === ""
+                                Accessible.role: Accessible.RadioButton
+                                onClicked: Settings.torrentVpnName = ""
+                            }
+                            Repeater {
+                                model: vpnWhich.names
+                                delegate: NoteChip {
+                                    required property string modelData
+                                    text: modelData
+                                    selected: Settings.torrentVpnName === modelData
+                                    Accessible.role: Accessible.RadioButton
+                                    onClicked: Settings.torrentVpnName = modelData
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             Group {
                 title: qsTr("Torrents")
                 ControlRow {

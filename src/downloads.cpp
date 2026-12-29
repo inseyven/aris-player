@@ -948,7 +948,7 @@ void Downloads::torrentUpdate(const QString &key, const QVariantMap &info)
     }
     e->rate = e->state == u"paused" ? 0 : info.value(QStringLiteral("rate")).toDouble();
     e->peers = info.value(QStringLiteral("peers")).toInt();
-    e->error = state == u"metadata" ? tr("Looking for peers…") : state == u"checking" ? tr("Checking what is already here…") : QString();
+    e->error = info.value(QStringLiteral("noVpn")).toBool() ? tr("Waiting for your VPN") : state == u"metadata" ? tr("Looking for peers…") : state == u"checking" ? tr("Checking what is already here…") : QString();
     if (state == u"done") {
         const QString from = info.value(QStringLiteral("path")).toString();
         if (e->ext.isEmpty())

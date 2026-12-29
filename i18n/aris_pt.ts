@@ -1370,6 +1370,10 @@
         <source>%1 starts with no add-ons and draws it all; an add-on sees what you look for and play. Stremio is a trademark of Smart Code OOD; %1 is not affiliated with it.</source>
         <translation>%1 começa sem add-ons e desenha tudo; um add-on vê o que procuras e reproduzes. Stremio é uma marca comercial da Smart Code OOD; %1 não tem qualquer afiliação com ela.</translation>
     </message>
+    <message>
+        <source>Put it first</source>
+        <translation>Pôr em primeiro</translation>
+    </message>
 </context>
 <context>
     <name>AlbumPage</name>
@@ -2560,6 +2564,10 @@
     <message>
         <source>The disk is full, or Aris cannot write in the downloads folder.</source>
         <translation>O disco está cheio, ou o Aris não consegue escrever na pasta das transferências.</translation>
+    </message>
+    <message>
+        <source>Waiting for your VPN</source>
+        <translation>À espera da tua VPN</translation>
     </message>
 </context>
 <context>
@@ -11322,6 +11330,54 @@
         <source>Only for private versions: a read-only GitHub key for them. Without one, updates come from the public page.</source>
         <translation>Só para versões privadas: uma chave do GitHub só de leitura. Sem ela, as atualizações vêm da página pública.</translation>
     </message>
+    <message>
+        <source>Your VPN</source>
+        <translation>A tua VPN</translation>
+    </message>
+    <message>
+        <source>The one you already have, connected in its own app. Aris does not bring one.</source>
+        <translation>A que já tens, ligada na sua própria app. O Aris não traz nenhuma.</translation>
+    </message>
+    <message>
+        <source>Torrents only through your VPN</source>
+        <translation>Torrents só pela tua VPN</translation>
+    </message>
+    <message>
+        <source>If it disconnects, they stop at once and go on when it is back. The rest of Aris uses the network as the computer does.</source>
+        <translation>Se se desligar, param logo e continuam quando voltar. O resto do Aris usa a rede como o computador.</translation>
+    </message>
+    <message>
+        <source>Torrents go through “%1”.</source>
+        <translation>Os torrents passam por «%1».</translation>
+    </message>
+    <message>
+        <source>“%1” is connected.</source>
+        <translation>«%1» está ligada.</translation>
+    </message>
+    <message>
+        <source>“%1” is not connected. Torrents wait for it.</source>
+        <translation>«%1» não está ligada. Os torrents esperam por ela.</translation>
+    </message>
+    <message>
+        <source>No VPN is connected. Torrents wait for it.</source>
+        <translation>Nenhuma VPN está ligada. Os torrents esperam por ela.</translation>
+    </message>
+    <message>
+        <source>No VPN is connected.</source>
+        <translation>Nenhuma VPN está ligada.</translation>
+    </message>
+    <message>
+        <source>Which one</source>
+        <translation>Qual</translation>
+    </message>
+    <message>
+        <source>If one is your work’s, choose the other.</source>
+        <translation>Se uma for a do trabalho, escolhe a outra.</translation>
+    </message>
+    <message>
+        <source>The one connected</source>
+        <translation>A que estiver ligada</translation>
+    </message>
 </context>
 <context>
     <name>ShortcutsSheet</name>
@@ -13490,6 +13546,10 @@
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
+    <message>
+        <source>Waiting for your VPN. Turn it on and it goes on by itself.</source>
+        <translation>À espera da tua VPN. Liga-a e continua sozinho.</translation>
+    </message>
 </context>
 <context>
     <name>Trakt</name>
@@ -14207,6 +14267,10 @@
     <message>
         <source>Loading…</source>
         <translation>A carregar…</translation>
+    </message>
+    <message>
+        <source>No VPN</source>
+        <translation>Sem VPN</translation>
     </message>
 </context>
 <context>
@@ -15591,6 +15655,14 @@
         <source>Tracks</source>
         <translation>Faixas</translation>
     </message>
+    <message>
+        <source>No VPN</source>
+        <translation>Sem VPN</translation>
+    </message>
+    <message>
+        <source>Waiting for your VPN</source>
+        <translation>À espera da tua VPN</translation>
+    </message>
 </context>
 <context>
     <name>VideoMenu</name>
@@ -16125,6 +16197,14 @@
     <message>
         <source>With buttons to create your account and get your key, and a check that it works. In Settings › Library, and in Vigilante.</source>
         <translation>Com botões para criares a conta e obteres a chave, e a confirmação de que funciona. Em Definições › Biblioteca e no Vigilante.</translation>
+    </message>
+    <message>
+        <source>Torrents only through your VPN</source>
+        <translation>Torrents só pela tua VPN</translation>
+    </message>
+    <message>
+        <source>Aris finds the VPN you already have connected and sends torrents only through it. If it disconnects, they stop at once. Turn it on in Settings › Network &amp; Streaming.</source>
+        <translation>O Aris encontra a VPN que já tens ligada e envia os torrents só por ela. Se se desligar, param logo. Ativa-se em Definições › Rede e streaming.</translation>
     </message>
 </context>
 <context>

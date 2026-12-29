@@ -3335,5 +3335,22 @@
  "Films and series to look through, with their pages and when each episode airs. It is in Add-ons, ready to add. Information only: it brings no videos.": "Film e serie da sfogliare, con la scheda e quando esce ogni episodio. È in Add-on, pronto da aggiungere. Solo informazioni: niente video.",
  "Your TMDB key, in three steps": "La tua chiave TMDB, in tre passi",
  "With buttons to create your account and get your key, and a check that it works. In Settings › Library, and in Vigilante.": "Con pulsanti per creare l’account e ottenere la chiave, e un controllo che funzioni. In Impostazioni › Libreria e in Vigilante.",
- "Paste": "Incolla"
+ "Paste": "Incolla",
+ "Your VPN": "La tua VPN",
+ "The one you already have, connected in its own app. Aris does not bring one.": "Quella che hai già, connessa nella sua app. Aris non ne include una.",
+ "Torrents only through your VPN": "Torrent solo attraverso la tua VPN",
+ "If it disconnects, they stop at once and go on when it is back. The rest of Aris uses the network as the computer does.": "Se si disconnette, si fermano subito e riprendono quando torna. Il resto di Aris usa la rete come il computer.",
+ "Torrents go through “%1”.": "I torrent passano per “%1”.",
+ "“%1” is connected.": "“%1” è connessa.",
+ "“%1” is not connected. Torrents wait for it.": "“%1” non è connessa. I torrent la aspettano.",
+ "No VPN is connected. Torrents wait for it.": "Nessuna VPN connessa. I torrent la aspettano.",
+ "No VPN is connected.": "Nessuna VPN connessa.",
+ "Which one": "Quale",
+ "If one is your work’s, choose the other.": "Se una è quella del lavoro, scegli l’altra.",
+ "The one connected": "Quella connessa",
+ "Waiting for your VPN. Turn it on and it goes on by itself.": "In attesa della tua VPN. Attivala e riprende da solo.",
+ "Waiting for your VPN": "In attesa della tua VPN",
+ "No VPN": "Senza VPN",
+ "Put it first": "Mettilo per primo",
+ "Aris finds the VPN you already have connected and sends torrents only through it. If it disconnects, they stop at once. Turn it on in Settings › Network & Streaming.": "Aris trova la VPN che hai già connessa e manda i torrent solo da lì. Se si disconnette, si fermano subito. Si attiva in Impostazioni › Rete e streaming."
 }

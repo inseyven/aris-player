@@ -1,6 +1,6 @@
 # Copyright © 2026 Seyven. SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.21)
-project(ARIS VERSION 1.2.0 LANGUAGES C CXX)
+project(ARIS VERSION 1.3.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -136,6 +136,7 @@ qt_add_executable(visiv WIN32
     src/library.cpp src/library.h
     src/tageditor.cpp src/tageditor.h
     src/torrents.cpp src/torrents.h
+    src/vpn.cpp src/vpn.h
     src/gamepad.cpp src/gamepad.h
     src/updater.cpp src/updater.h
     src/releasesig.cpp src/releasesig.h

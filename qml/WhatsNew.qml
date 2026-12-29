@@ -13,6 +13,9 @@ NoteDialog {
 
     // per version, the changes to see
     readonly property var notes: ({
+        "1.3.0": [
+            { glyph: Icons.topbar_network, title: qsTr("Torrents only through your VPN"), text: qsTr("Aris finds the VPN you already have connected and sends torrents only through it. If it disconnects, they stop at once. Turn it on in Settings › Network & Streaming.") }
+        ],
         "1.2.0": [
             { glyph: Icons.topbar_discover, title: qsTr("Vigilante, a new add-on"), text: qsTr("Films and series to look through, with their pages and when each episode airs. It is in Add-ons, ready to add. Information only: it brings no videos.") },
             { glyph: Icons.info, title: qsTr("Your TMDB key, in three steps"), text: qsTr("With buttons to create your account and get your key, and a check that it works. In Settings › Library, and in Vigilante.") }

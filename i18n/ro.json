@@ -3376,5 +3376,22 @@
  "Films and series to look through, with their pages and when each episode airs. It is in Add-ons, ready to add. Information only: it brings no videos.": "Filme și seriale de răsfoit, cu fișa lor și data fiecărui episod. E în Add-on-uri, gata de adăugat. Doar informații: nu aduce videoclipuri.",
  "Your TMDB key, in three steps": "Cheia ta TMDB, în trei pași",
  "With buttons to create your account and get your key, and a check that it works. In Settings › Library, and in Vigilante.": "Cu butoane pentru a-ți crea contul și a obține cheia, și o verificare că merge. În Setări › Bibliotecă și în Vigilante.",
- "Paste": "Lipește"
+ "Paste": "Lipește",
+ "Your VPN": "VPN-ul tău",
+ "The one you already have, connected in its own app. Aris does not bring one.": "Cel pe care îl ai deja, conectat în propria aplicație. Aris nu aduce unul.",
+ "Torrents only through your VPN": "Torrente doar prin VPN-ul tău",
+ "If it disconnects, they stop at once and go on when it is back. The rest of Aris uses the network as the computer does.": "Dacă se deconectează, se opresc imediat și continuă când revine. Restul Aris folosește rețeaua ca și calculatorul.",
+ "Torrents go through “%1”.": "Torrentele trec prin „%1”.",
+ "“%1” is connected.": "„%1” este conectat.",
+ "“%1” is not connected. Torrents wait for it.": "„%1” nu este conectat. Torrentele îl așteaptă.",
+ "No VPN is connected. Torrents wait for it.": "Niciun VPN conectat. Torrentele îl așteaptă.",
+ "No VPN is connected.": "Niciun VPN conectat.",
+ "Which one": "Care",
+ "If one is your work’s, choose the other.": "Dacă unul e cel de la serviciu, alege-l pe celălalt.",
+ "The one connected": "Cel conectat",
+ "Waiting for your VPN. Turn it on and it goes on by itself.": "Se așteaptă VPN-ul tău. Pornește-l și continuă singur.",
+ "Waiting for your VPN": "Se așteaptă VPN-ul tău",
+ "No VPN": "Fără VPN",
+ "Put it first": "Pune-l primul",
+ "Aris finds the VPN you already have connected and sends torrents only through it. If it disconnects, they stop at once. Turn it on in Settings › Network & Streaming.": "Aris găsește VPN-ul pe care îl ai deja conectat și trimite torrentele doar prin el. Dacă se deconectează, se opresc imediat. Se activează în Setări › Rețea și streaming."
 }

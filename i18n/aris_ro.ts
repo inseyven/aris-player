@@ -1377,6 +1377,10 @@
         <source>%1 starts with no add-ons and draws it all; an add-on sees what you look for and play. Stremio is a trademark of Smart Code OOD; %1 is not affiliated with it.</source>
         <translation>%1 pornește fără add-on-uri și le desenează pe toate; un add-on vede ce cauți și ce redai. Stremio este o marcă comercială a Smart Code OOD; %1 nu este afiliat cu aceasta.</translation>
     </message>
+    <message>
+        <source>Put it first</source>
+        <translation>Pune-l primul</translation>
+    </message>
 </context>
 <context>
     <name>AlbumPage</name>
@@ -2576,6 +2580,10 @@
     <message>
         <source>The disk is full, or Aris cannot write in the downloads folder.</source>
         <translation>Discul este plin sau Aris nu poate scrie în folderul descărcărilor.</translation>
+    </message>
+    <message>
+        <source>Waiting for your VPN</source>
+        <translation>Se așteaptă VPN-ul tău</translation>
     </message>
 </context>
 <context>
@@ -11367,6 +11375,54 @@
         <source>Only for private versions: a read-only GitHub key for them. Without one, updates come from the public page.</source>
         <translation>Doar pentru versiunile private: o cheie GitHub doar pentru citire. Fără ea, actualizările vin de pe pagina publică.</translation>
     </message>
+    <message>
+        <source>Your VPN</source>
+        <translation>VPN-ul tău</translation>
+    </message>
+    <message>
+        <source>The one you already have, connected in its own app. Aris does not bring one.</source>
+        <translation>Cel pe care îl ai deja, conectat în propria aplicație. Aris nu aduce unul.</translation>
+    </message>
+    <message>
+        <source>Torrents only through your VPN</source>
+        <translation>Torrente doar prin VPN-ul tău</translation>
+    </message>
+    <message>
+        <source>If it disconnects, they stop at once and go on when it is back. The rest of Aris uses the network as the computer does.</source>
+        <translation>Dacă se deconectează, se opresc imediat și continuă când revine. Restul Aris folosește rețeaua ca și calculatorul.</translation>
+    </message>
+    <message>
+        <source>Torrents go through “%1”.</source>
+        <translation>Torrentele trec prin „%1”.</translation>
+    </message>
+    <message>
+        <source>“%1” is connected.</source>
+        <translation>„%1” este conectat.</translation>
+    </message>
+    <message>
+        <source>“%1” is not connected. Torrents wait for it.</source>
+        <translation>„%1” nu este conectat. Torrentele îl așteaptă.</translation>
+    </message>
+    <message>
+        <source>No VPN is connected. Torrents wait for it.</source>
+        <translation>Niciun VPN conectat. Torrentele îl așteaptă.</translation>
+    </message>
+    <message>
+        <source>No VPN is connected.</source>
+        <translation>Niciun VPN conectat.</translation>
+    </message>
+    <message>
+        <source>Which one</source>
+        <translation>Care</translation>
+    </message>
+    <message>
+        <source>If one is your work’s, choose the other.</source>
+        <translation>Dacă unul e cel de la serviciu, alege-l pe celălalt.</translation>
+    </message>
+    <message>
+        <source>The one connected</source>
+        <translation>Cel conectat</translation>
+    </message>
 </context>
 <context>
     <name>ShortcutsSheet</name>
@@ -13536,6 +13592,10 @@
         <source>Cancel</source>
         <translation>Anulează</translation>
     </message>
+    <message>
+        <source>Waiting for your VPN. Turn it on and it goes on by itself.</source>
+        <translation>Se așteaptă VPN-ul tău. Pornește-l și continuă singur.</translation>
+    </message>
 </context>
 <context>
     <name>Trakt</name>
@@ -14259,6 +14319,10 @@
     <message>
         <source>Loading…</source>
         <translation>Se încarcă…</translation>
+    </message>
+    <message>
+        <source>No VPN</source>
+        <translation>Fără VPN</translation>
     </message>
 </context>
 <context>
@@ -15643,6 +15707,14 @@
         <source>Tracks</source>
         <translation>Piste</translation>
     </message>
+    <message>
+        <source>No VPN</source>
+        <translation>Fără VPN</translation>
+    </message>
+    <message>
+        <source>Waiting for your VPN</source>
+        <translation>Se așteaptă VPN-ul tău</translation>
+    </message>
 </context>
 <context>
     <name>VideoMenu</name>
@@ -16177,6 +16249,14 @@
     <message>
         <source>With buttons to create your account and get your key, and a check that it works. In Settings › Library, and in Vigilante.</source>
         <translation>Cu butoane pentru a-ți crea contul și a obține cheia, și o verificare că merge. În Setări › Bibliotecă și în Vigilante.</translation>
+    </message>
+    <message>
+        <source>Torrents only through your VPN</source>
+        <translation>Torrente doar prin VPN-ul tău</translation>
+    </message>
+    <message>
+        <source>Aris finds the VPN you already have connected and sends torrents only through it. If it disconnects, they stop at once. Turn it on in Settings › Network &amp; Streaming.</source>
+        <translation>Aris găsește VPN-ul pe care îl ai deja conectat și trimite torrentele doar prin el. Dacă se deconectează, se opresc imediat. Se activează în Setări › Rețea și streaming.</translation>
     </message>
 </context>
 <context>

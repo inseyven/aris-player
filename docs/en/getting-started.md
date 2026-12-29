@@ -76,6 +76,19 @@ computer**: no page leaves it. The first time it downloads the translator
 The screen button at the bottom left opens TV mode: everything big, for a
 controller. Connecting one offers it too.
 
+## Torrents and your VPN
+
+If you use a VPN, Aris can send torrents only through it: *Settings › Network &
+Streaming › Your VPN*.
+
+1. Connect your VPN in its own app, as always. Aris does not bring one.
+2. Turn on *Torrents only through your VPN*. Aris says which one it found; if you
+   have several (your work's, say), choose it there.
+
+If the VPN disconnects, torrents stop at once and go on when it is back. It covers
+torrents: add-ons and websites use the network as the computer does. Aris cannot
+tell how good a VPN is, nor whether it keeps records.
+
 ## When something goes wrong
 
 - Hold `Shift` while Aris opens to start in safe mode, with add-ons paused.

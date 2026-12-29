@@ -1098,15 +1098,25 @@ Flickable {
             onClicked: root.navigateTo("aset|" + rowMenu.addon.url)
         }
         GlassMenu.Separator { }
+        // (past the next of its own group: the ones between, of the others,
+        // are not seen there)
+        readonly property var group: !addon ? [] : [root.toWatch, root.toRead, root.others].find(g => g.some(a => a.url === addon.url)) || []
+        readonly property int spot: group.findIndex(a => a.url === (addon ? addon.url : ""))
+        function put(at) { Addons.move(index, Addons.installed.findIndex(a => a.url === group[at].url)) }
         GlassMenu.Entry {
-            visible: rowMenu.index > 0
-            text: qsTr("Move up")
-            onClicked: Addons.move(rowMenu.index, rowMenu.index - 1)
+            visible: rowMenu.spot > 1
+            text: qsTr("Put it first")
+            onClicked: rowMenu.put(0)
         }
         GlassMenu.Entry {
-            visible: rowMenu.index >= 0 && rowMenu.index < Addons.installed.length - 1
+            visible: rowMenu.spot > 0
+            text: qsTr("Move up")
+            onClicked: rowMenu.put(rowMenu.spot - 1)
+        }
+        GlassMenu.Entry {
+            visible: rowMenu.spot >= 0 && rowMenu.spot < rowMenu.group.length - 1
             text: qsTr("Move down")
-            onClicked: Addons.move(rowMenu.index, rowMenu.index + 1)
+            onClicked: rowMenu.put(rowMenu.spot + 1)
         }
         GlassMenu.Entry {
             visible: !!rowMenu.addon && rowMenu.addon.hasCatalogs

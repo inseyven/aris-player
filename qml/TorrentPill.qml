@@ -91,7 +91,7 @@ Item {
             }
             Label {
                 visible: text.length > 0
-                text: root.detail
+                text: Vpn.missing ? qsTr("Waiting for your VPN. Turn it on and it goes on by itself.") : root.detail
                 color: Theme.secondary
                 font.pixelSize: Theme.dp(12)
             }

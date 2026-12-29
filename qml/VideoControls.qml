@@ -79,8 +79,9 @@ Item {
     readonly property string torrentLine: {
         if (!isTorrent || !ts.hash) return ""
         if (ts.state === "finished" && !ts.cache) return qsTr("Downloaded")
+        if (Vpn.missing) return qsTr("No VPN")
         const peers = ts.peers || 0
-        return (peers === 1 ? qsTr("1 peer") : qsTr("%1 peers").arg(peers)) + " · ↓ " + rate(ts.downloadRate)
+        return (Settings.torrentVpn ? "VPN · " : "") + (peers === 1 ? qsTr("1 peer") : qsTr("%1 peers").arg(peers)) + " · ↓ " + rate(ts.downloadRate)
     }
 
     function showOsd(text) { osd.show(text) }
@@ -667,6 +668,7 @@ Item {
                 text: {
                     const what = Player.loadingVideo ? qsTr("Opening") : qsTr("Buffering")
                     if (!root.isTorrent || !root.ts.hash) return what
+                    if (Vpn.missing) return qsTr("Waiting for your VPN")
                     if ((root.ts.peers || 0) === 0) return what + " · " + qsTr("looking for peers")
                     return what + " · " + root.rate(root.ts.downloadRate) + " · "
                            + (root.ts.peers === 1 ? qsTr("1 peer") : qsTr("%1 peers").arg(root.ts.peers))
