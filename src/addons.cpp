@@ -2030,7 +2030,7 @@ QVariantMap Addons::stream(const QJsonObject &s, const Addon &addon, int order) 
     if (!t.hdr.isEmpty()) chips << t.hdr;
     if (!t.audio.isEmpty()) chips << t.audio;
     if (!t.codec.isEmpty()) chips << t.codec;
-    // protected (PlayReady, Widevine): only an add-on of ARIS's own may ask
+    // protected (PlayReady, Widevine, FairPlay): only an add-on of ARIS's own may ask
     // for it, its licence server checked as it came (NativeAddons::safe)
     QVariantMap drm;
     if (kind == u"direct" && NativeAddons::isNative(addon.url) && s.value(QStringLiteral("drm")).isObject()) {
@@ -2042,7 +2042,10 @@ QVariantMap Addons::stream(const QJsonObject &s, const Addon &addon, int order) 
         drm = {{QStringLiteral("system"), d.value(QStringLiteral("system")).toString()},
                {QStringLiteral("licenseUrl"), d.value(QStringLiteral("licenseUrl")).toString()},
                {QStringLiteral("headers"), licenceHeaders},
-               {QStringLiteral("robustness"), d.value(QStringLiteral("robustness")).toString()}};
+               {QStringLiteral("robustness"), d.value(QStringLiteral("robustness")).toString()},
+               {QStringLiteral("certificateUrl"), d.value(QStringLiteral("certificateUrl")).toString()},
+               {QStringLiteral("request"), d.value(QStringLiteral("request")).toString()},
+               {QStringLiteral("contentId"), d.value(QStringLiteral("contentId")).toString()}};
         chips << QStringLiteral("DRM");
     }
     QStringList facts;

@@ -1,6 +1,7 @@
 // Copyright © 2026 Seyven. SPDX-License-Identifier: GPL-3.0-or-later
 // ARIS: aris.browser.render() (see the header)
 #include "pagerenderer.h"
+#include "pagerenderer_p.h"
 
 #include <QCoreApplication>
 #include <QJsonArray>
@@ -14,13 +15,16 @@ Q_LOGGING_CATEGORY(lcPages, "visiv.pages")
 namespace {
 PageRenderer *g_renderer = nullptr;
 }
+void pages::setInstance(PageRenderer *renderer) { g_renderer = renderer; }
 
 PageRenderer *PageRenderer::instance()
 {
     return g_renderer;
 }
 
-#ifndef Q_OS_WIN
+#ifdef Q_OS_MACOS
+// (pagerenderer_mac.mm)
+#elif !defined(Q_OS_WIN)
 
 PageRenderer::PageRenderer(QObject *parent) : QObject(parent) { g_renderer = this; }
 PageRenderer::~PageRenderer()
@@ -28,7 +32,7 @@ PageRenderer::~PageRenderer()
     if (g_renderer == this)
         g_renderer = nullptr;
 }
-QString PageRenderer::unavailable() { return tr("Pages are rendered only on Windows for now."); }
+QString PageRenderer::unavailable() { return tr("Pages are rendered only on Windows and Mac for now."); }
 void PageRenderer::render(const Request &, const Done &done)
 {
     const QString why = unavailable();
@@ -47,6 +51,8 @@ void PageRenderer::cancelCheck() {}
 
 #include "WebView2.h"
 
+using namespace pages;
+
 #include <QDir>
 #include <QElapsedTimer>
 #include <QRandomGenerator>
@@ -61,12 +67,6 @@ namespace {
 
 const wchar_t *const kHiddenClass = L"ArisPageRenderer";
 const wchar_t *const kCheckClass = L"ArisPageCheck";
-constexpr int kAtOnce = 2;              // pages loading at the same time
-constexpr qint64 kHtmlLimit = 4 * 1024 * 1024;
-constexpr int kMediaLimit = 40;
-constexpr qint64 kCheckMs = 3 * 60 * 1000; // the person's time for a check
-constexpr qint64 kCheckAfterMs = 5000;   // a check that may pass by itself first
-
 QString hex(HRESULT hr) { return QStringLiteral("0x%1").arg(quint32(hr), 8, 16, QLatin1Char('0')); }
 const wchar_t *wide(const QString &s) { return reinterpret_cast<const wchar_t *>(s.utf16()); }
 
@@ -180,12 +180,6 @@ QJsonValue fromScript(LPCWSTR json)
     return doc.isArray() && !doc.array().isEmpty() ? doc.array().first() : QJsonValue();
 }
 
-// a JS string literal of `s`
-QString literal(const QString &s)
-{
-    return QString::fromUtf8(QJsonDocument(QJsonArray{s}).toJson(QJsonDocument::Compact)).mid(1).chopped(1);
-}
-
 // the profile's name: the add-on's id, as WebView2 takes it
 QString profileName(const QString &addon)
 {
@@ -193,30 +187,6 @@ QString profileName(const QString &addon)
     for (const QChar c : addon)
         out += (c.isLetterOrNumber() && c.unicode() < 128) || c == u'-' || c == u'_' ? c : QChar(u'_');
     return QStringLiteral("addon-") + out.left(48);
-}
-
-// what a response is, as a video's or a song's ("" when it is not one: a
-// piece of one, a page, a picture)
-QString mediaType(const QString &url, const QString &mime)
-{
-    const QString path = QUrl(url).path().toLower();
-    const QString m = mime.section(QLatin1Char(';'), 0, 0).trimmed().toLower();
-    if (m == u"application/vnd.apple.mpegurl" || m == u"application/x-mpegurl" || m == u"audio/mpegurl" || path.endsWith(QLatin1String(".m3u8")))
-        return QStringLiteral("hls");
-    if (m == u"application/dash+xml" || path.endsWith(QLatin1String(".mpd")))
-        return QStringLiteral("dash");
-    // (a piece of a stream: not the stream)
-    if (m == u"video/mp2t" || m == u"video/iso.segment" || path.endsWith(QLatin1String(".ts")) || path.endsWith(QLatin1String(".m4s")))
-        return {};
-    static const QStringList files{QStringLiteral(".mp4"), QStringLiteral(".m4v"), QStringLiteral(".webm"), QStringLiteral(".mkv"),
-                                   QStringLiteral(".mov"), QStringLiteral(".mp3"), QStringLiteral(".m4a"), QStringLiteral(".aac"),
-                                   QStringLiteral(".ogg"), QStringLiteral(".opus"), QStringLiteral(".flac")};
-    for (const QString &f : files)
-        if (path.endsWith(f))
-            return QStringLiteral("file");
-    if (m.startsWith(QLatin1String("video/")) || m.startsWith(QLatin1String("audio/")))
-        return QStringLiteral("file");
-    return {};
 }
 
 LRESULT CALLBACK plainProc(HWND hwnd, UINT message, WPARAM w, LPARAM l)
@@ -711,18 +681,7 @@ void PageRenderer::tick(Job *job)
     if (!job->loaded || job->polling || !job->view)
         return;
     const QString waitFor = job->request.waitFor.isEmpty() ? QStringLiteral("load") : job->request.waitFor;
-    // (what a check of the usual kinds shows, and the add-on's own idea of one)
-    const QString script = QStringLiteral(
-        "(function(){var sel=%1,own=%2,check=false,ready=false;"
-        "var known=['#challenge-form','#challenge-running','#cf-challenge-running','.cf-turnstile',"
-        "'iframe[src*=\"challenges.cloudflare.com\"]','iframe[src*=\"hcaptcha.com\"]','iframe[src*=\"/recaptcha/\"]',"
-        "'.g-recaptcha','.h-captcha','#ddg-captcha'];if(own)known.push(own);"
-        "for(var i=0;i<known.length&&!check;i++){try{check=!!document.querySelector(known[i])}catch(e){}}"
-        "if(!check)check=/^(just a moment|un momento|attention required|checking your browser|ddos-guard|verify you are human|one more step)/i.test(document.title||'');"
-        "if(sel==='load'||sel==='idle')ready=document.readyState==='complete';"
-        "else{try{ready=document.readyState!=='loading'&&!!document.querySelector(sel)}catch(e){return{bad:true}}}"
-        "return{ready:ready,check:check};})()")
-                               .arg(literal(waitFor), literal(job->request.challenge));
+    const QString script = pages::lookScript(waitFor, job->request.challenge);
     job->polling = true;
     QPointer<PageRenderer> self(this);
     std::weak_ptr<Job> weak;

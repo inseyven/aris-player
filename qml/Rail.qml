@@ -97,24 +97,9 @@ Item {
         return parents[kind] !== undefined && parents[kind] === entry.page
     }
 
-    // macOS in a window: the traffic lights sit at the top left, the mark
-    // beside them on their line
+    // macOS in a window: the traffic lights sit at the top left (Aris's mark
+    // is at the other end of the band: Toolbar)
     readonly property bool macLights: Platform.mac && root.window && root.window.lightsMiddle > 0
-    Row {
-        id: macBrand
-        visible: root.macLights
-        // (the mark alone, a little apart from the lights)
-        x: (root.window ? root.window.lightsEnd : 70) + 26
-        y: (root.window && root.window.lightsMiddle > 0 ? root.window.lightsMiddle : 26) - height / 2
-        z: 2
-        ArisMark {
-            anchors.verticalCenter: parent.verticalCenter
-            size: 24
-        }
-    }
-    // (where it ends: the toolbar's back button starts after it)
-    readonly property real macBrandRight: macLights ? macBrand.x + macBrand.width : 0
-
     DragArea {
         anchors { left: parent.left; right: parent.right; top: parent.top }
         height: Theme.dp(70)
@@ -131,9 +116,10 @@ Item {
         // (short windows: closer together)
         spacing: root.height < Theme.dp(680) ? Theme.dp(10) : Theme.dp(18)
 
-        // the name (macOS, in a window: beside the traffic lights instead)
+        // the name (macOS: in the band; in full screen its room stays)
         Row {
             visible: !root.macLights
+            opacity: Platform.mac ? 0 : 1
             // (folded: over the open tab's glyph)
             Layout.leftMargin: root.folded ? (root.column - Theme.dp(40)) / 2 + Theme.dp(4) : root.compact ? (root.column - Theme.dp(26)) / 2 : Theme.dp(4)
             Layout.preferredHeight: Theme.dp(34)

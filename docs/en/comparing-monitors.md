@@ -4,12 +4,13 @@ VS mode puts the same video on two monitors at once, in sync, and gives each one
 **the picture made for it**: its HDR, its brightness and its resolution. It is
 for people who review displays, compare them on video or are choosing one.
 
-Duplicating the screen in Windows is no good for this: it makes both share the
+Duplicating (or mirroring) the screen is no good for this: it makes both share the
 same signal.
 
 ## Getting ready
 
-1. Connect both monitors and choose **Extend** in Windows (not Duplicate).
+1. Connect both monitors and choose **Extend** in Windows (not Duplicate). On a Mac,
+   *System Settings › Displays*, with none of them mirrored.
 2. Set each to its own resolution and refresh rate. Turn HDR on where there is one.
 3. In Aris: *Settings › Advanced › VS mode*, turn on *VS button in the player*.
 4. Open a video and press **VS**.
@@ -21,6 +22,7 @@ same signal.
 | What | What for |
 |---|---|
 | The two cards | Resolution, refresh rate, HDR or SDR, bits, and the peak, the black and the SDR white each monitor declares |
+| The arrow on the second card | With three monitors or more, goes to the next one |
 | Show on Both | Starts and ends it. Above, how many milliseconds they are apart |
 | Untouched picture | Takes away upscaling, added frames, RTX HDR and color changes. HDR goes out as it was mastered |
 | Test pictures | Five, made for this |
@@ -28,7 +30,7 @@ same signal.
 Pause, seeks, speed and subtitles go together on both. The sound comes from the
 main one. A double click on the second picture: with or without the taskbar.
 
-> **“Declared” is not “measured”.** It is what the monitor tells Windows, and it
+> **“Declared” is not “measured”.** It is what the monitor tells the computer, and it
 > is not always true.
 
 ## The test pictures

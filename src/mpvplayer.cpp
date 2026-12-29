@@ -656,6 +656,15 @@ static void seekProtected(DrmPlayback *drm, double &time, double duration, doubl
     drm->seek(time);
 }
 
+void *MpvPlayer::protectedLayer() const
+{
+#ifdef Q_OS_MACOS
+    return m_drmActive && m_drm ? m_drm->layer() : nullptr;
+#else
+    return nullptr;
+#endif
+}
+
 void MpvPlayer::openProtected(const QVariantMap &stream)
 {
     const QString url = stream.value(QStringLiteral("url")).toString();
@@ -790,6 +799,9 @@ void MpvPlayer::openProtected(const QVariantMap &stream)
     s.insert(QStringLiteral("muted"), m_muted);
     s.insert(QStringLiteral("audioLanguages"), Languages::mpvList(m_audioWanted).split(QLatin1Char(','), Qt::SkipEmptyParts));
     m_drm->open(m_videoHost, s);
+#ifdef Q_OS_MACOS
+    emit protectedVideoChanged(); // (its layer is there now)
+#endif
     emit fileLoaded();
 }
 

@@ -54,6 +54,19 @@
 #include <tlhelp32.h>
 #else
 #include <dlfcn.h>
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#ifdef Q_OS_MACOS
+#include <crt_externs.h>
+#include <signal.h>
+#include <spawn.h>
+#include <sys/event.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <cerrno>
+#endif
 #endif
 
 #define ORT_API_MANUAL_INIT
@@ -102,6 +115,14 @@ const Part kParts[] = {
      "9c9e6d822561c6c41b90e6994b3e8857cf1d66dbfb1e0c4c799c7c89b4e92da1", 18527776, 142873380, 152206174, 9332741},
     {"DirectML-LICENSE.txt", "https://api.nuget.org/v3-flatcontainer/microsoft.ai.directml/1.15.4/microsoft.ai.directml.1.15.4.nupkg",
      "a05138e3a085ff60a44881eedfa58dccb03ecc1d7b1f6ae888418e8c2fec4b8d", 10439, 105183221, 105187507, 4246},
+#elif defined(Q_OS_MACOS)
+    // ONNX Runtime 1.24.4 for Apple silicon (MIT)
+    {"libonnxruntime.dylib", "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.24.4/microsoft.ml.onnxruntime.1.24.4.nupkg",
+     "0db33e160224e480c17932799d1dfaea59853b8e722b57bf61932c87e03586f0", 35451632, 104682025, 114425069, 9742969},
+    {"ONNXRUNTIME-LICENSE.txt", "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.24.4/microsoft.ml.onnxruntime.1.24.4.nupkg",
+     "c250d6278f0b47a6439fb7592b08b58a55eb9f535aa49a1db63211c3f982b674", 1094, 124873754, 124874427, 637},
+    {"ONNXRUNTIME-ThirdPartyNotices.txt", "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.24.4/microsoft.ml.onnxruntime.1.24.4.nupkg",
+     "fb0af774b4d7cffc5b9d046f2aaeade2f37df2f80abf8033c95dfffcc77a8866", 331175, 124874428, 124906831, 32353},
 #endif
     // comic-text-detector (GPL-3.0; dmMaze), in ONNX
     {"comic-text-detector.onnx", HF "mayocream/comic-text-detector-onnx/resolve/a5d67ec772adef819ef5b0e7aa701fcf4c8bf74a/comic-text-detector.onnx",
@@ -131,6 +152,11 @@ const Part kParts[] = {
      "0bbe984570f597af3638e50bdf2e8276f3ab26a61966096538b3b0d1849f5c84", 6817},
     // the translators: llama.cpp's server (MIT; b13566), and
     // Hy-MT2-1.8B (Tencent, Apache-2.0) or Qwen3.5-4B (Alibaba, Apache-2.0)
+#ifdef Q_OS_MACOS
+    // (its release for Apple silicon, whole: unpacked where it is, then the archive goes)
+    {LLM_DIR "llama.tar.gz", "https://github.com/ggml-org/llama.cpp/releases/download/b13566/llama-b13566-bin-macos-arm64.tar.gz",
+     "da35a53d9e46c8fe97768f6ef28c683664a3613f2beed9f64d9ee2bccfc7ad98", 17874629, -1, -1, 0, KitFast | KitCareful},
+#else
     {LLM_DIR "llama-server.exe", LLAMA_ZIP, "705addec1fa2396dcb40101ed5d460551258f602c0487874e82df142d97b1aed", 10240, 7351820, 7355698, 3805, KitFast | KitCareful},
     {LLM_DIR "llama-server-impl.dll", LLAMA_ZIP, "a0c827e17b580dafb8ee79a94cba2ef7843e229223f416af745effb5bb0834a9", 10654208, 12296826, 17828470, 5531566, KitFast | KitCareful},
     {LLM_DIR "llama-common.dll", LLAMA_ZIP, "6c81615cdbc78c205922dc028022075152d0c419c2f17776a25482d65538da7e", 8945152, 21573398, 24565125, 2991654, KitFast | KitCareful},
@@ -146,6 +172,7 @@ const Part kParts[] = {
     {LLM_DIR "ggml-cpu-alderlake.dll", LLAMA_ZIP, "9dc69763076114b81eea06308bc4f58c37b619f4cac2763fa506ae1f1b853854", 1545728, 20979367, 21573397, 593951, KitFast | KitCareful},
     {LLM_DIR "ggml-cpu-icelake.dll", LLAMA_ZIP, "b21e38ea41aa77e74b7753ca81d28b71cc99bce4eed53d727dc1804e032eb7b9", 1761792, 6037191, 6695534, 658266, KitFast | KitCareful},
     {LLM_DIR "ggml-cpu-zen4.dll", LLAMA_ZIP, "5ee617f93724cc171a5621af0ec0c3c9d0158af73e551bc7ca5bff674d6f2c51", 1771008, 3236787, 3898007, 661146, KitFast | KitCareful},
+#endif
     {"llm/Hy-MT2-1.8B-Q4_K_M.gguf", HF "tencent/Hy-MT2-1.8B-GGUF/resolve/6c541cd9ceb0f6ae60efb2c29fb597a498203db1/Hy-MT2-1.8B-Q4_K_M.gguf",
      "dc5f44fcf1fa496ee7ad725982c0c8c553a4de00259b53af84c4b89fb0c06699", 1133080448, -1, -1, 0, KitFast},
     {"llm/Qwen3.5-4B-Q4_K_M.gguf", HF "unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf",
@@ -166,9 +193,21 @@ bool oldServer(const QString &base)
     return QFileInfo(base + QLatin1String(kOldServer)).size() == kOldServerSize;
 }
 
+// (an archive: its files beside it, and this one written once they all are)
+bool isArchive(const Part &p) { return QLatin1String(p.file).endsWith(QLatin1String(".tar.gz")); }
+QString unpackedMark(const Part &p, const QString &base) { return base + QLatin1Char('/') + QLatin1String(p.file) + QStringLiteral(".unpacked"); }
+
+#ifdef Q_OS_MACOS
+constexpr auto kServer = LLM_DIR "llama-server";
+#else
+constexpr auto kServer = LLM_DIR "llama-server.exe";
+#endif
+
 // (there already, or not needed: the older server does)
 bool have(const Part &p, const QString &base)
 {
+    if (isArchive(p))
+        return QFileInfo::exists(unpackedMark(p, base));
     return QFileInfo(base + QLatin1Char('/') + QLatin1String(p.file)).size() == p.size
            || (QLatin1String(p.file).startsWith(QLatin1String(LLM_DIR)) && oldServer(base));
 }
@@ -282,13 +321,13 @@ bool Worker::load(QString *error)
     using GetBase = const OrtApiBase *(ORT_API_CALL *)();
     const auto getBase = reinterpret_cast<GetBase>(reinterpret_cast<void *>(GetProcAddress(lib, "OrtGetApiBase")));
 #else
-    // (Linux, to try it: a libonnxruntime.so in the folder)
+    // (macOS: its .dylib; Linux, to try it: a libonnxruntime.so in the folder)
     void *lib = nullptr;
-    const QStringList names = QDir(m_root).entryList({QStringLiteral("libonnxruntime.so*"), QStringLiteral("libonnxruntime*.dylib")});
+    const QStringList names = QDir(m_root).entryList({QStringLiteral("libonnxruntime.so*"), QStringLiteral("libonnxruntime*.dylib")}, QDir::Files);
     if (!names.isEmpty())
         lib = dlopen(QFile::encodeName(m_root + QLatin1Char('/') + names.first()).constData(), RTLD_NOW);
     if (!lib) {
-        *error = QStringLiteral("ONNX Runtime did not load");
+        *error = QStringLiteral("ONNX Runtime did not load: %1").arg(QString::fromLocal8Bit(dlerror()));
         return false;
     }
     using GetBase = const OrtApiBase *(*)();
@@ -303,7 +342,13 @@ bool Worker::load(QString *error)
     try {
         m_env = std::make_unique<Ort::Env>(ORT_LOGGING_LEVEL_ERROR, "aris-lens");
         m_cpu = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
+#ifdef Q_OS_MACOS
+        // (measured on an M4 Max: Core ML takes longer than the processor with
+        // these models, and reads some letters wrong; ARIS_LENS_COREML to try it)
+        m_gpu = qEnvironmentVariableIntValue("ARIS_LENS_COREML") == 1;
+#else
         m_gpu = qEnvironmentVariableIntValue("ARIS_LENS_CPU") == 0;
+#endif
         m_ctd = std::make_unique<Ort::Session>(open(QStringLiteral("comic-text-detector.onnx")));
     } catch (const Ort::Exception &e) {
         *error = QString::fromUtf8(e.what());
@@ -343,9 +388,12 @@ Ort::Session Worker::open(const QString &file, bool gpu)
 #endif
     }
     const QString path = QDir::toNativeSeparators(m_root + QLatin1Char('/') + file);
-#ifdef Q_OS_WIN
     try {
+#ifdef Q_OS_WIN
         return Ort::Session(*m_env, wide(path).c_str(), options);
+#else
+        return Ort::Session(*m_env, QFile::encodeName(path).constData(), options);
+#endif
     } catch (const Ort::Exception &e) {
         if (!gpu || !m_gpu)
             throw;
@@ -355,9 +403,6 @@ Ort::Session Worker::open(const QString &file, bool gpu)
         m_device = QStringLiteral("CPU");
         return open(file, false);
     }
-#else
-    return Ort::Session(*m_env, QFile::encodeName(path).constData(), options);
-#endif
 }
 
 // RGB of an image as floats, channel by channel: (v / 255 - mean) / std
@@ -1374,8 +1419,41 @@ void reply(const QByteArray &header, const QByteArray &body = QByteArray())
 
 } // namespace
 
+#ifdef Q_OS_MACOS
+// "--keep <program> <its arguments>": runs it, and ends it when ARIS goes,
+// however ARIS ends (macOS has nothing of the kind of its own)
+static int keep(char **argv)
+{
+    const pid_t aris = getppid();
+    pid_t child = 0;
+    if (posix_spawn(&child, argv[0], nullptr, nullptr, argv, *_NSGetEnviron()) != 0)
+        return 127;
+    signal(SIGTERM, SIG_IGN); // (heard below)
+    const int queue = kqueue();
+    struct kevent watch[3];
+    EV_SET(&watch[0], uintptr_t(aris), EVFILT_PROC, EV_ADD, NOTE_EXIT, 0, nullptr);
+    EV_SET(&watch[1], uintptr_t(child), EVFILT_PROC, EV_ADD, NOTE_EXIT, 0, nullptr);
+    EV_SET(&watch[2], SIGTERM, EVFILT_SIGNAL, EV_ADD, 0, 0, nullptr);
+    bool over = queue < 0;
+    for (struct kevent &w : watch)
+        over = over || kevent(queue, &w, 1, nullptr, 0, nullptr) < 0; // (one gone already)
+    struct kevent said;
+    while (!over && kevent(queue, nullptr, 0, &said, 1, nullptr) < 0 && errno == EINTR) { }
+    kill(child, SIGKILL);
+    int status = 0;
+    waitpid(child, &status, 0);
+    return WIFEXITED(status) ? WEXITSTATUS(status) : 1;
+}
+#endif
+
 bool Lens::runIfAsked(int argc, char **argv, int *exitCode)
 {
+#ifdef Q_OS_MACOS
+    if (argc >= 3 && strcmp(argv[1], "--keep") == 0) {
+        *exitCode = keep(argv + 2);
+        return true;
+    }
+#endif
     if (argc < 3 || strcmp(argv[1], "--lens-worker") != 0)
         return false;
 #ifdef Q_OS_WIN
@@ -1426,6 +1504,16 @@ bool Lens::runIfAsked(int argc, char **argv, int *exitCode)
 #ifndef LENS_WORKER_ONLY
 
 namespace {
+void end(QProcess *proc)
+{
+#ifdef Q_OS_MACOS
+    if (proc->arguments().value(0) == u"--keep") { // (it ends what it keeps)
+        proc->terminate();
+        return;
+    }
+#endif
+    proc->kill();
+}
 #ifdef Q_OS_WIN
 // what ARIS starts goes with ARIS, however it ends: closed (which is a
 // TerminateProcess, no destructor runs), fallen over, or ended by the system
@@ -1471,6 +1559,7 @@ void endStrays(const QString &folder)
     CloseHandle(all);
 }
 #else
+// (macOS: Lens::keepIfAsked goes between ARIS and what it starts)
 void tieToAris(QProcess *) {}
 void endStrays(const QString &) {}
 #endif
@@ -1572,7 +1661,7 @@ Lens::~Lens()
         m_cancel->store(true);
     if (m_llm) {
         m_llm->disconnect(this);
-        m_llm->kill();
+        end(m_llm);
         m_llm->waitForFinished(2000);
     }
     if (m_worker) {
@@ -1674,7 +1763,7 @@ void Lens::remove(const QString &kit)
     m_queue.clear();
     m_wordsQueue.clear();
     if (m_llm) {
-        m_llm->kill();
+        end(m_llm);
         m_llm->waitForFinished(3000);
     }
     if (kit.isEmpty() || kit == u"lens") {
@@ -1696,8 +1785,13 @@ void Lens::remove(const QString &kit)
         if (k != kit)
             keep |= maskOf({k});
     for (const Part &p : kParts)
-        if ((p.kits & gone) && !(p.kits & keep))
-            QFile::remove(root() + QLatin1Char('/') + QLatin1String(p.file));
+        if ((p.kits & gone) && !(p.kits & keep)) {
+            const QString file = root() + QLatin1Char('/') + QLatin1String(p.file);
+            if (isArchive(p))
+                QDir(QFileInfo(file).absolutePath()).removeRecursively();
+            else
+                QFile::remove(file);
+        }
     // (the older server, with the last translator)
     if (!(keep & (KitFast | KitCareful)))
         QFile::remove(root() + QLatin1String(kOldServer));
@@ -1722,7 +1816,9 @@ double Lens::diskBytes(const QString &kit) const
     const int mask = maskOf({kit});
     double total = 0;
     for (const Part &p : kParts)
-        if (p.kits & mask)
+        if ((p.kits & mask) && isArchive(p))
+            total += bytesIn(QFileInfo(root() + QLatin1Char('/') + QLatin1String(p.file)).absolutePath());
+        else if (p.kits & mask)
             total += double(QFileInfo(root() + QLatin1Char('/') + QLatin1String(p.file)).size());
     return total;
 }
@@ -1737,7 +1833,7 @@ void Lens::clearCache()
     m_queue.clear();
     m_wordsQueue.clear();
     if (m_llm) {
-        m_llm->kill();
+        end(m_llm);
         m_llm->waitForFinished(3000);
     }
     if (m_worker) {
@@ -1780,7 +1876,7 @@ void Lens::setEnabled(bool on)
         cancel();
         m_queue.clear();
         if (m_llm) {
-            m_llm->kill();
+            end(m_llm);
             m_llm->waitForFinished(3000);
         }
         if (m_worker) {
@@ -1887,6 +1983,19 @@ bool Lens::installInto(const QString &base, int mask, const std::shared_ptr<std:
             if (!QFile::rename(partial, target)) {
                 *error = tr("Could not write to %1").arg(QDir::toNativeSeparators(base));
                 return false;
+            }
+            if (isArchive(part)) {
+                QProcess tar;
+                tar.start(QStringLiteral("/usr/bin/tar"), {QStringLiteral("-xzf"), target, QStringLiteral("--strip-components"), QStringLiteral("1"),
+                                                           QStringLiteral("-C"), QFileInfo(target).absolutePath(),
+                                                           QStringLiteral("*/llama-server"), QStringLiteral("*/lib*"), QStringLiteral("*/LICENSE")});
+                const bool ok = tar.waitForFinished(120000) && tar.exitStatus() == QProcess::NormalExit && tar.exitCode() == 0;
+                QFile::remove(target);
+                QFile mark(unpackedMark(part, base));
+                if (!ok || !mark.open(QIODevice::WriteOnly)) {
+                    *error = tr("Could not write to %1").arg(QDir::toNativeSeparators(base));
+                    return false;
+                }
             }
         }
         done += downloadBytes(part);
@@ -2004,6 +2113,7 @@ void Lens::startWorker()
 {
     m_worker = new QProcess(this);
     m_buffer.clear();
+    // (it ends by itself with ARIS: what it reads from closes)
     m_worker->setProgram(QCoreApplication::applicationFilePath());
     m_worker->setArguments({QStringLiteral("--lens-worker"), root()});
     m_worker->setProcessChannelMode(QProcess::SeparateChannels);
@@ -2133,6 +2243,20 @@ int freePort()
         } else {
             WSACleanup();
         }
+    }
+#else
+    const int sock = socket(AF_INET, SOCK_STREAM, 0);
+    if (sock >= 0) {
+        sockaddr_in addr{};
+        addr.sin_family = AF_INET;
+        addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        socklen_t len = sizeof addr;
+        const bool ok = bind(sock, reinterpret_cast<sockaddr *>(&addr), sizeof addr) == 0
+                        && getsockname(sock, reinterpret_cast<sockaddr *>(&addr), &len) == 0;
+        const int port = ok ? ntohs(addr.sin_port) : 0;
+        close(sock);
+        if (port > 0)
+            return port;
     }
 #endif
     return 20000 + int(QRandomGenerator::global()->bounded(20000));
@@ -2368,7 +2492,7 @@ void Lens::ensureServer(const QString &engine, const std::function<void(const QS
     }
     if (m_llm) {
         m_llm->disconnect(this);
-        m_llm->kill();
+        end(m_llm);
         m_llm->waitForFinished(3000);
         m_llm->deleteLater();
         m_llm = nullptr;
@@ -2381,7 +2505,7 @@ void Lens::ensureServer(const QString &engine, const std::function<void(const QS
     m_llmEngine = engine;
     m_llmBase.clear();
     m_llm = new QProcess(this);
-    m_llm->setProgram(oldServer(root()) ? root() + QLatin1String(kOldServer) : root() + QStringLiteral("/" LLM_DIR "llama-server.exe"));
+    m_llm->setProgram(oldServer(root()) ? root() + QLatin1String(kOldServer) : root() + QLatin1Char('/') + QLatin1String(kServer));
     // (a key of its own each time: a web page open in the browser could ask it otherwise)
     m_llmKey = QUuid::createUuid().toString(QUuid::Id128);
     // (all its layers on the graphics card when there is one; Vulkan picks it)
@@ -2389,6 +2513,10 @@ void Lens::ensureServer(const QString &engine, const std::function<void(const QS
                          QStringLiteral("--port"), QString::number(port), QStringLiteral("-ngl"), QStringLiteral("99"),
                          QStringLiteral("-c"), QStringLiteral("4096"), QStringLiteral("--no-webui"),
                          QStringLiteral("--jinja"), QStringLiteral("--api-key"), m_llmKey});
+#ifdef Q_OS_MACOS
+    m_llm->setArguments(QStringList{QStringLiteral("--keep"), m_llm->program()} + m_llm->arguments());
+    m_llm->setProgram(QCoreApplication::applicationFilePath());
+#endif
     m_llm->setProcessChannelMode(QProcess::MergedChannels);
     QPointer<QProcess> proc(m_llm);
     connect(m_llm, &QProcess::finished, this, [this, proc] {
@@ -2524,7 +2652,7 @@ void Lens::stopIdle()
         *which = nullptr;
         proc->disconnect(this);
         connect(proc, &QProcess::finished, proc, &QObject::deleteLater);
-        proc->state() == QProcess::NotRunning ? proc->deleteLater() : proc->kill();
+        proc->state() == QProcess::NotRunning ? proc->deleteLater() : end(proc);
         qCInfo(lcLens) << "nothing to translate: put away";
     }
     m_llmBase.clear();

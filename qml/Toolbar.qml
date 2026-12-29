@@ -3,6 +3,8 @@
 // link) where the pages begin, the way back, and at the right the window's
 // own buttons
 //  [Search…][+] [‹ Albums]               [▦|☰] [⤓]   [–][□][×]
+// macOS, in the order its own apps have:
+//  ● ● ●  [‹][▷|◍]                  [▦|☰] [⤓]  [Search…][+] [🔔] [Aris]
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
@@ -85,11 +87,53 @@ T.Control {
     }
 
     contentItem: RowLayout {
+        id: band
         spacing: Theme.dp(8)
+        // (macOS: the same things in another order, that of its layout)
+        Component.onCompleted: {
+            if (!Platform.mac)
+                return
+            for (const item of [room, macBack, sides, gap, updateButton, viewMode, moreButton, downloadsButton, searchBox, plus, notesBell, macMark]) {
+                item.parent = null
+                item.parent = band
+            }
+        }
 
-        // (up to where the pages begin; macOS: past the name by the lights)
+        // (up to where the pages begin; macOS: past the traffic lights)
         Item {
+            id: room
             Layout.preferredWidth: Math.max(root.leadingInset, root.contentLeft - root.leftPadding - Theme.dp(8))
+        }
+
+        // macOS: the way back, always there and always in its place
+        T.AbstractButton {
+            id: macBack
+            visible: Platform.mac
+            enabled: root.backTitle.length > 0
+            Layout.preferredWidth: Theme.dp(38)
+            Layout.preferredHeight: Theme.dp(38)
+            hoverEnabled: true
+            focusPolicy: Qt.TabFocus
+            Accessible.name: enabled ? qsTr("Back to %1").arg(root.backTitle) : qsTr("Back")
+            onClicked: root.back()
+            background: SoftRect {
+                radius: Theme.dp(13)
+                antialiasing: true
+                color: macBack.enabled && macBack.hovered ? Theme.mix(Theme.sheetSeen, Theme.notePaper, Theme.dark ? 0.2 : 0.4) : Theme.sheetSeen
+                border.width: macBack.visualFocus ? Theme.dp(2) : 1
+                border.color: macBack.visualFocus ? Theme.accent : Theme.dark ? Theme.glassEdge : Theme.alpha(Theme.ink, 0.07)
+                Behavior on color { ColorAnimation { duration: 120 } }
+            }
+            contentItem: IconLabel {
+                text: Icons.ic_fluent_chevron_left_24
+                font.pixelSize: Theme.dp(17)
+                color: Theme.ink
+                opacity: macBack.enabled ? 1 : 0.32
+                Behavior on opacity { NumberAnimation { duration: 160 } }
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+            Tip { text: macBack.Accessible.name; visible: macBack.hovered && macBack.enabled; delay: 500; y: macBack.height + Theme.dp(8) }
         }
 
         // the two sides: the player (your files) and online (Discover, Read,
@@ -271,7 +315,7 @@ T.Control {
         // the way back, only when there is one: "‹ Albums"
         T.AbstractButton {
             id: backButton
-            readonly property bool shown: root.backTitle.length > 0
+            readonly property bool shown: root.backTitle.length > 0 && !Platform.mac
             property string title: ""
             onShownChanged: if (shown) title = root.backTitle
             Connections { target: root; function onBackTitleChanged() { if (root.backTitle.length > 0) backButton.title = root.backTitle } }
@@ -334,7 +378,7 @@ T.Control {
             Tip { text: qsTr("Back (the mouse's back button too)"); visible: backButton.hovered; delay: 900; x: 0; y: backButton.height + Theme.dp(8) }
         }
 
-        Item { Layout.fillWidth: true; Layout.fillHeight: true }
+        Item { id: gap; Layout.fillWidth: true; Layout.fillHeight: true }
 
         // a new version: one click updates (ARIS closes and opens again)
         T.AbstractButton {
@@ -416,6 +460,7 @@ T.Control {
 
         // grid or list: a pill, the chosen one a circle in it
         SoftRect {
+            id: viewMode
             visible: root.showViewMode
             implicitWidth: segRow.implicitWidth + Theme.dp(6)
             implicitHeight: Theme.dp(36)
@@ -506,12 +551,18 @@ T.Control {
         NotesBell {
             id: notesBell
             Layout.leftMargin: Theme.dp(8)
-            // (macOS, no window's buttons after it: off the corner, over the
-            // notes' banner)
-            Layout.rightMargin: Platform.mac ? Theme.dp(18) : 0
             Layout.alignment: Qt.AlignVCenter
             open: root.notesOpen
             onOpenNotes: root.openNotes(notesBell)
+        }
+
+        // macOS: Aris's mark, at the very end (elsewhere it tops the rail)
+        ArisMark {
+            id: macMark
+            visible: Platform.mac
+            Layout.leftMargin: Theme.dp(6)
+            Layout.alignment: Qt.AlignVCenter
+            size: Theme.dp(36)
         }
 
         WindowButtons {
@@ -532,7 +583,8 @@ T.Control {
         query: searchField.text
         // (under the field, over the sheet)
         z: 50
-        x: searchBox.x + root.leftPadding
+        // (macOS: the field is at the right, and so are its edges)
+        x: Platform.mac ? searchBox.x + root.leftPadding + searchBox.width - width : searchBox.x + root.leftPadding
         y: root.height - Theme.dp(8)
         width: Math.max(searchBox.width + Theme.dp(120), Theme.dp(420))
         readonly property bool wanted: searchField.activeFocus && searchField.text.trim().length > 0

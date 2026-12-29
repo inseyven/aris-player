@@ -1781,7 +1781,7 @@ Window {
             z: 30
             anchors { top: parent.top; left: rail.right; right: parent.right }
             window: win
-            leadingInset: Math.max(0, rail.macBrandRight + Theme.dp(6) - rail.width)
+            leadingInset: Platform.mac && win.lightsEnd > 0 ? Math.max(0, win.lightsEnd + Theme.dp(14) - rail.width) : 0
             backTitle: win.mode === "library" && win.backTarget !== "" ? win.pageTitle(win.backTarget) : ""
             showViewMode: ["folders", "network", "albums", "artists", "genres", "movies", "clips", "playlists"].indexOf(win.page) >= 0
                           || win.page.startsWith("folders|") || win.page.startsWith("network|")
@@ -2569,6 +2569,10 @@ Window {
             settingsWindow.open(parseInt(id.slice(9)))
             return
         }
+        // (for testing: what comics are translated with, got; VS mode, on)
+        if (id.startsWith("lens:")) { Lens.install(id.slice(5).split(",")); return }
+        if (id === "vs") { Mirror.toggle(win); return }
+        if (id === "vsnext") { Mirror.chooseNext(win); return }
         if (id === "cycle") {
             cycleTimer.left = 8
             cycleTimer.start()

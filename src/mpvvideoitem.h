@@ -34,7 +34,7 @@ public:
     static void setPlayer(MpvPlayer *player);
     static MpvPlayer *player();
 
-    bool nativeLayer() const { return m_hdrView != nullptr; }
+    bool nativeLayer() const { return m_hdrView || m_drmView; }
 
 signals:
     void frameReady();
@@ -55,6 +55,8 @@ private:
     MacVideo *m_video = nullptr; // render thread
     QQuickWindow *m_window = nullptr;
     void *m_hdrView = nullptr;   // NSView (retained) with the EDR CAMetalLayer
+    void *m_drmView = nullptr;   // NSView (retained) with protected video's layer
+    void updateProtected();
     double m_headroom = 0;       // what mpv was told (0: SDR)
     bool m_discontinuity = false;
     // what is shown of Apple's effects' pictures (MacVideo::setDisplay)

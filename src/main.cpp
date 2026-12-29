@@ -588,7 +588,7 @@ int main(int argc, char *argv[])
         return 0;
     }
 
-    // --drm-test[=playready|widevine|axinom]: protected video from public test
+    // --drm-test[=playready|widevine|axinom|fairplay]: protected video from public test
     // servers, what this computer can do written in the log (a second ARIS
     // if one is open)
     QString drmTest;
@@ -1127,6 +1127,20 @@ int main(int argc, char *argv[])
                     {QStringLiteral("title"), QStringLiteral("Angel One (Widevine test)")},
                     {QStringLiteral("drm"), QVariantMap{{QStringLiteral("system"), QStringLiteral("widevine")},
                                                         {QStringLiteral("licenseUrl"), QStringLiteral("https://proxy.uat.widevine.com/proxy")}}}};
+        } else if (drmTest == u"fairplay") {
+            // (Axinom's public test video, as its documentation gives it)
+            test = {{QStringLiteral("url"), QStringLiteral("https://media.axprod.net/TestVectors/Cmaf/protected_1080p_h264_cbcs/manifest.m3u8")},
+                    {QStringLiteral("title"), QStringLiteral("Axinom (FairPlay test)")},
+                    {QStringLiteral("drm"), QVariantMap{{QStringLiteral("system"), QStringLiteral("fairplay")},
+                                                        {QStringLiteral("licenseUrl"), QStringLiteral("https://69e54088.drm-fairplay-licensing.axprod.net/AcquireLicense")},
+                                                        {QStringLiteral("certificateUrl"), QStringLiteral("https://tools.axinom.com/FPScert/fairplay.cer")},
+                                                        {QStringLiteral("headers"), QVariantMap{{QStringLiteral("X-AxDRM-Message"),
+                                                            QStringLiteral("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ewogICJ2ZXJzaW9uIjogMSwKICAiY29tX2tleV9pZCI6ICI2OWU1NDA4OC1lOWUwLTQ1MzAtOGMxYS0xZWI2ZGNkMGQxNGUiLAogICJtZXNzYWdlIjogewogICAgInR5cGUiOiAiZW50aXRsZW1lbnRfbWVzc2FnZSIsCiAgICAidmVyc2lvbiI6IDIsCiAgICAibGljZW5zZSI6IHsKICAgICAgImFsbG93X3BlcnNpc3RlbmNlIjogdHJ1ZQogICAgfSwKICAgICJjb250ZW50X2tleXNfc291cmNlIjogewogICAgICAiaW5saW5lIjogWwogICAgICAgIHsKICAgICAgICAgICJpZCI6ICIzMDJmODBkZC00MTFlLTQ4ODYtYmNhNS1iYjFmODAxOGEwMjQiLAogICAgICAgICAgImVuY3J5cHRlZF9rZXkiOiAicm9LQWcwdDdKaTFpNDNmd3YremZ0UT09IiwKICAgICAgICAgICJ1c2FnZV9wb2xpY3kiOiAiUG9saWN5IEEiCiAgICAgICAgfQogICAgICBdCiAgICB9LAogICAgImNvbnRlbnRfa2V5X3VzYWdlX3BvbGljaWVzIjogWwogICAgICB7CiAgICAgICAgIm5hbWUiOiAiUG9saWN5IEEiLAogICAgICAgICJwbGF5cmVhZHkiOiB7CiAgICAgICAgICAibWluX2RldmljZV9zZWN1cml0eV9sZXZlbCI6IDE1MCwKICAgICAgICAgICJwbGF5X2VuYWJsZXJzIjogWwogICAgICAgICAgICAiNzg2NjI3RDgtQzJBNi00NEJFLThGODgtMDhBRTI1NUIwMUE3IgogICAgICAgICAgXQogICAgICAgIH0KICAgICAgfQogICAgXQogIH0KfQ._NfhLVY7S6k8TJDWPeMPhUawhympnrk6WAZHOVjER6M")}}}}}};
+        } else if (drmTest == u"open") {
+            // (macOS: the same player with nothing protected, which can be captured: to look at its layer)
+            test = {{QStringLiteral("url"), QStringLiteral("https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8")},
+                    {QStringLiteral("title"), QStringLiteral("Apple (open test)")},
+                    {QStringLiteral("drm"), QVariantMap{{QStringLiteral("system"), QStringLiteral("fairplay")}}}};
         } else if (drmTest == u"axinom") {
             // (a licence server that wants a header of its own)
             test = {{QStringLiteral("url"), QStringLiteral("https://media.axprod.net/TestVectors/v7-MultiDRM-SingleKey/Manifest.mpd")},

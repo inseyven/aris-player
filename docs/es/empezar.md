@@ -32,8 +32,8 @@ posterior) y macOS 15 o posterior.
 3. Ve a *Ajustes del Sistema › Privacidad y seguridad*, busca Aris abajo del todo y
    pulsa *Abrir igualmente*. Solo si lo has bajado de la página oficial.
 
-RTX Video, el modo VS, el vídeo protegido y la traducción de cómics solo están en
-Windows por ahora.
+RTX Video solo está en Windows: en un Mac, ese trabajo lo hace el reescalado de
+Apple. Y un Mac solo reproduce vídeo protegido con FairPlay.
 
 ## La primera vez
 

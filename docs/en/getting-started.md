@@ -32,8 +32,8 @@ later) and macOS 15 or later.
 3. Go to *System Settings › Privacy & Security*, find Aris at the bottom and choose
    *Open Anyway*. Only if you got it from the official page.
 
-RTX Video, VS mode, protected video and the translation of comics are only on
-Windows for now.
+RTX Video is only on Windows: on a Mac, Apple's own upscaling does that work. A Mac
+plays protected video only with FairPlay.
 
 ## The first time
 

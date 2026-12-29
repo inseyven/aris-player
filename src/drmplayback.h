@@ -1,5 +1,6 @@
 // Copyright © 2026 Seyven. SPDX-License-Identifier: GPL-3.0-or-later
-// ARIS: protected video (PlayReady), Windows only. mpv cannot play it: the
+// ARIS: protected video: PlayReady and Widevine on Windows, FairPlay on macOS
+// (drmplayback_mac.mm, the system's own player). On Windows mpv cannot play it: the
 // keys stay inside Windows' own content protection, which a page of Microsoft
 // Edge's WebView2 (part of Windows) reaches through Encrypted Media
 // Extensions. ARIS hosts that page — its own player, Shaka Player, nothing
@@ -24,7 +25,8 @@ public:
 
     // `host`: the native window the video lies in (its HWND); `stream`:
     // {url, title, start, volume (0-1), muted, drm: {licenseUrl, headers,
-    // robustness ("" any, "2000" software, "3000" hardware)}}
+    // robustness ("" any, "2000" software, "3000" hardware)}}; on macOS (FairPlay)
+    // drm also has certificateUrl, request ("", "form", "json") and contentId
     void open(quintptr host, const QVariantMap &stream);
     void close();
     bool isOpen() const { return m_open; }
@@ -46,11 +48,21 @@ signals:
     // [{id, language, label, forced, selected}]
     void tracks(const QVariantList &audio, const QVariantList &text);
 
+#ifdef Q_OS_MACOS
+public:
+    // its picture: an AVPlayerLayer (nullptr: none)
+    void *layer() const;
+#endif
+
 private:
+#ifdef Q_OS_MACOS
+    void look();
+    void sayTracks();
+#endif
     void post(const QVariantMap &message);
     void received(const QString &json);
     bool m_open = false;
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
     struct Web;
     Web *m_web = nullptr;
     friend struct Web;

@@ -279,6 +279,138 @@ bool leadsHome(const QString &host)
     return home;
 }
 
+// ---- a page's script (aris.browser.render) ------------------------------------------
+
+// `script: function () { … }`: the engine keeps no function's text, and the
+// page needs it, so each one written in place is made its own text before the
+// add-on runs (its lines kept, for its errors). The page's browser reads it:
+// async functions and arrows too, which the engine does not know
+QString scriptsAsText(const QString &code)
+{
+    const qsizetype n = code.size();
+    // past what begins at `i` when it is a comment, a string or a regular
+    // expression (`before`: the last thing that counts before it); else `i`
+    std::function<qsizetype(qsizetype, QChar)> skip = [&](qsizetype i, QChar before) -> qsizetype {
+        const QChar c = code.at(i), d = i + 1 < n ? code.at(i + 1) : QChar();
+        if (c == u'/' && d == u'/') {
+            const qsizetype e = code.indexOf(QLatin1Char('\n'), i);
+            return e < 0 ? n : e;
+        }
+        if (c == u'/' && d == u'*') {
+            const qsizetype e = code.indexOf(QLatin1String("*/"), i + 2);
+            return e < 0 ? n : e + 2;
+        }
+        if (c == u'"' || c == u'\'') {
+            for (qsizetype k = i + 1; k < n; ++k) {
+                if (code.at(k) == u'\\')
+                    ++k;
+                else if (code.at(k) == c || code.at(k) == u'\n')
+                    return k + 1;
+            }
+            return n;
+        }
+        if (c == u'`') {
+            for (qsizetype k = i + 1; k < n; ++k) {
+                if (code.at(k) == u'\\') {
+                    ++k;
+                } else if (code.at(k) == u'`') {
+                    return k + 1;
+                } else if (code.at(k) == u'$' && k + 1 < n && code.at(k + 1) == u'{') {
+                    int deep = 0;
+                    QChar last;
+                    for (++k; k < n; ++k) {
+                        const qsizetype to = skip(k, last);
+                        if (to > k) {
+                            k = to - 1;
+                            last = u'x';
+                            continue;
+                        }
+                        if (code.at(k) == u'{')
+                            ++deep;
+                        else if (code.at(k) == u'}' && --deep == 0)
+                            break;
+                        if (!code.at(k).isSpace())
+                            last = code.at(k);
+                    }
+                }
+            }
+            return n;
+        }
+        // (a division comes after a value; anything else begins an expression)
+        if (c == u'/' && (before.isNull() || QStringLiteral("(,=:[!&|?{};+-*%~^<>").contains(before))) {
+            bool set = false;
+            for (qsizetype k = i + 1; k < n && code.at(k) != u'\n'; ++k) {
+                if (code.at(k) == u'\\')
+                    ++k;
+                else if (code.at(k) == u'[')
+                    set = true;
+                else if (code.at(k) == u']')
+                    set = false;
+                else if (code.at(k) == u'/' && !set)
+                    return k + 1;
+            }
+        }
+        return i;
+    };
+    static const QRegularExpression named(QStringLiteral("\\G(?:script|\"script\"|'script')\\s*:\\s*(?=async\\b|function\\b|\\()"));
+    QString out;
+    qsizetype from = 0;
+    QChar last;
+    for (qsizetype i = 0; i < n;) {
+        const QRegularExpressionMatch m = last == u'{' || last == u',' ? named.match(code, i) : QRegularExpressionMatch();
+        if (m.hasMatch()) {
+            // its function: to the brace that closes its body
+            const qsizetype start = m.capturedEnd();
+            int round = 0, curly = 0;
+            QChar inside;
+            qsizetype end = -1;
+            for (qsizetype k = start; k < n;) {
+                const qsizetype to = skip(k, inside);
+                if (to > k) {
+                    k = to;
+                    continue;
+                }
+                const QChar c = code.at(k);
+                if (c == u'(')
+                    ++round;
+                else if (c == u')')
+                    --round;
+                else if (c == u'{' && round == 0)
+                    ++curly;
+                else if (c == u'}' && round == 0 && --curly == 0) {
+                    end = k + 1;
+                    break;
+                }
+                if (round < 0 || (c == u',' && round == 0 && curly == 0))
+                    break; // (no body in braces: left as it is)
+                if (!c.isSpace())
+                    inside = c;
+                ++k;
+            }
+            const QString body = end > 0 ? code.mid(start, end - start) : QString();
+            if (end > 0 && (body.startsWith(QLatin1String("function")) || body.startsWith(QLatin1String("async")) || body.contains(QLatin1String("=>")))) {
+                const QString text = QString::fromUtf8(QJsonDocument(QJsonArray{body}).toJson(QJsonDocument::Compact)).mid(1).chopped(1);
+                out += code.mid(from, start - from) + text + QString(body.count(QLatin1Char('\n')), QLatin1Char('\n'));
+                from = i = end;
+                last = u'"';
+                continue;
+            }
+        }
+        const qsizetype to = skip(i, last);
+        if (to > i) {
+            // (a comment counts for nothing)
+            if (!(code.at(i) == u'/' && i + 1 < n && (code.at(i + 1) == u'/' || code.at(i + 1) == u'*')))
+                last = u'"';
+            i = to;
+            continue;
+        }
+        if (!code.at(i).isSpace())
+            last = code.at(i);
+        ++i;
+    }
+    return from == 0 ? code : out + code.mid(from);
+}
+
 // ---- a TV guide (XMLTV) ----------------------------------------------------------
 
 // a gzipped file, opened (as much as `limit`); not gzip: as it is
@@ -509,7 +641,9 @@ const char *const kPrelude = R"JS(
     var browser = Object.freeze({
         render: function (url, options) {
             var o = Object.assign({}, options || {});
-            if (typeof o.script === "function") o.script = String(o.script);
+            // (one written in place came as its text: scriptsAsText)
+            if (typeof o.script === "function")
+                return Promise.reject(new Error("write the script in its place, as script: function () { … }, or as text"));
             return new Promise(function (ok, fail) {
                 native.render(String(url), json(o), function (status, text) { ok(JSON.parse(text)) },
                               function (error) { fail(new Error(error)) })
@@ -517,7 +651,7 @@ const char *const kPrelude = R"JS(
         }
     });
     var aris = Object.freeze({
-        id: info.id, version: info.version, arisVersion: info.arisVersion, language: info.language,
+        id: info.id, version: info.version, arisVersion: info.arisVersion, language: info.language, system: info.system,
         catalog: function (f) { handlers.catalog = f },
         meta: function (f) { handlers.meta = f },
         stream: function (f) { handlers.stream = f },
@@ -915,7 +1049,15 @@ public:
         return QString::fromUtf8(json(QJsonObject{{QStringLiteral("id"), m_host->m.id},
                                                   {QStringLiteral("version"), m_host->m.version},
                                                   {QStringLiteral("arisVersion"), m_host->m.appVersion},
-                                                  {QStringLiteral("language"), m_host->m.language}}));
+                                                  {QStringLiteral("language"), m_host->m.language},
+#if defined(Q_OS_WIN)
+                                                  {QStringLiteral("system"), QStringLiteral("windows")}
+#elif defined(Q_OS_MACOS)
+                                                  {QStringLiteral("system"), QStringLiteral("macos")}
+#else
+                                                  {QStringLiteral("system"), QStringLiteral("linux")}
+#endif
+                                                 }));
     }
 
     Q_INVOKABLE QString settings() const
@@ -1310,7 +1452,7 @@ void NativeHost::start()
     m_engine->globalObject().setProperty(QStringLiteral("console"), parts.property(QStringLiteral("console")));
     m_call = parts.property(QStringLiteral("call"));
     enter();
-    const QJSValue r = m_engine->evaluate(m.script, m.scriptName);
+    const QJSValue r = m_engine->evaluate(m.browser ? scriptsAsText(m.script) : m.script, m.scriptName);
     if (!leave()) {
         m_broken = QStringLiteral("its script did not finish starting in %1 s").arg(kRunMs / 1000);
         return;
@@ -2493,7 +2635,14 @@ QByteArray NativeAddons::safe(const QString &resource, const QByteArray &body, c
                                                 QStringLiteral("SW_SECURE_DECODE"), QStringLiteral("HW_SECURE_CRYPTO"),
                                                 QStringLiteral("HW_SECURE_DECODE"), QStringLiteral("HW_SECURE_ALL")};
                 const QString robustness = d.value(QStringLiteral("robustness")).toString();
-                if ((system != u"playready" && system != u"widevine") || !licence.startsWith(QLatin1String("https://"), Qt::CaseInsensitive)
+                // (FairPlay: its service's certificate, how its request is sent)
+                const bool fairplay = system == u"fairplay";
+                const QString certificate = d.value(QStringLiteral("certificateUrl")).toString();
+                const QString shape = d.value(QStringLiteral("request")).toString();
+                if (fairplay && (!certificate.startsWith(QLatin1String("https://"), Qt::CaseInsensitive) || !reachable(certificate)
+                                 || (!shape.isEmpty() && shape != u"form" && shape != u"json")))
+                    continue;
+                if ((system != u"playready" && system != u"widevine" && !fairplay) || !licence.startsWith(QLatin1String("https://"), Qt::CaseInsensitive)
                     || !reachable(licence) || s.value(QStringLiteral("url")).toString().isEmpty() || !robust.contains(robustness))
                     continue; // (it would not play)
                 QJsonObject headers;
@@ -2506,10 +2655,14 @@ QByteArray NativeAddons::safe(const QString &resource, const QByteArray &body, c
                     value.remove(QLatin1Char('\r')).remove(QLatin1Char('\n'));
                     headers.insert(it.key(), value);
                 }
-                s.insert(QStringLiteral("drm"), QJsonObject{{QStringLiteral("system"), system},
-                                                            {QStringLiteral("licenseUrl"), licence},
-                                                            {QStringLiteral("headers"), headers},
-                                                            {QStringLiteral("robustness"), robustness}});
+                QJsonObject drm{{QStringLiteral("system"), system}, {QStringLiteral("licenseUrl"), licence},
+                                {QStringLiteral("headers"), headers}, {QStringLiteral("robustness"), robustness}};
+                if (fairplay) {
+                    drm.insert(QStringLiteral("certificateUrl"), certificate);
+                    drm.insert(QStringLiteral("request"), shape);
+                    drm.insert(QStringLiteral("contentId"), d.value(QStringLiteral("contentId")).toString().left(1024));
+                }
+                s.insert(QStringLiteral("drm"), drm);
             }
             QJsonObject hints = s.value(QStringLiteral("behaviorHints")).toObject();
             QJsonObject proxy = hints.value(QStringLiteral("proxyHeaders")).toObject();

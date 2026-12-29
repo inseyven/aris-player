@@ -238,6 +238,8 @@ public:
     bool audioBitstream() const { return m_bitstream; }
     bool hasVideo() const { return m_hasVideo; }
     bool protectedVideo() const { return m_drmActive; }
+    // macOS: protected video's own layer (AVPlayerLayer), for MpvVideoItem to place
+    void *protectedLayer() const;
     bool listenOnly() const { return m_listenOnly; }
     void setListenOnly(bool on);
     bool hasCover() const { return !m_cover.isNull(); }

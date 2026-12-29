@@ -22,6 +22,10 @@ QtObject {
     // ---- scale ----
     readonly property real scale: Settings.interfaceScale
     function dp(px) { return Math.round(px * scale) }
+    // a shortcut as this system writes it ("Ctrl+Shift+O": "⇧⌘O" on a Mac)
+    function keys(text) {
+        return !Platform.mac ? text : String(text).replace(/(Ctrl|Strg)\+(Shift|Umschalt|Maj|Mayús|Maiusc)\+/g, "⇧⌘").replace(/(Ctrl|Strg)\+/g, "⌘").replace(/(Shift|Umschalt|Maj|Mayús|Maiusc)\+/g, "⇧")
+    }
 
     // ---- appearance ----
     // ARIS: the mood (the paper the app is printed on) as chosen; a night

@@ -124,7 +124,7 @@ What it has:
 |---|---|
 | `aris.http.get(url, { headers })`, `.post(url, body, { headers })`, `.request(method, url, { headers, body })` | A promise of `{ status, ok, text, json() }`. Redirects are followed by Aris, each one checked again. 8 MB, 20 s. |
 | `aris.xmltv(url, { channels, past, hours })` | A TV guide (XMLTV, `.xml` or `.xml.gz`) read by Aris: `{ channels: { id: { name, icon } }, matched: { asked: id }, programmes: { id: [{ start, end, title, subtitle, description, category, image }] } }`. `channels`: the ids or names wanted; `past` / `hours` around now. Up to 64 MB. |
-| `aris.browser.render(url, { waitFor, script, capture, challenge, timeout })` | A page loaded by Aris out of sight (Windows, with the `browser` permission): see below. |
+| `aris.browser.render(url, { waitFor, script, capture, challenge, timeout })` | A page loaded by Aris out of sight (Windows and Mac, with the `browser` permission): see below. |
 | `aris.storage.get(key)`, `.set(key, value)`, `.remove(key)` | Its own storage (2 MB), kept between runs. |
 | `aris.file(key)` | A promise of the text of the file the user gave it in that `file` setting (UTF-8, or else Latin-1), or `null` when there is none. |
 | `aris.settings()` | What the user filled in. |
@@ -132,6 +132,7 @@ What it has:
 | `aris.task(function* () { var r = yield promise; … })` | `async`/`await` with a generator. |
 | `aris.log(…)`, `console.log/warn/error(…)` | Its log (shown in developer mode). |
 | `aris.id`, `aris.version`, `aris.arisVersion`, `aris.language` | |
+| `aris.system` (1.5.0) | `"windows"`, `"macos"` or `"linux"`. |
 | `aris.manifest(function (manifest) { … })` | Change its catalogs (their genres, say) before Aris reads them. |
 
 Limits: a script that keeps its thread for more than 4 s is stopped; an answer
@@ -145,8 +146,8 @@ line breaks; pictures and links at home only where its permissions say.
 
 Some websites only fill in their pages with their own scripts. With
 `"permissions": { "browser": true }` (shown to the user when they add it),
-an add-on can have Aris load such a page out of sight in Microsoft Edge
-WebView2 and get data back. Nothing of the page is ever shown in Aris:
+an add-on can have Aris load such a page out of sight (in Microsoft Edge
+WebView2 on Windows, in WebKit on a Mac) and get data back. Nothing of the page is ever shown in Aris:
 what the add-on answers (catalogs, metas, streams, pages) Aris draws itself.
 
 ```js
@@ -176,8 +177,11 @@ aris.browser.render("https://video.example.com/watch/123", {
   it in a sheet of its own for the person to do it, and the sheet closes by
   itself once it is done (its answer waits meanwhile). Aris never answers a
   check itself.
-- Two pages load at a time; the rest wait their turn. On macOS and Linux it
-  says it cannot, for now.
+- Two pages load at a time; the rest wait their turn. On Linux it says
+  it cannot, for now.
+- `script` is a function written in its place, as above, or its text. It runs in
+  the page's browser: `async` and arrows work in it, and nothing of the add-on's
+  own (its variables) is there. Before 1.5.0 only its text worked.
 
 ### Videos kept on other websites
 
@@ -193,30 +197,50 @@ What a stream points at decides how it plays:
 Aris does not take videos apart from pages itself: what a host's terms
 allow, the add-on (or yt-dlp) does. Protected video is never read this way.
 
-### Protected video (Windows, in testing)
+### Protected video (in testing)
 
-A stream can be protected with PlayReady or Widevine (DASH or HLS with
-common encryption). It says so with `drm`:
+Each system plays only its own protection, so an add-on for both gives the stream
+that fits `aris.system`:
+
+| | |
+|---|---|
+| Windows | PlayReady or Widevine, in DASH or HLS with common encryption |
+| Mac (1.5.0) | FairPlay, in HLS. Macs have neither PlayReady nor Widevine |
+
+It says so with `drm`:
 
 ```js
-{ url: "https://cdn.example.com/film/manifest.mpd", title: "HD",
-  drm: { system: "playready",                       // or "widevine"
-         licenseUrl: "https://licence.example.com/rightsmanager",
-         headers: { "Authorization": "Bearer …" },  // sent with each licence request
-         robustness: "" } }                         // "2000" software (the default), "3000" hardware
+aris.system === "macos"
+? { url: "https://cdn.example.com/film/master.m3u8", title: "HD",
+    drm: { system: "fairplay",
+           licenseUrl: "https://licence.example.com/fairplay",
+           certificateUrl: "https://licence.example.com/fairplay.cer", // the service's certificate
+           headers: { "Authorization": "Bearer …" },  // sent with each licence request
+           request: "",                               // how its request (SPC) is sent: "" its bytes, "form" or "json"
+           contentId: "" } }                          // the key's name, when it is not what follows skd://
+: { url: "https://cdn.example.com/film/manifest.mpd", title: "HD",
+    drm: { system: "playready",                       // or "widevine"
+           licenseUrl: "https://licence.example.com/rightsmanager",
+           headers: { "Authorization": "Bearer …" },
+           robustness: "" } }                         // "2000" software (the default), "3000" hardware
 ```
 
-Aris plays it with its own protected player: the Microsoft Edge WebView2 of
-Windows, through Encrypted Media Extensions, in the video's window and with
-Aris's controls; the keys stay inside Windows. The licence server must be
-https (at home only with `localNetwork`); up to 16 headers. Only add-ons
-that run inside Aris (packages like this one) can give protected streams, not
-add-ons on the web. On other systems it says it cannot play them.
+With `"form"` the request goes as `spc=…&assetId=…`; with `"json"`, as
+`{ "spc": "…", "assetId": "…" }`. The licence may come as its bytes, as Base64, in
+`<ckc>…</ckc>` or in JSON (`ckc` or `license`).
+
+Aris plays it with the system's own protected player (the Microsoft Edge WebView2
+of Windows, AVFoundation on a Mac), in the video's window and with Aris's controls;
+the keys stay inside the system. The licence server and the certificate must be
+https (at home only with `localNetwork`); up to 16 headers. Only add-ons that run
+inside Aris (packages like this one) can give protected streams, not add-ons on the
+web. On Linux it says it cannot play them.
 
 To try it on a computer: `ARIS.exe --drm-test` (PlayReady, Microsoft's test
-server), `--drm-test=widevine`, `--drm-test=axinom` (a licence server that
-asks for a header) or `--drm-test=3000` (hardware PlayReady). What the
-computer can play and what happened go to Aris's log.
+server), `--drm-test=widevine`, `--drm-test=axinom` (a licence server that asks for a
+header) or `--drm-test=3000` (hardware PlayReady); on a Mac,
+`/Applications/ARIS.app/Contents/MacOS/ARIS --drm-test=fairplay`. What the computer
+can play and what happened go to Aris's log.
 
 ## What a catalog can be asked for: `extra`
 

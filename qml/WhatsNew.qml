@@ -13,6 +13,12 @@ NoteDialog {
 
     // per version, the changes to see
     readonly property var notes: ({
+        "1.5.0": [
+            { mac: true, glyph: Icons.home, title: qsTr("The top, as on a Mac"), text: qsTr("The way back is always by the window’s buttons. At the right, the search and Aris.") },
+            { mac: true, glyph: Icons.bookmark, title: qsTr("Comics in your language"), text: qsTr("The reader translates the bubbles on this Mac, and no page leaves it. It is in Translate, at the foot of the page.") },
+            { mac: true, glyph: Icons.topbar_video, title: qsTr("Two monitors, face to face"), text: qsTr("VS mode has a note of its own: what each monitor is, the picture untouched and five test pictures. Turn it on in Settings › Advanced.") },
+            { glyph: Icons.topbar_video, title: qsTr("With three monitors, you choose"), text: qsTr("In VS mode’s note, the arrow goes to the next monitor.") }
+        ],
         "1.4.0": [
             { glyph: Icons.stream, title: qsTr("Your add-ons, on stalls"), text: qsTr("Take one and drop it where you want it, or put up a stall of your own. The one on top goes first in Discover.") },
             { glyph: Icons.info, title: qsTr("A drawer for NSFW"), text: qsTr("At the foot of the page. It opens with a click, and also when you drag an add-on over it.") },
@@ -51,8 +57,8 @@ NoteDialog {
         const out = []
         for (const v of Object.keys(notes).sort((a, b) => newer(a, b) ? -1 : 1))
             if (!newer(v, now) && (seen === "" || newer(v, seen)))
-                // (a note marked linux: only there)
-                out.push(...notes[v].filter(n => !n.linux || !Platform.windows))
+                // (a note marked linux or mac: only there)
+                out.push(...notes[v].filter(n => (!n.linux || !Platform.windows) && (!n.mac || Platform.mac)))
         return out
     }
 

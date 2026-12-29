@@ -420,7 +420,7 @@ T.Popup {
                 Layout.maximumWidth: implicitWidth
                 horizontalAlignment: Text.AlignRight
                 elide: Text.ElideRight
-                text: item.trailingText
+                text: Theme.keys(item.trailingText)
                 color: (item.menu ? item.menu.ink2 : Theme.inkSoft)
             }
 

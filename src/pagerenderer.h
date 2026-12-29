@@ -1,6 +1,7 @@
 // Copyright © 2026 Seyven. SPDX-License-Identifier: GPL-3.0-or-later
-// ARIS - aris.browser.render() for ARIS's own add-ons (Windows): a page of
-// the web loaded out of sight in Microsoft Edge's WebView2, its scripts run,
+// ARIS - aris.browser.render() for ARIS's own add-ons: a page of the web
+// loaded out of sight (in Microsoft Edge's WebView2 on Windows, in WebKit on
+// macOS), its scripts run,
 // and only data given back to the add-on (its HTML, what the add-on's script
 // in it returns, the addresses of the videos it asks for). Nothing of it is
 // ever shown as ARIS's interface: what the add-on answers ARIS still draws.
@@ -78,7 +79,7 @@ signals:
     void checkingChanged();
 
 private:
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
     struct Job;
     struct Engine;
     friend struct Job;

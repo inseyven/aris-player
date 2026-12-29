@@ -24,6 +24,9 @@
 #include <vector>
 #endif
 #include <mpv/stream_cb.h>
+#ifdef Q_OS_MACOS
+#include "mirrorvideo_mac.h"
+#endif
 
 #include <algorithm>
 #include <atomic>
@@ -55,6 +58,10 @@ protected:
 // still for using) — Settings › Advanced › Labs
 void placeOn(QWindow *surface, QScreen *screen, bool full)
 {
+#ifdef Q_OS_MACOS
+    MirrorVideo::place(surface, screen, full);
+    return;
+#endif
     if (full) {
         surface->setGeometry(screen->geometry());
         surface->showFullScreen();
@@ -66,13 +73,18 @@ void placeOn(QWindow *surface, QScreen *screen, bool full)
     }
 }
 
-QScreen *otherScreen(QWindow *main)
+// (`wanted`: the one chosen, with more than two of them)
+QScreen *otherScreen(QWindow *main, const QString &wanted)
 {
     const QScreen *mine = main ? main->screen() : QGuiApplication::primaryScreen();
-    for (QScreen *s : QGuiApplication::screens())
-        if (s != mine)
-            return s;
-    return nullptr;
+    QScreen *first = nullptr;
+    for (QScreen *s : QGuiApplication::screens()) {
+        if (s == mine)
+            continue;
+        if (!first || (!wanted.isEmpty() && s->name() == wanted && first->name() != wanted))
+            first = s;
+    }
+    return first;
 }
 } // namespace
 
@@ -172,7 +184,7 @@ QVariantList MirrorPlayer::monitors(QWindow *mainWindow) const
     while (top && top->transientParent())
         top = top->transientParent();
     QScreen *mine = top ? top->screen() : QGuiApplication::primaryScreen();
-    QScreen *other = m_surface ? m_surface->screen() : otherScreen(top);
+    QScreen *other = m_surface ? m_surface->screen() : otherScreen(top, m_wanted);
     for (QScreen *s : {mine, other}) {
         if (!s || (s == mine && !list.isEmpty()))
             continue;
@@ -183,10 +195,41 @@ QVariantList MirrorPlayer::monitors(QWindow *mainWindow) const
 #ifdef Q_OS_WIN
         if (auto *native = s->nativeInterface<QNativeInterface::QWindowsScreen>())
             addLight(&info, native->handle());
+#elif defined(Q_OS_MACOS)
+        MirrorVideo::addLight(&info, s);
 #endif
         list << info;
     }
     return list;
+}
+
+int MirrorPlayer::others() const
+{
+    return std::max(0, int(QGuiApplication::screens().size()) - 1);
+}
+
+// the next of the other monitors (VS moves to it, if it is on)
+void MirrorPlayer::chooseNext(QWindow *mainWindow)
+{
+    QWindow *top = mainWindow;
+    while (top && top->transientParent())
+        top = top->transientParent();
+    const QScreen *mine = top ? top->screen() : QGuiApplication::primaryScreen();
+    const QScreen *now = m_surface ? m_surface->screen() : otherScreen(top, m_wanted);
+    QList<QScreen *> all;
+    for (QScreen *s : QGuiApplication::screens())
+        if (s != mine)
+            all << s;
+    if (all.size() < 2)
+        return;
+    QScreen *next = all.at((all.indexOf(const_cast<QScreen *>(now)) + 1) % all.size());
+    m_wanted = next->name();
+    if (m_surface) {
+        m_surface->setScreen(next);
+        place(m_surface, next);
+        QTimer::singleShot(0, this, &MirrorPlayer::keepKeyboard);
+    }
+    emit activeChanged();
 }
 
 QUrl MirrorPlayer::pattern(const QString &name) const
@@ -235,7 +278,7 @@ void MirrorPlayer::start(QWindow *mainWindow)
 {
     if (m_mpv)
         return;
-    QScreen *screen = otherScreen(mainWindow);
+    QScreen *screen = otherScreen(mainWindow, m_wanted);
     // (testing with one monitor: VISIV_VS_TEST, on its right half)
     const bool testing = !screen && qEnvironmentVariableIsSet("VISIV_VS_TEST");
     if (testing)
@@ -282,7 +325,9 @@ void MirrorPlayer::start(QWindow *mainWindow)
         if (mpv_set_option_string(m_mpv, name, value.toUtf8().constData()) < 0)
             qCWarning(lcMirror) << "option" << name << "=" << value << "rejected";
     };
+#ifndef Q_OS_MACOS
     opt("wid", QString::number(qint64(surface->winId())));
+#endif
     opt("config", QStringLiteral("no"));
     opt("terminal", QStringLiteral("no"));
     opt("msg-level", QStringLiteral("all=warn"));
@@ -301,7 +346,11 @@ void MirrorPlayer::start(QWindow *mainWindow)
     opt("aid", QStringLiteral("no"));
     opt("pause", QStringLiteral("yes"));
     // the picture made as the main one's, for this monitor
+#ifdef Q_OS_MACOS
+    opt("vo", QStringLiteral("libmpv")); // (drawn by MirrorVideo)
+#else
     opt("vo", QStringLiteral("gpu-next,gpu,"));
+#endif
     opt("profile", QStringLiteral("gpu-hq"));
     opt("scale", QStringLiteral("ewa_lanczossharp"));
     opt("cscale", QStringLiteral("ewa_lanczossharp"));
@@ -324,6 +373,15 @@ void MirrorPlayer::start(QWindow *mainWindow)
         delete surface;
         return;
     }
+#ifdef Q_OS_MACOS
+    m_video = MirrorVideo::create(surface, m_mpv);
+    if (!m_video) {
+        mpv_terminate_destroy(m_mpv);
+        m_mpv = nullptr;
+        delete surface;
+        return;
+    }
+#endif
     // a torrent's files, read through the same engine
     if (TorrentEngine *engine = m_player->m_torrents) {
         struct Cookie { std::shared_ptr<TorrentEngine::Stream> stream; };
@@ -375,6 +433,11 @@ void MirrorPlayer::stop()
     if (mpv_handle *mpv = m_mpv) {
         m_mpv = nullptr;
         mpv_set_wakeup_callback(mpv, nullptr, nullptr);
+#ifdef Q_OS_MACOS
+        // (what draws it goes before mpv does)
+        delete m_video;
+        m_video = nullptr;
+#endif
         // (its video window is a child of ours: destroying it waits on this
         // thread's messages, so they keep coming meanwhile)
         std::atomic<bool> done{false};
@@ -520,6 +583,10 @@ void MirrorPlayer::follow()
         return;
 
     // now and then: the subtitles and the picture's settings, as there
+#ifdef Q_OS_MACOS
+    if (m_ticks % 5 == 0)
+        m_video->look(!m_player->hdrFormat().isEmpty());
+#endif
     if (++m_ticks % 10 == 1) {
 
         for (const char *name : {"sid", "secondary-sid", "sub-delay", "sub-visibility", "sub-scale", "sub-pos",

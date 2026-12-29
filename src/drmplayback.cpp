@@ -2,6 +2,9 @@
 // ARIS: protected video through WebView2 (see the header)
 #include "drmplayback.h"
 
+#include <QtGlobal>
+#ifndef Q_OS_MACOS // (drmplayback_mac.mm)
+
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -218,6 +221,10 @@ void DrmPlayback::open(quintptr host, const QVariantMap &stream)
         QMetaObject::invokeMethod(this, [this, why] { emit failed(why); }, Qt::QueuedConnection);
         return;
     }
+    if (stream.value(QStringLiteral("drm")).toMap().value(QStringLiteral("system")).toString() == u"fairplay") {
+        QMetaObject::invokeMethod(this, [this] { emit failed(tr("It is protected with FairPlay, which only Apple's devices have.")); }, Qt::QueuedConnection);
+        return;
+    }
     {
         HMODULE dll = loaderDll();
         LPWSTR v = nullptr;
@@ -430,7 +437,7 @@ void DrmPlayback::post(const QVariantMap &message)
 
 DrmPlayback::DrmPlayback(QObject *parent) : QObject(parent) {}
 DrmPlayback::~DrmPlayback() = default;
-QString DrmPlayback::unavailable() { return tr("Protected video plays on Windows only, for now."); }
+QString DrmPlayback::unavailable() { return tr("Protected video plays only on Windows and Mac, for now."); }
 void DrmPlayback::open(quintptr, const QVariantMap &)
 {
     m_open = true;
@@ -522,3 +529,5 @@ void DrmPlayback::received(const QString &json)
         qCWarning(lcDrm).noquote() << "drm: page:" << m.value(QStringLiteral("line")).toString().left(1500);
     }
 }
+
+#endif // not macOS

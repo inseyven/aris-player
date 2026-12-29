@@ -339,7 +339,7 @@ T.Popup {
                     Label {
                         Layout.rightMargin: Theme.dp(12)
                         visible: text.length > 0
-                        text: row.modelData.keys || (row.isCurrent ? "↵" : "")
+                        text: Theme.keys(row.modelData.keys || "") || (row.isCurrent ? "↵" : "")
                         color: Theme.inkSoft
                         font.pixelSize: Theme.dp(12)
                     }

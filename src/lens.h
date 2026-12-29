@@ -7,7 +7,7 @@
 //
 // The work is done by ARIS itself in a process of its own ("--lens-worker"),
 // so a graphics driver that falls over takes only that one down. Its engine
-// (ONNX Runtime, DirectML on Windows) and its models are a download of their
+// (ONNX Runtime; DirectML on Windows, the processor on macOS) and its models are a download of their
 // own, like smooth motion's.
 #pragma once
 
@@ -27,7 +27,7 @@ class QProcess;
 class Lens : public QObject
 {
     Q_OBJECT
-    // (Windows for now: its engine and the translators are Windows builds)
+    // (Windows and macOS: its engine and the translators are builds for them)
     Q_PROPERTY(bool supported READ supported CONSTANT FINAL)
     // absent, installing, ready, failed
     Q_PROPERTY(QString state READ state NOTIFY changed FINAL)
@@ -60,7 +60,7 @@ public:
 
     bool supported() const
     {
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
         return true;
 #else
         return false;

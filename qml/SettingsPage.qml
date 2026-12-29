@@ -2808,7 +2808,7 @@ Flickable {
             Caption {
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.dp(4)
-                text: qsTr("Open a magnet link with Open URL (Ctrl+U), or a .torrent file like any other file. Stream or Download, and the folders, apply to the next torrent opened; sharing changes at once.")
+                text: Theme.keys(qsTr("Open a magnet link with Open URL (Ctrl+U), or a .torrent file like any other file. Stream or Download, and the folders, apply to the next torrent opened; sharing changes at once."))
             }
         }
     }
@@ -3018,7 +3018,7 @@ Flickable {
             Group {
                 title: qsTr("Translating comics")
                 caption: Lens.supported ? qsTr("%1 reads a page's bubbles and letters them again in your language, on this computer. Nothing leaves it.").arg(Theme.appName)
-                                        : qsTr("On Windows for now.")
+                                        : qsTr("On Windows and Mac for now.")
                 SwitchRow {
                     separator: false
                     enabled: Lens.supported
@@ -3119,9 +3119,9 @@ Flickable {
             Group {
                 InfoRow { separator: false; title: qsTr("Play / pause"); value: qsTr("Space or K") }
                 InfoRow { title: qsTr("Back / forward 10 s"); value: "← / →" }
-                InfoRow { title: qsTr("Back / forward 1 min"); value: "Shift+← / Shift+→" }
+                InfoRow { title: qsTr("Back / forward 1 min"); value: Theme.keys("Shift+← / Shift+→") }
                 InfoRow { title: qsTr("Go to 0 %, 10 % … 90 %"); value: "0 … 9" }
-                InfoRow { title: qsTr("Jump to time"); value: "Ctrl+T" }
+                InfoRow { title: qsTr("Jump to time"); value: Theme.keys("Ctrl+T") }
                 InfoRow { title: qsTr("Previous / next frame"); value: ", / ." }
                 InfoRow { title: qsTr("Previous / next item"); value: "P / N" }
                 InfoRow { title: qsTr("Previous / next chapter"); value: "Page Up / Page Down" }
@@ -3131,25 +3131,25 @@ Flickable {
             Group {
                 InfoRow { separator: false; title: qsTr("Volume"); value: "↑ / ↓" }
                 InfoRow { title: qsTr("Mute"); value: "M" }
-                InfoRow { title: qsTr("Audio delay − / +"); value: "J / Shift+J" }
+                InfoRow { title: qsTr("Audio delay − / +"); value: Theme.keys("J / Shift+J") }
                 InfoRow { title: qsTr("Subtitle delay − / +"); value: "G / H" }
                 InfoRow { title: qsTr("Show / hide subtitles"); value: "V" }
             }
             Group {
                 InfoRow { separator: false; title: qsTr("Full screen"); value: "F" }
-                InfoRow { title: qsTr("Picture in picture"); value: "Ctrl+Shift+P" }
+                InfoRow { title: qsTr("Picture in picture"); value: Theme.keys("Ctrl+Shift+P") }
                 InfoRow { title: qsTr("Aspect ratio"); value: "A" }
                 InfoRow { title: qsTr("Fit / fill the window"); value: "Z" }
                 InfoRow { title: qsTr("Rotate"); value: "R" }
-                InfoRow { title: qsTr("Screenshot (with / without subtitles)"); value: "S / Shift+S" }
-                InfoRow { title: qsTr("Media information"); value: "Ctrl+I" }
+                InfoRow { title: qsTr("Screenshot (with / without subtitles)"); value: Theme.keys("S / Shift+S") }
+                InfoRow { title: qsTr("Media information"); value: Theme.keys("Ctrl+I") }
             }
             Group {
-                InfoRow { separator: false; title: qsTr("Open file"); value: "Ctrl+O" }
-                InfoRow { title: qsTr("Open folder"); value: "Ctrl+Shift+O" }
-                InfoRow { title: qsTr("Open URL"); value: "Ctrl+U" }
-                InfoRow { title: qsTr("Settings"); value: "Ctrl+," }
-                InfoRow { title: qsTr("Quit"); value: "Ctrl+Q" }
+                InfoRow { separator: false; title: qsTr("Open file"); value: Theme.keys("Ctrl+O") }
+                InfoRow { title: qsTr("Open folder"); value: Theme.keys("Ctrl+Shift+O") }
+                InfoRow { title: qsTr("Open URL"); value: Theme.keys("Ctrl+U") }
+                InfoRow { title: qsTr("Settings"); value: Theme.keys("Ctrl+,") }
+                InfoRow { title: qsTr("Quit"); value: Theme.keys("Ctrl+Q") }
             }
         }
     }
@@ -3206,12 +3206,11 @@ Flickable {
                 }
             }
             // the same video on two monitors, to compare them (VsNote)
-            // (only made for Windows)
             Group {
-                visible: Platform.windows
+                visible: Platform.windows || Platform.mac
                 note: "settings"
                 title: qsTr("VS mode")
-                caption: qsTr("To compare two monitors: the same video on both, in sync, each with the picture made for it (its HDR, its brightness), without duplicating the screen in Windows.")
+                caption: qsTr("To compare two monitors: the same video on both, in sync, each with the picture made for it (its HDR, its brightness), without mirroring the screen.")
                 SwitchRow {
                     separator: false
                     title: qsTr("VS button in the player")
@@ -3222,7 +3221,8 @@ Flickable {
                 SwitchRow {
                     visible: Settings.labsVersus
                     title: qsTr("VS over the whole monitor")
-                    description: qsTr("Over its taskbar too. Off, the taskbar stays and other windows can go over it: that monitor is still yours to use. A double click on the picture switches between the two.")
+                    description: Platform.mac ? qsTr("Over its menu bar and Dock too. Off, they stay and other windows can go over it: that monitor is still yours to use. A double click on the picture switches between the two.")
+                                 : qsTr("Over its taskbar too. Off, the taskbar stays and other windows can go over it: that monitor is still yours to use. A double click on the picture switches between the two.")
                     checked: Settings.labsVersusFull
                     onToggled: (value) => Settings.labsVersusFull = value
                 }

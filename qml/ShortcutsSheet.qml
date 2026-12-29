@@ -210,7 +210,9 @@ T.Popup {
                                         Row {
                                             spacing: Theme.dp(4)
                                             Repeater {
-                                                model: modelData[0]
+                                                // (a Mac: ⇧⌘O, no pluses)
+                                                model: !Platform.mac ? modelData[0]
+                                                       : modelData[0].filter(k => k !== "+").map(k => k === "Ctrl" ? "⌘" : k === "Shift" ? "⇧" : k)
                                                 delegate: Keycap {
                                                     required property string modelData
                                                     text: modelData

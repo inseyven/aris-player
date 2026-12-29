@@ -23,7 +23,7 @@ def ts_path(lang):
     return os.path.join(ROOT, 'i18n', f'{APP}_{lang}.ts')
 
 def update(lang):
-    subprocess.run([os.path.join(BIN, 'lupdate'), '-locations', 'none', '-silent', '-no-obsolete',
+    subprocess.run([os.path.join(BIN, 'lupdate'), '-locations', 'none', '-silent', '-no-obsolete', '-extensions', 'cpp,h,qml,js,mm',
                     'qml', 'src', '-ts', ts_path(lang)], cwd=ROOT, check=True)
 
 def sources(lang):

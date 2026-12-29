@@ -44,6 +44,15 @@
     <true/>
     <key>NSHumanReadableCopyright</key>
     <string>© 2026 Seyven. GPL-3.0-or-later.</string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoadsInWebContent</key>
+        <true/>
+        <key>NSAllowsArbitraryLoadsForMedia</key>
+        <true/>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
     <key>NSLocalNetworkUsageDescription</key>
     <string>Aris finds TVs and speakers on your network to send what you play to them.</string>
     <key>NSBonjourServices</key>

@@ -37,6 +37,7 @@
 #include <OpenGL/CGLIOSurface.h>
 #include <OpenGL/OpenGL.h>
 #include <OpenGL/gl3.h>
+#import <AVFoundation/AVFoundation.h>
 #import <AppKit/AppKit.h>
 #import <Metal/Metal.h>
 #import <MetalFX/MetalFX.h>
@@ -673,6 +674,7 @@ MpvVideoItem::MpvVideoItem(QQuickItem *parent)
         // (no frame made between the last picture of one file and the first of the next)
         connect(s_player, &MpvPlayer::fileLoaded, this, [this] { m_discontinuity = true; });
         connect(s_player, &MpvPlayer::hdrChanged, this, &MpvVideoItem::updateHdr);
+        connect(s_player, &MpvPlayer::protectedVideoChanged, this, &MpvVideoItem::updateHdr);
     }
     // (the screen's headroom changes with its brightness, and the window may
     // move to another screen)
@@ -689,6 +691,44 @@ MpvVideoItem::~MpvVideoItem()
         NSView *view = (__bridge_transfer NSView *)m_hdrView;
         [view removeFromSuperview];
         m_hdrView = nullptr;
+    }
+    if (m_drmView) {
+        NSView *view = (__bridge_transfer NSView *)m_drmView;
+        [view removeFromSuperview];
+        m_drmView = nullptr;
+    }
+}
+
+// protected video: the system's own layer, below the scene, where this item
+// is (the scene is see-through there)
+void MpvVideoItem::updateProtected()
+{
+    auto *layer = (__bridge CALayer *)(s_player ? s_player->protectedLayer() : nullptr);
+    QQuickWindow *w = window();
+    NSWindow *nswin = w && w->handle() ? ((__bridge NSView *)reinterpret_cast<void *>(w->winId())).window : nil;
+    const bool wanted = layer && nswin && isVisible() && width() >= w->width() - 1 && height() >= w->height() - 1;
+    if (m_drmView && (!wanted || ((__bridge NSView *)m_drmView).layer.sublayers.firstObject != layer)) {
+        NSView *view = (__bridge_transfer NSView *)m_drmView;
+        m_drmView = nullptr;
+        [view removeFromSuperview];
+        emit nativeLayerChanged();
+        update();
+    }
+    if (!wanted)
+        return;
+    if (!m_drmView) {
+        NSView *content = nswin.contentView;
+        NSView *view = [[NSView alloc] initWithFrame:content.frame];
+        view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+        view.wantsLayer = YES;
+        view.layer.backgroundColor = CGColorGetConstantColor(kCGColorBlack);
+        layer.autoresizingMask = kCALayerWidthSizable | kCALayerHeightSizable;
+        layer.frame = view.layer.bounds;
+        [view.layer addSublayer:layer];
+        [content.superview addSubview:view positioned:NSWindowBelow relativeTo:content];
+        m_drmView = (__bridge_retained void *)view;
+        emit nativeLayerChanged();
+        update();
     }
 }
 
@@ -708,6 +748,7 @@ void MpvVideoItem::itemChange(ItemChange change, const ItemChangeData &value)
 // HDR: the EDR layer (or not), and how bright mpv may go (GUI thread)
 void MpvVideoItem::updateHdr()
 {
+    updateProtected();
     QQuickWindow *w = window();
     NSWindow *nswin = nil;
     if (w && w->handle())
@@ -716,7 +757,7 @@ void MpvVideoItem::updateHdr()
     const double potential = screen ? screen.maximumPotentialExtendedDynamicRangeColorComponentValue : 1.0;
     // the whole window (not the mini player, with its corners), HDR, a screen
     // that can show brighter than white
-    const bool wanted = s_player && nswin && isVisible() && !s_player->hdrFormat().isEmpty() && potential > 1.05
+    const bool wanted = s_player && nswin && isVisible() && !s_player->protectedVideo() && !s_player->hdrFormat().isEmpty() && potential > 1.05
                         && width() >= w->width() - 1 && height() >= w->height() - 1;
 
     if (wanted && !m_hdrView) {
@@ -846,6 +887,10 @@ void MpvVideoItem::showProcessed(int slot, bool between, qint64 at)
 QSGNode *MpvVideoItem::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
 {
     auto *node = static_cast<QSGSimpleTextureNode *>(old);
+    if (m_drmView) { // (its own layer shows it)
+        delete node;
+        return nullptr;
+    }
     if (!m_video)
         m_video = new MacVideo(window());
     if (!m_video->start(this)) {

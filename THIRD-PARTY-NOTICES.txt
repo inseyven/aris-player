@@ -56,8 +56,8 @@ Solo si se activa (Windows: Ajustes › Vídeo › Movimiento fluido: máxima ca
 - Microsoft Visual C++ runtime (via the msvc-runtime package) — Microsoft redistributable terms — https://pypi.org/project/msvc-runtime
 
 Solo si se pide (Leer › Traducir), Aris descarga de sus fuentes, comprobando cada archivo, estos componentes y modelos, que no van incluidos en Aris: / Only when asked for (Read › Translate), Aris downloads these components and models from their sources, checking each file; they are not included in Aris:
-- ONNX Runtime with DirectML — MIT — https://onnxruntime.ai
-- DirectML — Microsoft redistributable terms — https://www.nuget.org/packages/Microsoft.AI.DirectML
+- ONNX Runtime (with DirectML on Windows) — MIT — https://onnxruntime.ai
+- DirectML (Windows) — Microsoft redistributable terms — https://www.nuget.org/packages/Microsoft.AI.DirectML
 - comic-text-detector — GPL-3.0 — https://github.com/dmMaze/comic-text-detector
 - manga-ocr — Apache-2.0 — https://github.com/kha-white/manga-ocr
 - PP-OCRv5 (PaddleOCR) — Apache-2.0 — https://github.com/PaddlePaddle/PaddleOCR

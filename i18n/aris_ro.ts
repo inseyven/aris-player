@@ -2933,10 +2933,6 @@
         <translation>Playerul protejat s-a oprit (%1).</translation>
     </message>
     <message>
-        <source>Protected video plays on Windows only, for now.</source>
-        <translation>Deocamdată, videoclipurile protejate rulează doar pe Windows.</translation>
-    </message>
-    <message>
         <source>This computer cannot play this kind of protected video.</source>
         <translation>Acest computer nu poate reda acest tip de videoclip protejat.</translation>
     </message>
@@ -2971,6 +2967,26 @@
     <message>
         <source>It could not play.</source>
         <translation>Nu a putut fi redat.</translation>
+    </message>
+    <message>
+        <source>It is protected with FairPlay, which only Apple&apos;s devices have.</source>
+        <translation>Este protejat cu FairPlay, pe care îl au doar dispozitivele Apple.</translation>
+    </message>
+    <message>
+        <source>Protected video plays only on Windows and Mac, for now.</source>
+        <translation>Deocamdată, videoclipurile protejate se redau doar pe Windows și Mac.</translation>
+    </message>
+    <message>
+        <source>macOS refused its licence.</source>
+        <translation>macOS i-a refuzat licența.</translation>
+    </message>
+    <message>
+        <source>Its certificate could not be read.</source>
+        <translation>Certificatul său nu a putut fi citit.</translation>
+    </message>
+    <message>
+        <source>It is protected with %1, which Macs do not have: only FairPlay plays here.</source>
+        <translation>Este protejat cu %1, pe care Mac-urile nu îl au: aici se redă doar FairPlay.</translation>
     </message>
 </context>
 <context>
@@ -7061,10 +7077,6 @@
 <context>
     <name>PageRenderer</name>
     <message>
-        <source>Pages are rendered only on Windows for now.</source>
-        <translation>Deocamdată paginile se încarcă doar pe Windows.</translation>
-    </message>
-    <message>
         <source>WebView2Loader.dll is missing beside ARIS.exe.</source>
         <translation>Lipsește WebView2Loader.dll lângă ARIS.exe.</translation>
     </message>
@@ -7111,6 +7123,14 @@
     <message>
         <source>the website’s check was not done</source>
         <translation>verificarea site-ului nu a fost făcută</translation>
+    </message>
+    <message>
+        <source>Pages are rendered only on Windows and Mac for now.</source>
+        <translation>Deocamdată, paginile se încarcă doar pe Windows și Mac.</translation>
+    </message>
+    <message>
+        <source>WebKit did not start (%1).</source>
+        <translation>WebKit nu a pornit (%1).</translation>
     </message>
 </context>
 <context>
@@ -11401,10 +11421,6 @@
         <translation>Traducerea benzilor desenate și ce a descărcat.</translation>
     </message>
     <message>
-        <source>On Windows for now.</source>
-        <translation>Deocamdată pe Windows.</translation>
-    </message>
-    <message>
         <source>Translate in Read</source>
         <translation>Tradu în Citește</translation>
     </message>
@@ -11585,10 +11601,6 @@
         <translation>Aris Player e făcut de o singură persoană, fără reclame. Dacă îți ține companie, îl poți ajuta să meargă mai departe. Nu deblochează nimic: ai deja totul.</translation>
     </message>
     <message>
-        <source>To compare two monitors: the same video on both, in sync, each with the picture made for it (its HDR, its brightness), without duplicating the screen in Windows.</source>
-        <translation>Pentru a compara două monitoare: același video pe amândouă, sincronizat, fiecare cu imaginea făcută pentru el (HDR-ul lui, luminozitatea lui), fără a duplica ecranul în Windows.</translation>
-    </message>
-    <message>
         <source>VS button in the player</source>
         <translation>Buton VS în player</translation>
     </message>
@@ -11651,6 +11663,18 @@
     <message>
         <source>HDR10, HLG and Dolby Vision are adapted to the brightness your display can reach.</source>
         <translation>HDR10, HLG și Dolby Vision sunt adaptate la luminozitatea pe care o poate atinge ecranul tău.</translation>
+    </message>
+    <message>
+        <source>On Windows and Mac for now.</source>
+        <translation>Pe Windows și Mac, deocamdată.</translation>
+    </message>
+    <message>
+        <source>To compare two monitors: the same video on both, in sync, each with the picture made for it (its HDR, its brightness), without mirroring the screen.</source>
+        <translation>Pentru a compara două monitoare: același videoclip pe ambele, sincronizat, fiecare cu imaginea făcută pentru el (HDR-ul lui, luminozitatea lui), fără a duplica ecranul.</translation>
+    </message>
+    <message>
+        <source>Over its menu bar and Dock too. Off, they stay and other windows can go over it: that monitor is still yours to use. A double click on the picture switches between the two.</source>
+        <translation>Și peste bara de meniu și Dock. Dezactivat, acestea rămân, iar alte ferestre pot sta deasupra: poți folosi în continuare monitorul. Un dublu clic pe imagine comută între cele două.</translation>
     </message>
 </context>
 <context>
@@ -13738,6 +13762,10 @@
     <message>
         <source>Stickers…</source>
         <translation>Abțibilduri…</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Înapoi</translation>
     </message>
 </context>
 <context>
@@ -16365,6 +16393,22 @@
         <source>They take the place of the video. To compare by eye: they do not measure or calibrate.</source>
         <translation>Iau locul videoului. Pentru comparat cu ochiul: nu măsoară și nu calibrează.</translation>
     </message>
+    <message>
+        <source>Another monitor</source>
+        <translation>Alt monitor</translation>
+    </message>
+    <message>
+        <source>Above white</source>
+        <translation>Peste alb</translation>
+    </message>
+    <message>
+        <source>up to %1×</source>
+        <translation>până la %1×</translation>
+    </message>
+    <message>
+        <source>No upscaling, frames or color changes. Ends with VS mode.</source>
+        <translation>Fără mărire, cadre adăugate sau modificări de culoare. Se încheie odată cu modul VS.</translation>
+    </message>
 </context>
 <context>
     <name>WeekRow</name>
@@ -16510,6 +16554,30 @@
     <message>
         <source>Its settings, and its rows in Discover in the order you like. And to add one, a single note: its address or its .arise file.</source>
         <translation>Setările lui și rândurile din Descoperă în ordinea dorită. Iar ca să adaugi unul, o singură notă: adresa sau fișierul .arise.</translation>
+    </message>
+    <message>
+        <source>The top, as on a Mac</source>
+        <translation>Partea de sus, ca pe un Mac</translation>
+    </message>
+    <message>
+        <source>The way back is always by the window’s buttons. At the right, the search and Aris.</source>
+        <translation>Butonul înapoi este mereu lângă butoanele ferestrei. În dreapta, căutarea și Aris.</translation>
+    </message>
+    <message>
+        <source>Comics in your language</source>
+        <translation>Benzi desenate în limba ta</translation>
+    </message>
+    <message>
+        <source>The reader translates the bubbles on this Mac, and no page leaves it. It is in Translate, at the foot of the page.</source>
+        <translation>Cititorul traduce bulele pe acest Mac și nicio pagină nu îl părăsește. Este în Tradu, la baza paginii.</translation>
+    </message>
+    <message>
+        <source>With three monitors, you choose</source>
+        <translation>Cu trei monitoare, alegi tu</translation>
+    </message>
+    <message>
+        <source>In VS mode’s note, the arrow goes to the next monitor.</source>
+        <translation>În nota modului VS, săgeata trece la monitorul următor.</translation>
     </message>
 </context>
 <context>

@@ -2917,10 +2917,6 @@
         <translation>Der geschützte Player wurde beendet (%1).</translation>
     </message>
     <message>
-        <source>Protected video plays on Windows only, for now.</source>
-        <translation>Geschützte Videos laufen vorerst nur unter Windows.</translation>
-    </message>
-    <message>
         <source>This computer cannot play this kind of protected video.</source>
         <translation>Dieser Computer kann diese Art von geschütztem Video nicht abspielen.</translation>
     </message>
@@ -2955,6 +2951,26 @@
     <message>
         <source>It could not play.</source>
         <translation>Es konnte nicht abgespielt werden.</translation>
+    </message>
+    <message>
+        <source>It is protected with FairPlay, which only Apple&apos;s devices have.</source>
+        <translation>Es ist mit FairPlay geschützt, das nur Apple-Geräte haben.</translation>
+    </message>
+    <message>
+        <source>Protected video plays only on Windows and Mac, for now.</source>
+        <translation>Geschützte Videos laufen vorerst nur unter Windows und auf dem Mac.</translation>
+    </message>
+    <message>
+        <source>macOS refused its licence.</source>
+        <translation>macOS hat seine Lizenz abgelehnt.</translation>
+    </message>
+    <message>
+        <source>Its certificate could not be read.</source>
+        <translation>Sein Zertifikat konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>It is protected with %1, which Macs do not have: only FairPlay plays here.</source>
+        <translation>Es ist mit %1 geschützt, das Macs nicht haben: Hier läuft nur FairPlay.</translation>
     </message>
 </context>
 <context>
@@ -7036,10 +7052,6 @@
 <context>
     <name>PageRenderer</name>
     <message>
-        <source>Pages are rendered only on Windows for now.</source>
-        <translation>Seiten werden vorerst nur unter Windows geladen.</translation>
-    </message>
-    <message>
         <source>WebView2Loader.dll is missing beside ARIS.exe.</source>
         <translation>WebView2Loader.dll fehlt neben ARIS.exe.</translation>
     </message>
@@ -7086,6 +7098,14 @@
     <message>
         <source>the website’s check was not done</source>
         <translation>die Prüfung der Website wurde nicht erledigt</translation>
+    </message>
+    <message>
+        <source>Pages are rendered only on Windows and Mac for now.</source>
+        <translation>Seiten werden vorerst nur unter Windows und auf dem Mac geladen.</translation>
+    </message>
+    <message>
+        <source>WebKit did not start (%1).</source>
+        <translation>WebKit ist nicht gestartet (%1).</translation>
     </message>
 </context>
 <context>
@@ -11356,10 +11376,6 @@
         <translation>Comics übersetzen und was dafür heruntergeladen wurde.</translation>
     </message>
     <message>
-        <source>On Windows for now.</source>
-        <translation>Vorerst unter Windows.</translation>
-    </message>
-    <message>
         <source>Translate in Read</source>
         <translation>Übersetzen in Lesen</translation>
     </message>
@@ -11540,10 +11556,6 @@
         <translation>Aris Player macht eine einzige Person, ohne Werbung. Wenn er dich begleitet, kannst du helfen, dass es weitergeht. Es schaltet nichts frei: Du hast schon alles.</translation>
     </message>
     <message>
-        <source>To compare two monitors: the same video on both, in sync, each with the picture made for it (its HDR, its brightness), without duplicating the screen in Windows.</source>
-        <translation>Zum Vergleichen zweier Monitore: dasselbe Video auf beiden, synchron, jeder mit dem Bild, das für ihn gemacht ist (sein HDR, seine Helligkeit), ohne den Bildschirm in Windows zu duplizieren.</translation>
-    </message>
-    <message>
         <source>VS button in the player</source>
         <translation>VS-Knopf im Player</translation>
     </message>
@@ -11606,6 +11618,18 @@
     <message>
         <source>HDR10, HLG and Dolby Vision are adapted to the brightness your display can reach.</source>
         <translation>HDR10, HLG und Dolby Vision werden an die Helligkeit angepasst, die dein Bildschirm erreicht.</translation>
+    </message>
+    <message>
+        <source>On Windows and Mac for now.</source>
+        <translation>Vorerst unter Windows und auf dem Mac.</translation>
+    </message>
+    <message>
+        <source>To compare two monitors: the same video on both, in sync, each with the picture made for it (its HDR, its brightness), without mirroring the screen.</source>
+        <translation>Um zwei Monitore zu vergleichen: dasselbe Video auf beiden, synchron, jeder mit dem für ihn gemachten Bild (sein HDR, seine Helligkeit), ohne den Bildschirm zu duplizieren.</translation>
+    </message>
+    <message>
+        <source>Over its menu bar and Dock too. Off, they stay and other windows can go over it: that monitor is still yours to use. A double click on the picture switches between the two.</source>
+        <translation>Auch über Menüleiste und Dock. Aus: Beide bleiben, und andere Fenster können darüberliegen; der Monitor bleibt für dich nutzbar. Ein Doppelklick auf das Bild wechselt zwischen beidem.</translation>
     </message>
 </context>
 <context>
@@ -13692,6 +13716,10 @@
     <message>
         <source>Stickers…</source>
         <translation>Sticker …</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
     </message>
 </context>
 <context>
@@ -16313,6 +16341,22 @@
         <source>They take the place of the video. To compare by eye: they do not measure or calibrate.</source>
         <translation>Sie treten an die Stelle des Videos. Zum Vergleichen mit dem Auge: Sie messen und kalibrieren nicht.</translation>
     </message>
+    <message>
+        <source>Another monitor</source>
+        <translation>Anderer Monitor</translation>
+    </message>
+    <message>
+        <source>Above white</source>
+        <translation>Über Weiß</translation>
+    </message>
+    <message>
+        <source>up to %1×</source>
+        <translation>bis zu %1×</translation>
+    </message>
+    <message>
+        <source>No upscaling, frames or color changes. Ends with VS mode.</source>
+        <translation>Ohne Hochskalierung, Zwischenbilder oder Farbänderungen. Endet mit dem VS-Modus.</translation>
+    </message>
 </context>
 <context>
     <name>WeekRow</name>
@@ -16458,6 +16502,30 @@
     <message>
         <source>Its settings, and its rows in Discover in the order you like. And to add one, a single note: its address or its .arise file.</source>
         <translation>Seine Einstellungen und seine Reihen in Entdecken, wie du sie magst. Und zum Hinzufügen ein einziger Zettel: seine Adresse oder seine .arise-Datei.</translation>
+    </message>
+    <message>
+        <source>The top, as on a Mac</source>
+        <translation>Oben alles wie auf dem Mac</translation>
+    </message>
+    <message>
+        <source>The way back is always by the window’s buttons. At the right, the search and Aris.</source>
+        <translation>Zurück geht es immer neben den Fensterknöpfen. Rechts sind die Suche und Aris.</translation>
+    </message>
+    <message>
+        <source>Comics in your language</source>
+        <translation>Comics in deiner Sprache</translation>
+    </message>
+    <message>
+        <source>The reader translates the bubbles on this Mac, and no page leaves it. It is in Translate, at the foot of the page.</source>
+        <translation>Der Leser übersetzt die Sprechblasen auf diesem Mac, und keine Seite verlässt ihn. Du findest es unter „Übersetzen“ am Fuß der Seite.</translation>
+    </message>
+    <message>
+        <source>With three monitors, you choose</source>
+        <translation>Mit drei Monitoren wählst du</translation>
+    </message>
+    <message>
+        <source>In VS mode’s note, the arrow goes to the next monitor.</source>
+        <translation>In der Notiz des VS-Modus wechselt der Pfeil zum nächsten Monitor.</translation>
     </message>
 </context>
 <context>

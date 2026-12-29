@@ -1,6 +1,6 @@
 // Copyright © 2026 Seyven. SPDX-License-Identifier: GPL-3.0-or-later
 // VS mode's note, over its button: the two monitors side by side with what
-// Windows knows of each, the picture as it is in the file, and test pictures
+// the system knows of each, the picture as it is in the file, and test pictures
 // to look at on both (they are drawn by tools/patterns.py)
 import QtQuick
 import QtQuick.Layouts
@@ -11,11 +11,12 @@ GlassMenu {
     id: root
     property Item host
     night: true
-    width: Theme.dp(440)
+    width: Theme.dp(480)
     padding: Theme.dp(18)
 
     property var monitors: []
-    function look() { monitors = Mirror.monitors(host.window) }
+    property int others: 0
+    function look() { monitors = Mirror.monitors(host.window); others = Mirror.others() }
     onAboutToShow: look()
     Timer { interval: 1000; repeat: true; running: root.opened; onTriggered: root.look() }
     Connections { target: Mirror; function onActiveChanged() { root.look() } }
@@ -83,7 +84,27 @@ GlassMenu {
                     id: facts
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.dp(12) }
                     spacing: Theme.dp(4)
-                    Label { text: monitor.index === 0 ? qsTr("This one") : qsTr("The other one"); font.pixelSize: Theme.dp(11.5); font.weight: Font.Bold; color: root.ink2 }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Theme.dp(18)
+                        spacing: Theme.dp(4)
+                        Label { Layout.fillWidth: true; text: monitor.index === 0 ? qsTr("This one") : qsTr("The other one"); font.pixelSize: Theme.dp(11.5); font.weight: Font.Bold; color: root.ink2 }
+                        // (three monitors or more: which one)
+                        ToolButton {
+                            visible: monitor.index === 1 && root.others > 1
+                            Layout.topMargin: -Theme.dp(6)
+                            Layout.bottomMargin: -Theme.dp(6)
+                            Layout.rightMargin: -Theme.dp(6)
+                            size: Theme.dp(30)
+                            radius: Theme.dp(10)
+                            iconText: Icons.ic_fluent_chevron_right_24
+                            iconSize: Theme.dp(13)
+                            iconColor: root.ink
+                            hoverColor: Theme.alpha(Theme.cream, 0.16)
+                            description: qsTr("Another monitor")
+                            onClicked: { Mirror.chooseNext(root.host.window); root.look() }
+                        }
+                    }
                     Label { Layout.fillWidth: true; Layout.bottomMargin: Theme.dp(4); text: monitor.modelData.name; elide: Text.ElideRight; font.pixelSize: Theme.dp(14.5); font.weight: Font.Bold; color: root.ink }
                     Fact { name: qsTr("Size"); value: monitor.modelData.width + " × " + monitor.modelData.height }
                     Fact { name: qsTr("Rate"); value: qsTr("%1 Hz").arg(+Number(monitor.modelData.rate).toFixed(2)) }
@@ -92,6 +113,8 @@ GlassMenu {
                     Fact { name: qsTr("Declared peak"); value: monitor.modelData.peak > 0 ? root.nits(monitor.modelData.peak) + " cd/m²" : "" }
                     Fact { name: qsTr("Declared black"); value: monitor.modelData.black > 0 ? root.nits(monitor.modelData.black) + " cd/m²" : "" }
                     Fact { name: qsTr("SDR white"); value: monitor.modelData.white > 0 ? Math.round(monitor.modelData.white) + " cd/m²" : "" }
+                    // (macOS: how far above white it shows HDR, at its brightest)
+                    Fact { name: qsTr("Above white"); value: monitor.modelData.boost > 1.05 ? qsTr("up to %1×").arg(+Number(monitor.modelData.boost).toFixed(1)) : "" }
                 }
             }
         }
@@ -120,7 +143,8 @@ GlassMenu {
     GlassMenu.Toggle {
         Layout.topMargin: Theme.dp(6)
         text: qsTr("Untouched picture")
-        detail: qsTr("No upscaling, frames, RTX HDR or color changes: HDR as it was mastered. Ends with VS mode.")
+        detail: Platform.mac ? qsTr("No upscaling, frames or color changes. Ends with VS mode.")
+                             : qsTr("No upscaling, frames, RTX HDR or color changes: HDR as it was mastered. Ends with VS mode.")
         checkable: true
         checked: Player.untouched
         enabled: Mirror.active || Player.untouched

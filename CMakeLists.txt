@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.21)
 # the oldest macOS it runs on (Info.plist says it too; Homebrew builds its
 # libraries for this one: installer/macos/older-macos.py)
 set(CMAKE_OSX_DEPLOYMENT_TARGET 15.0 CACHE STRING "")
-project(ARIS VERSION 1.4.1 LANGUAGES C CXX)
+project(ARIS VERSION 1.5.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -152,7 +152,7 @@ qt_add_executable(visiv WIN32
     src/drmplayback.cpp src/drmplayback.h
     src/cast.cpp src/cast.h
     src/hosts.cpp src/hosts.h
-    src/pagerenderer.cpp src/pagerenderer.h
+    src/pagerenderer.cpp src/pagerenderer.h src/pagerenderer_p.h
     src/addons.cpp src/addons.h
     src/reader.cpp src/reader.h src/cbz.cpp src/cbz.h
     src/rooms.cpp src/rooms.h
@@ -190,12 +190,13 @@ elseif(APPLE)
     # macOS: an app bundle; the system's media controls to come
     enable_language(OBJCXX)
     find_package(Qt6 REQUIRED COMPONENTS Network)
-    target_sources(visiv PRIVATE src/mediasession_mac.mm src/mpvvideoitem_mac.mm src/platform_mac.mm src/platform_mac.h src/codesign_mac.mm src/codesign_mac.h src/vtchain_mac.mm src/vtchain_mac.h src/artcnn_mac.mm src/artcnn_mac.h src/secretstore_mac.mm)
-    set_source_files_properties(src/mpvvideoitem_mac.mm src/platform_mac.mm src/mediasession_mac.mm src/codesign_mac.mm src/vtchain_mac.mm src/artcnn_mac.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+    target_sources(visiv PRIVATE src/mediasession_mac.mm src/mpvvideoitem_mac.mm src/platform_mac.mm src/platform_mac.h src/codesign_mac.mm src/codesign_mac.h src/vtchain_mac.mm src/vtchain_mac.h src/artcnn_mac.mm src/artcnn_mac.h src/secretstore_mac.mm
+        src/pagerenderer_mac.mm src/drmplayback_mac.mm src/mirrorvideo_mac.mm src/mirrorvideo_mac.h)
+    set_source_files_properties(src/mpvvideoitem_mac.mm src/platform_mac.mm src/mediasession_mac.mm src/codesign_mac.mm src/vtchain_mac.mm src/artcnn_mac.mm src/pagerenderer_mac.mm src/drmplayback_mac.mm src/mirrorvideo_mac.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
     # ArtCNN on a Mac: its weights (tools/artcnn_weights.py), run by Metal Performance Shaders
     qt_add_resources(visiv artcnn PREFIX /artcnn BASE assets/artcnn FILES assets/artcnn/ArtCNN_C4F16.bin)
     target_link_libraries(visiv PRIVATE Qt6::Network "-framework Metal" "-framework MetalFX" "-framework MetalPerformanceShaders"
-        "-framework IOSurface" "-framework OpenGL" "-framework QuartzCore" "-framework AppKit" "-framework MediaPlayer" "-framework IOKit" "-framework Security" "-framework VideoToolbox" "-framework CoreVideo" "-framework CoreMedia")
+        "-framework IOSurface" "-framework OpenGL" "-framework QuartzCore" "-framework AppKit" "-framework MediaPlayer" "-framework IOKit" "-framework Security" "-framework VideoToolbox" "-framework CoreVideo" "-framework CoreMedia" "-framework AVFoundation" "-framework WebKit")
     # the app's icon (a squircle tile, as macOS draws every icon now)
     set(ARIS_ICNS "${CMAKE_CURRENT_BINARY_DIR}/aris.icns")
     add_custom_command(OUTPUT "${ARIS_ICNS}"

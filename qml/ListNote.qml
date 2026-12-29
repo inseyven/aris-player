@@ -229,7 +229,7 @@ NoteDialog {
         Layout.fillWidth: true
         spacing: Theme.dp(12)
         Repeater {
-            model: [qsTr("Open the mix in your browser, with your account."), qsTr("On its page: Ctrl+A, then Ctrl+C."), qsTr("Come back: Aris sees it on its own and takes only the mix’s videos.")]
+            model: [qsTr("Open the mix in your browser, with your account."), Theme.keys(qsTr("On its page: Ctrl+A, then Ctrl+C.")), qsTr("Come back: Aris sees it on its own and takes only the mix’s videos.")]
             delegate: RowLayout {
                 required property string modelData
                 required property int index

@@ -18,6 +18,7 @@
 struct mpv_handle;
 class MpvPlayer;
 class Settings;
+class MirrorVideo;
 
 class MirrorPlayer : public QObject
 {
@@ -39,9 +40,12 @@ public:
     int drift() const { return m_drift; }
 
     // the two monitors, this one first: {name, width, height, rate, hdr, peak,
-    // black, white, bits}, as Windows tells them (peak, black and white in
+    // black, white, bits}, as the system tells them (peak, black and white in
     // cd/m², 0: not known). Read as it is asked for
     Q_INVOKABLE QVariantList monitors(QWindow *mainWindow) const;
+    // with three monitors or more: how many others there are, and the next of them
+    Q_INVOKABLE int others() const;
+    Q_INVOKABLE void chooseNext(QWindow *mainWindow);
     // a test picture (tools/patterns.py): "blacks", "peaks", "ramps",
     // "motion" or "sdr", as a file mpv can open; empty if it could not be written
     Q_INVOKABLE QUrl pattern(const QString &name) const;
@@ -69,6 +73,8 @@ private:
     Settings *m_settings;
     mpv_handle *m_mpv = nullptr;
     QPointer<QWindow> m_surface;
+    QString m_wanted;             // the other monitor chosen (its name)
+    MirrorVideo *m_video = nullptr; // (macOS: what draws it)
     QPointer<QWindow> m_main;     // where the keyboard goes back to
     QTimer m_tick;
     QString m_loaded;
