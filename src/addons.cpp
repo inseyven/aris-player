@@ -158,6 +158,9 @@ QString httpError(int status, const QString &error)
 {
     if (status == 0)
         return QCoreApplication::translate("Addons", "No answer: %1.").arg(error);
+    // (one of ARIS's own: no website said it, its script has nothing for what was asked)
+    if (status == 404 && error == Http::LocalAddonError)
+        return QCoreApplication::translate("Addons", "The add-on does not answer this request.");
     if (status == 404)
         return QCoreApplication::translate("Addons", "Not found there (404).");
     // one of ARIS's own (its log says more)

@@ -992,6 +992,10 @@
         <source>None of your add-ons opens this link.</source>
         <translation>Niciunul dintre add-on-urile tale nu deschide acest link.</translation>
     </message>
+    <message>
+        <source>The add-on does not answer this request.</source>
+        <translation>Add-on-ul nu răspunde la această cerere.</translation>
+    </message>
 </context>
 <context>
     <name>AddonsNote</name>

@@ -110,7 +110,7 @@ it to you.
 
 | Aris, or your add-on's log, says | It is usually |
 |---|---|
-| *Not found there (404)* | Your script does not answer that. The manifest offers a catalog, say, and there is no `aris.catalog(…)` |
+| *The add-on does not answer this request* (before 1.5.2, *Not found there (404)*) | Your script has nothing for it. The manifest offers a catalog, say, and there is no `aris.catalog(…)` |
 | *The add-on ran into a problem* | An error in your script. Its log says the line |
 | *The page was not ready in time* | What you wait for in `waitFor` is not on that page. Look at `r.html` with `waitFor: "load"` |
 | *Rendering pages needs Microsoft Edge WebView2* | That Windows does not have it |

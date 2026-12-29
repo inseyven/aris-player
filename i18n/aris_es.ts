@@ -985,6 +985,10 @@
         <source>None of your add-ons opens this link.</source>
         <translation>Ningún add-on tuyo abre este enlace.</translation>
     </message>
+    <message>
+        <source>The add-on does not answer this request.</source>
+        <translation>El add-on no responde a esta petición.</translation>
+    </message>
 </context>
 <context>
     <name>AddonsNote</name>

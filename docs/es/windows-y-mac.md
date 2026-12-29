@@ -113,7 +113,7 @@ mandar.
 
 | Aris, o el registro del add-on, dice | Suele ser |
 |---|---|
-| *No se ha encontrado ahí (404)* | Tu script no responde a eso. El manifest ofrece un catálogo, por ejemplo, y no hay ningún `aris.catalog(…)` |
+| *El add-on no responde a esta petición* (antes de la 1.5.2, *No se ha encontrado ahí (404)*) | Tu script no tiene nada para eso. El manifest ofrece un catálogo, por ejemplo, y no hay ningún `aris.catalog(…)` |
 | *El add-on ha tenido un problema* | Un error en tu script. Su registro dice la línea |
 | *La página no estuvo lista a tiempo* | Lo que esperas en `waitFor` no está en esa página. Mira `r.html` con `waitFor: "load"` |
 | *Cargar páginas necesita Microsoft Edge WebView2* | Ese Windows no lo tiene |

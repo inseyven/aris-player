@@ -688,7 +688,11 @@ const char *const kPrelude = R"JS(
     }
     function call(serial, name, args) {
         var h = handlers[name];
-        if (typeof h !== "function") { native.done(serial, 404, "null"); return }
+        if (typeof h !== "function") {
+            // (its own manifest is always asked for: it need not change it)
+            if (name !== "manifest") native.log(name + ": the script has no aris." + name + "(...)", true);
+            native.done(serial, 404, "null"); return
+        }
         var result;
         try { result = h(JSON.parse(args)) } catch (e) { failed(serial, name, e); return }
         Promise.resolve(result).then(function (r) { native.done(serial, 200, json(r)) },
