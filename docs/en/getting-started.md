@@ -68,6 +68,8 @@ Home is on both. Add-ons and Settings are always at the bottom left.
 | See every option | Right click on the picture, or the “…” button |
 | Do something else while it plays | The back arrow: the video stays at the foot of the page |
 
+On a Mac, `⌘` does what `Ctrl` does here.
+
 In the menu, the pin of each option keeps it in the row of controls. The other
 shortcuts are in *Settings › Shortcuts*.
 
@@ -106,7 +108,8 @@ tell how good a VPN is, nor whether it keeps records.
 ## When something goes wrong
 
 - Hold `Shift` while Aris opens to start in safe mode, with add-ons paused.
-- `%APPDATA%\ARIS\ARIS\messages.txt` keeps the warnings of the last session. It
+- `%APPDATA%\ARIS\ARIS\messages.txt` (on a Mac,
+  `~/Library/Application Support/ARIS/ARIS/messages.txt`) keeps the warnings of the last session. It
   may hold names of your files: look at it before sharing it.
 
 The folder is called `ARIS` because that was the program's name. It is the same one.

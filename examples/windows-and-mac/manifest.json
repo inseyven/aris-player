@@ -1,0 +1,19 @@
+{
+  "aris": 1,
+  "id": "com.example.checkup",
+  "version": "1.0.0",
+  "name": { "en": "Checkup", "es": "Comprobación" },
+  "description": {
+    "en": "Says what an add-on can do on this computer. The same package for Windows and Mac.",
+    "es": "Dice qué puede hacer un add-on en este ordenador. El mismo paquete para Windows y Mac."
+  },
+  "author": "Aris",
+  "resources": ["catalog", "meta"],
+  "types": ["movie"],
+  "idPrefixes": ["checkup:"],
+  "catalogs": [
+    { "type": "movie", "id": "checks", "name": { "en": "Checkup", "es": "Comprobación" } }
+  ],
+  "permissions": { "network": ["inseyven.github.io"], "browser": true },
+  "tab": { "accent": "#2F7E66" }
+}

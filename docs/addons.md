@@ -1,6 +1,7 @@
 # Aris Player add-ons — the reference
 
-New to this? Begin with [your first add-on](en/first-addon.md).
+New to this? Begin with [your first add-on](en/first-addon.md). One package works on
+Windows and Mac: [what changes between them](en/windows-and-mac.md).
 
 An Aris add-on is a small package that runs **inside Aris**: a folder with a
 `manifest.json`, a script and its pictures. It can give Aris catalogs of films,

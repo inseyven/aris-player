@@ -128,6 +128,9 @@ Before you share it:
 
 ## And then
 
+This one already works on Windows and Mac. If yours loads pages or protected video, read
+[one add-on for both](windows-and-mac.md).
+
 In the [reference](../addons.md): series and episodes, TV channels, subtitles,
 manga, filters, and a tab of its own in your colors. If you need a server
 (accounts, sales, a catalog that changes for everyone), make a web add-on. If

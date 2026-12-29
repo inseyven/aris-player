@@ -128,6 +128,9 @@ Antes de compartirlo:
 
 ## Y después
 
+Este ya sirve en Windows y en Mac. Si el tuyo carga páginas o vídeo protegido, lee
+[un add-on para los dos](windows-y-mac.md).
+
 En la [referencia](../addons.md) (en inglés): series y episodios, canales de TV,
 subtítulos, manga, filtros, y una pestaña propia con tus colores. Si necesitas
 un servidor (cuentas, ventas, un catálogo que cambia para todos), haz un add-on

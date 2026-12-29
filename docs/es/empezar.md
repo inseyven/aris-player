@@ -68,6 +68,8 @@ Inicio está en los dos. Add-ons y Ajustes, siempre abajo a la izquierda.
 | Ver todas las opciones | Clic derecho sobre la imagen, o el botón «…» |
 | Seguir con otra cosa mientras suena | La flecha de volver: el vídeo queda al pie de la página |
 
+En un Mac, `⌘` hace lo que aquí hace `Ctrl`.
+
 En el menú, la chincheta de cada opción la deja fija en la fila de controles.
 Los demás atajos están en *Ajustes › Atajos*.
 
@@ -107,7 +109,8 @@ Aris no puede saber si una VPN es buena ni si guarda registros.
 
 - Mantén pulsada `Mayús` al abrir Aris para arrancar en modo seguro, con los
   add-ons en pausa.
-- `%APPDATA%\ARIS\ARIS\messages.txt` guarda los avisos de la última vez.
+- `%APPDATA%\ARIS\ARIS\messages.txt` (en un Mac,
+  `~/Library/Application Support/ARIS/ARIS/messages.txt`) guarda los avisos de la última vez.
   Puede llevar nombres de tus archivos: míralo antes de compartirlo.
 
 La carpeta se llama `ARIS` porque así se llamaba el programa. Es la misma.

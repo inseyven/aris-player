@@ -46,7 +46,8 @@ copy* says whether yours is signed by Seyven.
 ## For those who make things
 
 - **Add-ons.** Two files are enough: [your first one](docs/en/first-addon.md) takes
-  ten minutes. Then, the [reference](docs/addons.md). Most add-ons made for Stremio
+  ten minutes, and it works [on Windows and Mac](docs/en/windows-and-mac.md).
+  Then, the [reference](docs/addons.md). Most add-ons made for Stremio
   work too: [how to add one](docs/en/using-addons.md#add-ons-made-for-stremio).
 - **Films.** Sell yours from [your own box office](docs/en/box-office.md):
   premieres, rentals, purchases and tips. Aris takes nothing.
@@ -106,6 +107,7 @@ cómic. Gratis, de código abierto y sin anuncios.
 - [A tu gusto](docs/es/a-tu-gusto.md): ambientes, cristal, pegatinas, estilo sobrio.
 - [Usar add-ons](docs/es/usar-addons.md), también los hechos para Stremio.
 - [Tu primer add-on](docs/es/primer-addon.md), en diez minutos.
+- [Un add-on para Windows y Mac](docs/es/windows-y-mac.md).
 - [Tu cartelera](docs/es/tu-cartelera.md): vende tus películas; Aris no se queda nada.
 - [Comparar monitores](docs/es/comparar-monitores.md) con el modo VS.
 
