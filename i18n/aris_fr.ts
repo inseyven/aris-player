@@ -11603,6 +11603,10 @@
         <source>The one connected</source>
         <translation>Celui qui est connecté</translation>
     </message>
+    <message>
+        <source>HDR10, HLG and Dolby Vision are adapted to the brightness your display can reach.</source>
+        <translation>HDR10, HLG et Dolby Vision sont adaptés à la luminosité que ton écran peut atteindre.</translation>
+    </message>
 </context>
 <context>
     <name>ShortcutsSheet</name>

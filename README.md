@@ -41,7 +41,7 @@ copy* says whether yours is signed by Seyven.
 
 ## What comes next
 
-**Aris Player for Mac.** It is on its way.
+**Aris Player for Mac.** It is in development.
 
 New in 1.3.0: torrents [only through the VPN you already have](docs/en/getting-started.md#torrents-and-your-vpn).
 
@@ -115,7 +115,7 @@ Sin cuentas ni estadísticas: tu biblioteca y tu historial se guardan en tu
 ordenador. Y tus add-ons puedes [compartirlos](docs/es/usar-addons.md#compartirlos)
 con un amigo.
 
-**Lo que viene:** la versión para Mac está en camino.
+**Lo que viene:** la versión para Mac está en desarrollo.
 
 Aris Player lo hace una sola persona. Si te acompaña, puedes
 [ayudar a que siga](https://ko-fi.com/G2G21TWPA). No desbloquea nada: ya lo

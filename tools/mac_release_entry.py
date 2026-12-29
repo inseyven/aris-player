@@ -1,8 +1,8 @@
 # Copyright © 2026 Seyven. SPDX-License-Identifier: GPL-3.0-or-later
-"""Adds the macOS update (ARIS-<version>-mac.zip, from installer/macos/package.sh)
+"""Adds the macOS update (Aris-Player-<version>-mac.zip, from installer/macos/package.sh)
 to a latest.json, before it is signed (sign_release.py manifest):
 
-  mac_release_entry.py <latest.json> <ARIS-x.y.z-mac.zip>
+  mac_release_entry.py <latest.json> <Aris-Player-x.y.z-mac.zip>
 
 The app on macOS downloads that zip, checks its SHA-256 against the signed
 manifest, then the app inside against Seyven's code-signing certificate."""

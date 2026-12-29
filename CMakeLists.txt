@@ -1,6 +1,9 @@
 # Copyright © 2026 Seyven. SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.21)
-project(ARIS VERSION 1.4.0 LANGUAGES C CXX)
+# the oldest macOS it runs on (Info.plist says it too; Homebrew builds its
+# libraries for this one: installer/macos/older-macos.py)
+set(CMAKE_OSX_DEPLOYMENT_TARGET 15.0 CACHE STRING "")
+project(ARIS VERSION 1.4.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

@@ -11648,6 +11648,10 @@
         <source>The one connected</source>
         <translation>Cel conectat</translation>
     </message>
+    <message>
+        <source>HDR10, HLG and Dolby Vision are adapted to the brightness your display can reach.</source>
+        <translation>HDR10, HLG și Dolby Vision sunt adaptate la luminozitatea pe care o poate atinge ecranul tău.</translation>
+    </message>
 </context>
 <context>
     <name>ShortcutsSheet</name>

@@ -11603,6 +11603,10 @@
         <source>The one connected</source>
         <translation>Quella connessa</translation>
     </message>
+    <message>
+        <source>HDR10, HLG and Dolby Vision are adapted to the brightness your display can reach.</source>
+        <translation>HDR10, HLG e Dolby Vision vengono adattati alla luminosità che il tuo schermo può raggiungere.</translation>
+    </message>
 </context>
 <context>
     <name>ShortcutsSheet</name>

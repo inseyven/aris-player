@@ -1148,6 +1148,9 @@ void MpvPlayer::openExternal(const QList<QUrl> &urls)
     if (m_initialized) {
         // mpv makes the folder (same kind of files) the queue, starting at this one
         setProperty("autocreate-playlist", folder ? QStringLiteral("same") : QStringLiteral("no"));
+        // (its neighbours alone: not what is in the folders beside it, where
+        // after the last one it went into anything, a picture or a text)
+        setProperty("directory-mode", folder ? QStringLiteral("ignore") : QStringLiteral("auto"));
         m_folderPlaylistArmed = folder;
     }
     open(urls);

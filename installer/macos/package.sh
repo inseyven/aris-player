@@ -59,6 +59,11 @@ done
 left=$(machos | while read -r b; do otool -L "$b" | tail -n +2 | awk '{print $1}'; otool -l "$b" | awk '/LC_RPATH/{r=1} r&&/ path /{print $2; r=0}'; done | grep -E "$OUTSIDE" | sort -u || true)
 if [ -n "$left" ]; then echo "STILL OUTSIDE THE APP:"; echo "$left"; exit 1; fi
 
+# for the macOS it says it runs on (LSMinimumSystemVersion), not only this one
+MIN=$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "$APP/Contents/Info.plist")
+case "$MIN" in 15.*) TAG=arm64_sequoia;; 26.*) TAG=arm64_tahoe;; *) echo "no Homebrew libraries known for macOS $MIN"; exit 1;; esac
+/usr/bin/python3 "$SRC/installer/macos/older-macos.py" "$APP" "$MIN" "$TAG"
+
 # signed inside out: with Seyven's certificate when this Mac has it (its own
 # keychain, ~/.aris-signing), so macOS knows every update as the same app
 # (its permissions stay); ad hoc otherwise
@@ -79,16 +84,16 @@ if [ "$SIGN" != "-" ]; then
 fi
 
 # the update: the app zipped as it is (the updater unpacks it with ditto)
-ZIP="$OUT/ARIS-$VER-mac.zip"
+ZIP="$OUT/Aris-Player-$VER-mac.zip"
 rm -f "$ZIP"
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
 ls -la "$ZIP"
 
 # the disk image: the app and the way to Applications
 ln -s /Applications "$STAGE/Applications"
-DMG="$OUT/ARIS-$VER-mac.dmg"
+DMG="$OUT/Aris-Player-$VER-mac.dmg"
 rm -f "$DMG"
-hdiutil create -quiet -volname "ARIS $VER" -srcfolder "$STAGE" -fs HFS+ -format ULFO -ov "$DMG"
+hdiutil create -quiet -volname "Aris Player $VER" -srcfolder "$STAGE" -fs HFS+ -format ULFO -ov "$DMG"
 du -sh "$APP" | awk '{print "app: " $1}'
 ls -la "$DMG"
 echo "wrote $DMG"

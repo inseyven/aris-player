@@ -232,8 +232,8 @@ Item {
         width: TvStyle.px(350)
         height: TvStyle.px(513)
         rotation: Theme.tilt(1.8)
-        Shade { target: print; cornerRadius: print.radius; strength: 0.5; spread: TvStyle.px(30); offsetY: TvStyle.px(16) }
-        SoftRect { id: print; anchors.fill: parent; radius: TvStyle.px(22); color: TvStyle.photo; antialiasing: true }
+        Shade { target: photo; cornerRadius: photo.radius; strength: 0.5; spread: TvStyle.px(30); offsetY: TvStyle.px(16) }
+        SoftRect { id: photo; anchors.fill: parent; radius: TvStyle.px(22); color: TvStyle.photo; antialiasing: true }
         RoundedImage { id: poster; anchors.fill: parent; anchors.margins: TvStyle.px(12); radius: TvStyle.px(14); source: facts.poster; inset: 1; fillMode: Image.PreserveAspectCrop }
         TvTape { place: 1; x: (parent.width - width) / 2 }
     }

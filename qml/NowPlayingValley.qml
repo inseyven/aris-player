@@ -83,8 +83,8 @@ FocusScope {
         // (soft paper under them, over the lights of a holiday)
         SoftRect {
             visible: !root.flat && Theme.festiveOn
-            x: Theme.dp(26)
-            y: Theme.dp(20)
+            x: backButton.x
+            y: backButton.y
             width: Theme.dp(42)
             height: width
             radius: Theme.dp(14)
@@ -100,8 +100,11 @@ FocusScope {
             color: Theme.alpha(root.front, 0.86)
         }
         ToolButton {
-            x: Theme.dp(26)
-            y: Theme.dp(20)
+            id: backButton
+            // (after macOS's window buttons, in line with them)
+            readonly property bool macLights: Platform.mac && root.host && root.host.window && root.host.window.lightsMiddle > 0
+            x: macLights ? root.host.window.lightsEnd + Theme.dp(14) : Theme.dp(26)
+            y: macLights ? Math.max(0, root.host.window.lightsMiddle - height / 2) : Theme.dp(20)
             size: Theme.dp(42)
             radius: Theme.dp(14)
             iconText: Icons.ic_fluent_chevron_left_24

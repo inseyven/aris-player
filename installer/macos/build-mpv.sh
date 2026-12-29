@@ -6,6 +6,8 @@
 # installer/macos/package.sh then take before Homebrew's.
 # usage: build-mpv.sh            (again after a new patch or mpv version)
 set -euo pipefail
+# (the oldest macOS ARIS runs on: see CMakeLists.txt)
+export MACOSX_DEPLOYMENT_TARGET=15.0
 VER=0.41.0
 PREFIX="${ARIS_MPV_PREFIX:-$HOME/.aris-mpv}"
 HERE=$(cd "$(dirname "$0")" && pwd)

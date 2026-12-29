@@ -317,7 +317,7 @@ Item {
         // (on both screens: only with it on in Labs)
         Plain {
             id: vsButton
-            visible: Settings.labsVersus && !root.narrow
+            visible: Platform.windows && Settings.labsVersus && !root.narrow
             iconText: ""
             description: qsTr("VS mode")
             checked: Mirror.active

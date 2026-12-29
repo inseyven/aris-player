@@ -21,9 +21,9 @@
     <key>CFBundleIdentifier</key>
     <string>${MACOSX_BUNDLE_GUI_IDENTIFIER}</string>
     <key>CFBundleName</key>
-    <string>ARIS</string>
+    <string>Aris Player</string>
     <key>CFBundleDisplayName</key>
-    <string>ARIS</string>
+    <string>Aris Player</string>
     <key>CFBundleIconFile</key>
     <string>aris</string>
     <key>CFBundlePackageType</key>
@@ -37,7 +37,7 @@
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.entertainment</string>
     <key>LSMinimumSystemVersion</key>
-    <string>13.0</string>
+    <string>${CMAKE_OSX_DEPLOYMENT_TARGET}</string>
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSSupportsAutomaticGraphicsSwitching</key>
@@ -45,7 +45,7 @@
     <key>NSHumanReadableCopyright</key>
     <string>© 2026 Seyven. GPL-3.0-or-later.</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>ARIS finds TVs and speakers on your network to send what you play to them.</string>
+    <string>Aris finds TVs and speakers on your network to send what you play to them.</string>
     <key>NSBonjourServices</key>
     <array>
         <string>_googlecast._tcp</string>
@@ -98,7 +98,7 @@
         </dict>
         <dict>
             <key>CFBundleTypeName</key>
-            <string>ARIS add-on</string>
+            <string>Aris add-on</string>
             <key>CFBundleTypeRole</key>
             <string>Viewer</string>
             <key>LSHandlerRank</key>
@@ -115,7 +115,7 @@
             <key>UTTypeIdentifier</key>
             <string>com.seyven.aris.addon</string>
             <key>UTTypeDescription</key>
-            <string>ARIS add-on</string>
+            <string>Aris add-on</string>
             <key>UTTypeConformsTo</key>
             <array>
                 <string>public.zip-archive</string>

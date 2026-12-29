@@ -2497,7 +2497,8 @@ Flickable {
                                 Layout.fillWidth: true
                                 text: Settings.hdrMode === 1
                                       ? qsTr("HDR10, HLG and Dolby Vision are sent as they were mastered; the display adapts them.")
-                                      : qsTr("HDR10, HLG and Dolby Vision are adapted to the peak brightness Windows reports for the display.")
+                                      : Platform.windows ? qsTr("HDR10, HLG and Dolby Vision are adapted to the peak brightness Windows reports for the display.")
+                                      : qsTr("HDR10, HLG and Dolby Vision are adapted to the brightness your display can reach.")
                             }
                         }
                         Segmented {
@@ -3205,7 +3206,9 @@ Flickable {
                 }
             }
             // the same video on two monitors, to compare them (VsNote)
+            // (only made for Windows)
             Group {
+                visible: Platform.windows
                 note: "settings"
                 title: qsTr("VS mode")
                 caption: qsTr("To compare two monitors: the same video on both, in sync, each with the picture made for it (its HDR, its brightness), without duplicating the screen in Windows.")

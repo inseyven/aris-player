@@ -100,8 +100,14 @@ VtChain::~VtChain()
 
 float VtChain::superResolutionFor(const QSize &in, const QSize &out)
 {
-    if (!VTLowLatencySuperResolutionScalerConfiguration.isSupported)
+    // (Apple's low-latency processors came with macOS 26: before it, nothing
+    // else of this class is ever reached)
+    if (@available(macOS 26.0, *)) {
+        if (!VTLowLatencySuperResolutionScalerConfiguration.isSupported)
+            return 1;
+    } else {
         return 1;
+    }
     const QSize s = evenSize(in);
     NSArray<NSNumber *> *factors = [VTLowLatencySuperResolutionScalerConfiguration supportedScaleFactorsForFrameWidth:s.width()
                                                                                                          frameHeight:s.height()];
@@ -117,7 +123,9 @@ float VtChain::superResolutionFor(const QSize &in, const QSize &out)
 
 bool VtChain::interpolationSupported()
 {
-    return VTLowLatencyFrameInterpolationConfiguration.isSupported;
+    if (@available(macOS 26.0, *))
+        return VTLowLatencyFrameInterpolationConfiguration.isSupported;
+    return false;
 }
 
 bool VtChain::makeBuffers(NSDictionary *attributes, Buffer *ring)
