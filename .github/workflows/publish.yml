@@ -1,0 +1,45 @@
+# Publishes a version of Aris Player with a button: Actions › Publish a version ›
+# Run workflow. The files, already built and signed by Seyven, wait in the
+# branch «release-files»; this only checks them and makes the release. It has
+# no key and can sign nothing.
+name: Publish a version
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: release-files
+          path: files
+          persist-credentials: false
+      - name: Check that it is all there, and Seyven's
+        run: |
+          version=$(python3 main/tools/check_release.py files)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "::error::$VERSION is already published"; exit 1
+          fi
+          cd files
+          gh release create "v$VERSION" --target main --latest \
+            --title "Aris Player $VERSION" --notes-file notes.md \
+            Aris-Player-* latest.json latest.sig
+          echo "Aris Player $VERSION is out: $GITHUB_SERVER_URL/$GH_REPO/releases/tag/v$VERSION" >> "$GITHUB_STEP_SUMMARY"
