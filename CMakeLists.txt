@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.21)
 # the oldest macOS it runs on (Info.plist says it too; Homebrew builds its
 # libraries for this one: installer/macos/older-macos.py)
 set(CMAKE_OSX_DEPLOYMENT_TARGET 15.0 CACHE STRING "")
-project(ARIS VERSION 1.5.0 LANGUAGES C CXX)
+project(ARIS VERSION 1.5.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

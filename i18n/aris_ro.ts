@@ -9363,6 +9363,14 @@
             <numerusform>%n de episoade</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Overview</source>
+        <translation>Prezentare generală</translation>
+    </message>
+    <message>
+        <source>Open File…</source>
+        <translation>Deschide fișier…</translation>
+    </message>
 </context>
 <context>
     <name>Rooms</name>

@@ -9323,6 +9323,14 @@
             <numerusform>%n Folgen</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Overview</source>
+        <translation>Übersicht</translation>
+    </message>
+    <message>
+        <source>Open File…</source>
+        <translation>Datei öffnen…</translation>
+    </message>
 </context>
 <context>
     <name>Rooms</name>

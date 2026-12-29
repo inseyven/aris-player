@@ -9323,6 +9323,14 @@
             <numerusform>%n épisodes</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Overview</source>
+        <translation>Vue d’ensemble</translation>
+    </message>
+    <message>
+        <source>Open File…</source>
+        <translation>Ouvrir un fichier…</translation>
+    </message>
 </context>
 <context>
     <name>Rooms</name>

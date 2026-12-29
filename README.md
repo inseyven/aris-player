@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/brand/ARIS-App.png" width="128" alt=""></p>
 <h1 align="center">Aris Player</h1>
-<p align="center">A cozy video and music player for Windows, with a reader for manga and comics.<br>Free, open source, no ads.</p>
+<p align="center">A cozy video and music player for Windows and Mac, with a reader for manga and comics.<br>Free, open source, no ads.</p>
 <p align="center"><a href="https://inseyven.github.io/aris-player/">Website</a> · <a href="docs/README.md">Guides</a> · <a href="docs/en/first-addon.md">Make an add-on</a> · <a href="docs/en/box-office.md">Sell your films</a> · <a href="https://ko-fi.com/G2G21TWPA">Support it on Ko-fi</a></p>
 
 <!-- pictures: docs/img (made with invented films; see tools/showcase) -->
@@ -31,19 +31,17 @@
 
 ## Get it
 
-Windows 10 or 11, 64-bit: `Aris-Player-Setup` in the
-[latest release](https://github.com/inseyven/aris-player/releases/latest).
-Windows may warn that it does not know the app yet; [this is why, and what to
-check](docs/en/getting-started.md#install).
+Both are in the [latest release](https://github.com/inseyven/aris-player/releases/latest):
+
+- **Windows** 10 or 11, 64-bit: `Aris-Player-Setup`.
+- **Mac** with Apple silicon (M1 or later) and macOS 15 or later: the one that ends
+  in `mac.dmg`. It is a new version: if something fails, [tell us](https://github.com/inseyven/aris-player/issues).
+
+Each system may warn that it does not know the app yet; [this is why, and what to
+do](docs/en/getting-started.md#install).
 
 **Only the copies from this page are official.** In *Settings › Advanced*, *This
 copy* says whether yours is signed by Seyven.
-
-## What comes next
-
-**Aris Player for Mac.** It is in development.
-
-New in 1.3.0: torrents [only through the VPN you already have](docs/en/getting-started.md#torrents-and-your-vpn).
 
 ## For those who make things
 
@@ -100,7 +98,7 @@ David Revoy, CC BY 4.0. The films are invented.
 
 ## En español
 
-Un reproductor acogedor de vídeo y música para Windows, con un lector de manga y
+Un reproductor acogedor de vídeo y música para Windows y Mac, con un lector de manga y
 cómic. Gratis, de código abierto y sin anuncios.
 
 - [Empezar](docs/es/empezar.md): instalarlo y orientarte.
@@ -114,8 +112,6 @@ cómic. Gratis, de código abierto y sin anuncios.
 Sin cuentas ni estadísticas: tu biblioteca y tu historial se guardan en tu
 ordenador. Y tus add-ons puedes [compartirlos](docs/es/usar-addons.md#compartirlos)
 con un amigo.
-
-**Lo que viene:** la versión para Mac está en desarrollo.
 
 Aris Player lo hace una sola persona. Si te acompaña, puedes
 [ayudar a que siga](https://ko-fi.com/G2G21TWPA). No desbloquea nada: ya lo

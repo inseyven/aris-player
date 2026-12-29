@@ -89,10 +89,60 @@ ListView {
     header: Item {
         x: Theme.pageMargin
         width: root.width - 2 * Theme.pageMargin
-        height: title.implicitHeight
+        height: Theme.sober ? sober.height : title.implicitHeight
+        // (sober: Home's own top, its two pages where they are there: going
+        // from one to the other moves nothing)
+        RowLayout {
+            id: sober
+            visible: Theme.sober
+            width: parent.width
+            height: Theme.dp(26) + Theme.dp(38) + Theme.dp(6)
+            spacing: Theme.dp(6)
+            NoteChip {
+                Layout.topMargin: Theme.dp(20)
+                text: qsTr("Overview")
+                Accessible.role: Accessible.PageTab
+                onClicked: root.navigateTo("home")
+            }
+            NoteChip {
+                Layout.topMargin: Theme.dp(20)
+                text: qsTr("Recents")
+                selected: true
+                Accessible.role: Accessible.PageTab
+            }
+            Label {
+                Layout.topMargin: Theme.dp(20)
+                Layout.leftMargin: Theme.dp(8)
+                visible: root.entries.length > 0
+                text: title.detail
+                font.pixelSize: Theme.dp(13)
+                color: Theme.inkSoft
+            }
+            Item { Layout.fillWidth: true }
+            PillButton {
+                Layout.topMargin: Theme.dp(20)
+                iconText: Icons.add
+                text: qsTr("Open File…")
+                onClicked: root.openFiles()
+            }
+            PillButton {
+                Layout.topMargin: Theme.dp(20)
+                Layout.leftMargin: Theme.dp(2)
+                visible: root.entries.length > 0
+                text: qsTr("Clear History")
+                onClicked: title.clearAll()
+            }
+        }
         LibraryTitle {
             id: title
+            visible: !Theme.sober
             width: parent.width
+            function clearAll() {
+                for (const e of Library.recents())
+                    Addons.forgetPlayed(e.url)
+                Library.clearHistory()
+                Settings.clearRecent()
+            }
             title: qsTr("Recents")
             // Home's ways in: a file
             plusDescription: qsTr("Open a file")
@@ -102,7 +152,7 @@ ListView {
             PillButton {
                 visible: root.entries.length > 0
                 text: qsTr("Clear History")
-                onClicked: { for (const e of Library.recents()) Addons.forgetPlayed(e.url); Library.clearHistory(); Settings.clearRecent() }
+                onClicked: title.clearAll()
             }
         }
     }

@@ -1,12 +1,12 @@
 # Getting started with Aris Player
 
-Aris Player is a player for Windows: your videos and your music, and comics and
+Aris Player is a player for Windows and Mac: your videos and your music, and comics and
 manga too. It is free, open source and has no ads. It brings no films, series
 or comics: you put in yours, or those of the add-ons you add.
 
 ## What you need
 
-- Windows 10 or 11, 64-bit.
+- Windows 10 or 11, 64-bit, or [a Mac](#on-a-mac).
 - For HDR, an HDR display with “Use HDR” turned on in Windows.
 - For RTX Video, an NVIDIA RTX graphics card. Without one, the rest works the same.
 
@@ -21,9 +21,9 @@ or comics: you put in yours, or those of the add-ons you add.
 To make sure your copy is the real one, open *Settings › Advanced*: *This copy*
 has to say “Official, signed by Seyven”.
 
-### On a Mac (in development)
+### On a Mac
 
-The Mac version is still in development. It needs a Mac with Apple silicon (M1 or
+It needs a Mac with Apple silicon (M1 or
 later) and macOS 15 or later.
 
 1. Open `Aris-Player-…-mac.dmg` and drag Aris to Applications.
