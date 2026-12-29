@@ -21,6 +21,20 @@ or comics: you put in yours, or those of the add-ons you add.
 To make sure your copy is the real one, open *Settings › Advanced*: *This copy*
 has to say “Official, signed by Seyven”.
 
+### On a Mac (in development)
+
+The Mac version is still in development. It needs a Mac with Apple silicon (M1 or
+later) and macOS 15 or later.
+
+1. Open `Aris-Player-…-mac.dmg` and drag Aris to Applications.
+2. Open it. **macOS says it cannot check it**, because Apple does not know its
+   signature. Close that message.
+3. Go to *System Settings › Privacy & Security*, find Aris at the bottom and choose
+   *Open Anyway*. Only if you got it from the official page.
+
+RTX Video, VS mode, protected video and the translation of comics are only on
+Windows for now.
+
 ## The first time
 
 The introduction asks three things, and all of them can be changed later:

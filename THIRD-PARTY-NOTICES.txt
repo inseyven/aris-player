@@ -24,6 +24,29 @@ Aris Player © 2026 Seyven, GPL-3.0-or-later. Aris incluye los siguientes compon
 - Shaka Player 5.3 (the protected video's player) — Apache-2.0 — https://github.com/shaka-project/shaka-player
 - Microsoft WebView2 SDK (WebView2.h, WebView2Loader.dll) — BSD-3-Clause — https://www.nuget.org/packages/Microsoft.Web.WebView2
 
+En la versión para Mac van además, tal como las compila Homebrew (https://brew.sh; cada receta, con el enlace a su código, en https://github.com/Homebrew/homebrew-core) / The Mac version also carries, as built by Homebrew (each formula there links to its source code):
+- FFmpeg (with x264, x265) — GPL-2.0-or-later (as built) — https://ffmpeg.org
+- Qt 6 (also Svg, Sql, DBus, Quick Controls, Quick Dialogs) — LGPL-3.0 — https://www.qt.io
+- libtorrent-rasterbar 2.1 — BSD-3-Clause — https://libtorrent.org
+- x264, x265, Rubber Band — GPL-2.0-or-later — https://www.videolan.org/developers/x264.html · https://www.x265.org · https://breakfastquay.com/rubberband
+- OpenSSL — Apache-2.0 — https://www.openssl.org
+- libplacebo, libbluray, libudfread, GLib, FriBidi, LAME, mpg123, gettext (libintl), libtasn1 — LGPL-2.1-or-later (LAME: LGPL-2.0-or-later) — https://code.videolan.org/videolan/libplacebo · https://www.videolan.org/developers/libbluray.html · https://gitlab.gnome.org/GNOME/glib · https://github.com/fribidi/fribidi · https://lame.sourceforge.io · https://mpg123.de · https://www.gnu.org/software/gettext · https://www.gnu.org/software/libtasn1
+- libidn2, libunistring — LGPL-3.0-or-later or GPL-2.0-or-later — https://www.gnu.org/software/libidn · https://www.gnu.org/software/libunistring
+- libass, MuJS — ISC — https://github.com/libass/libass · https://mujs.com
+- SVT-AV1, libvpx, Opus, libvmaf, libsamplerate — BSD — https://gitlab.com/AOMediaCodec/SVT-AV1 · https://www.webmproject.org · https://opus-codec.org · https://github.com/Netflix/vmaf · https://libsndfile.github.io/libsamplerate
+- libarchive, LZ4, Zstandard, PCRE2, p11-kit, double-conversion — BSD — https://libarchive.org · https://lz4.org · https://facebook.github.io/zstd · https://www.pcre.org · https://p11-glue.github.io/p11-glue · https://github.com/google/double-conversion
+- XZ Utils (liblzma) — 0BSD — https://tukaani.org/xz
+- Brotli, HarfBuzz, Little CMS, LuaJIT, MD4C, fontconfig — MIT and MIT-style — https://github.com/google/brotli · https://harfbuzz.github.io · https://www.littlecms.com · https://luajit.org · https://github.com/mity/md4c · https://www.freedesktop.org/wiki/Software/fontconfig
+- FreeType — FreeType License — https://freetype.org
+- ICU — Unicode License — https://icu.unicode.org
+- Graphite2, uchardet — MPL-1.1 / GPL-2.0 / LGPL-2.1 (any of them) — https://graphite.sil.org · https://www.freedesktop.org/wiki/Software/uchardet
+- D-Bus — AFL-2.1 or GPL-2.0-or-later — https://www.freedesktop.org/wiki/Software/dbus
+- shaderc, Vulkan loader — Apache-2.0 — https://github.com/google/shaderc · https://github.com/KhronosGroup/Vulkan-Loader
+- libpng, libjpeg-turbo, libtiff — their own permissive licences — http://www.libpng.org · https://libjpeg-turbo.org · https://libtiff.gitlab.io/libtiff
+- libunibreak — zlib — https://github.com/adah1972/libunibreak
+- zimg — WTFPL — https://github.com/sekrit-twc/zimg
+- BLAKE2 (libb2) — CC0-1.0 — https://github.com/BLAKE2/libb2
+
 Para el vídeo protegido (Windows), Aris usa el WebView2 de Microsoft Edge que ya trae Windows; no va incluido en Aris. / For protected video (Windows), Aris uses the Microsoft Edge WebView2 that comes with Windows; it is not included in Aris.
 
 Solo si se activa (Windows: Ajustes › Vídeo › Movimiento fluido: máxima calidad), Aris descarga de sus fuentes oficiales, comprobando cada archivo, estos componentes, que no van incluidos en Aris: / Only when turned on (Windows: Settings › Video › Smooth motion: best quality), Aris downloads these components from their official sources, checking each file; they are not included in Aris:
