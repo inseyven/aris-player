@@ -1,0 +1,26 @@
+{
+ "app": "ARIS",
+ "version": "1.5.2",
+ "runtime": "e023856d0d2a96c6",
+ "notes": "When an add-on has no answer, Aris says so.",
+ "update": {
+  "file": "Aris-Player-Update-1.5.2.exe",
+  "size": 32503311,
+  "sha256": "d4c367298057d13e2c3a9695868e32cf79be59fe5a46917b5e69b5a9aa28314e"
+ },
+ "setup": {
+  "file": "Aris-Player-Setup-1.5.2.exe",
+  "size": 65971633,
+  "sha256": "689669b7dd59e3863cd5483412785751550b5a251f5aca3d79ef271c5a17854f"
+ },
+ "mac": {
+  "file": "Aris-Player-1.5.2-mac.zip",
+  "size": 89787150,
+  "sha256": "3f27439df25b2a8400125dcc837763b65ed9eb41a932c4161bd2863f770b0d5e"
+ },
+ "dmg": {
+  "file": "Aris-Player-1.5.2-mac.dmg",
+  "size": 87262085,
+  "sha256": "e03a5f54766d9e2d6388d301dca972d56572825dc3ce18017feee081a5bba32f"
+ }
+}
