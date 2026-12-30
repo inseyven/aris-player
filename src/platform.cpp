@@ -27,6 +27,10 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QRegularExpression>
+#include <QSaveFile>
 #include <QScreen>
 #include <QSettings>
 #include <QQuickWindow>
@@ -1119,6 +1123,54 @@ QString Platform::pickAddonFile(const QString &title)
 {
     return QFileDialog::getOpenFileName(nullptr, title, QStandardPaths::writableLocation(QStandardPaths::DownloadLocation),
         tr("Aris add-ons (%1)").arg(QStringLiteral("*.arise *.arisaddon *.zip")));
+}
+
+// A mood is one color and a few choices (Theme.madeMood): its file says those,
+// in JSON, and nothing else of it is taken.
+QVariantMap Platform::saveMood(const QVariantMap &mood)
+{
+    QString name = mood.value(QStringLiteral("name")).toString().trimmed();
+    if (name.isEmpty())
+        name = QStringLiteral("Aris");
+    static const QRegularExpression bad(QStringLiteral("[\\\\/:*?\"<>|\\x00-\\x1f]"));
+    const QString suggested = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QLatin1Char('/')
+                              + QString(name).remove(bad) + QStringLiteral(".arismood");
+    QString path = QFileDialog::getSaveFileName(nullptr, tr("Share a Mood"), suggested, tr("Aris moods (%1)").arg(QStringLiteral("*.arismood")));
+    if (path.isEmpty())
+        return {};
+    if (!isMoodFile(path))
+        path += QStringLiteral(".arismood");
+    QJsonObject m;
+    for (const char *k : {"name", "hue", "vivid", "dark", "sober", "land"})
+        if (mood.contains(QLatin1String(k)))
+            m.insert(QLatin1String(k), QJsonValue::fromVariant(mood.value(QLatin1String(k))));
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly) || f.write(QJsonDocument(QJsonObject{{QStringLiteral("aris"), 1}, {QStringLiteral("mood"), m}}).toJson()) < 0 || !f.commit())
+        return {{QStringLiteral("error"), tr("It could not be saved there: %1").arg(f.errorString())}};
+    return {{QStringLiteral("path"), path}};
+}
+
+QVariantMap Platform::pickMood()
+{
+    const QString path = QFileDialog::getOpenFileName(nullptr, tr("A Mood from a File"), QStandardPaths::writableLocation(QStandardPaths::DownloadLocation),
+                                                      tr("Aris moods (%1)").arg(QStringLiteral("*.arismood")));
+    return path.isEmpty() ? QVariantMap() : readMood(path);
+}
+
+QVariantMap Platform::readMood(const QString &path) const
+{
+    static const QStringList lands{QStringLiteral("house"), QStringLiteral("tree"), QStringLiteral("flowers"), QStringLiteral("balloon"),
+                                   QStringLiteral("firs"), QStringLiteral("lighthouse"), QStringLiteral("snow"), QStringLiteral("pumpkins")};
+    QFile f(path);
+    const QJsonObject m = f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.read(64 * 1024)).object().value(QStringLiteral("mood")).toObject() : QJsonObject();
+    const QJsonValue hue = m.value(QStringLiteral("hue")), vivid = m.value(QStringLiteral("vivid"));
+    if (!hue.isDouble() || !vivid.isDouble() || hue.toDouble() < 0 || hue.toDouble() > 1 || vivid.toDouble() < 0 || vivid.toDouble() > 1)
+        return {{QStringLiteral("error"), tr("That file is not an Aris mood.")}};
+    const QString land = m.value(QStringLiteral("land")).toString();
+    const QString name = m.value(QStringLiteral("name")).toString().simplified().left(24);
+    return {{QStringLiteral("name"), name}, {QStringLiteral("hue"), hue.toDouble()}, {QStringLiteral("vivid"), vivid.toDouble()},
+            {QStringLiteral("dark"), m.value(QStringLiteral("dark")).toBool()}, {QStringLiteral("sober"), m.value(QStringLiteral("sober")).toBool()},
+            {QStringLiteral("land"), lands.contains(land) ? land : lands.first()}};
 }
 
 QString Platform::clipboardText() const

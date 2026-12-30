@@ -4788,6 +4788,10 @@
         <source>Translating comics is off in Settings.</source>
         <translation>Traduire des BD est désactivé dans les réglages.</translation>
     </message>
+    <message>
+        <source>its pages did not come</source>
+        <translation>ses pages ne sont pas arrivées</translation>
+    </message>
 </context>
 <context>
     <name>Library</name>
@@ -5611,6 +5615,18 @@
         <source>Plays while it downloads, through a cache emptied when Aris closes.</source>
         <translation>Se lit pendant le téléchargement, via un cache vidé à la fermeture d’Aris.</translation>
     </message>
+    <message>
+        <source>“%1” is among your moods, and on</source>
+        <translation>« %1 » est parmi vos ambiances, et activée</translation>
+    </message>
+    <message>
+        <source>“%1” is among the moods of the sober style</source>
+        <translation>« %1 » est parmi les ambiances du style sobre</translation>
+    </message>
+    <message>
+        <source>“%1” is among the moods of the cozy style</source>
+        <translation>« %1 » est parmi les ambiances du style Douillet</translation>
+    </message>
 </context>
 <context>
     <name>MediaGrid</name>
@@ -5948,6 +5964,10 @@
         <source>New Mood</source>
         <translation>Nouvelle ambiance</translation>
     </message>
+    <message>
+        <source>From a File…</source>
+        <translation>Depuis un fichier…</translation>
+    </message>
 </context>
 <context>
     <name>MoodMaker</name>
@@ -6010,6 +6030,14 @@
     <message>
         <source>Done</source>
         <translation>OK</translation>
+    </message>
+    <message>
+        <source>Share…</source>
+        <translation>Partager…</translation>
+    </message>
+    <message>
+        <source>Saved: whoever opens that file has your mood</source>
+        <translation>Enregistré : qui ouvre ce fichier a votre ambiance</translation>
     </message>
 </context>
 <context>
@@ -6450,6 +6478,10 @@
     <message>
         <source>The website does not let its videos be read now. Try again in a while.</source>
         <translation>Le site ne laisse pas lire ses vidéos pour le moment. Réessayez dans un moment.</translation>
+    </message>
+    <message>
+        <source>This server only gives the video from its beginning: you can go as far as it has loaded.</source>
+        <translation>Ce serveur ne donne la vidéo que depuis le début : vous pouvez avancer jusqu’où elle est chargée.</translation>
     </message>
 </context>
 <context>
@@ -7234,6 +7266,26 @@
     <message>
         <source>Aris add-ons (%1)</source>
         <translation>Add-ons Aris (%1)</translation>
+    </message>
+    <message>
+        <source>Share a Mood</source>
+        <translation>Partager une ambiance</translation>
+    </message>
+    <message>
+        <source>Aris moods (%1)</source>
+        <translation>Ambiances d’Aris (%1)</translation>
+    </message>
+    <message>
+        <source>It could not be saved there: %1</source>
+        <translation>Impossible de l’enregistrer là : %1</translation>
+    </message>
+    <message>
+        <source>A Mood from a File</source>
+        <translation>Une ambiance depuis un fichier</translation>
+    </message>
+    <message>
+        <source>That file is not an Aris mood.</source>
+        <translation>Ce fichier n’est pas une ambiance d’Aris.</translation>
     </message>
 </context>
 <context>
@@ -9235,7 +9287,7 @@
     </message>
     <message>
         <source>From a File…</source>
-        <translation>D’un fichier…</translation>
+        <translation>Depuis un fichier…</translation>
     </message>
     <message>
         <source>Or its link</source>
@@ -9244,6 +9296,78 @@
     <message>
         <source>Getting it…</source>
         <translation>Téléchargement…</translation>
+    </message>
+    <message>
+        <source>Its pages did not come</source>
+        <translation>Ses pages ne sont pas arrivées</translation>
+    </message>
+    <message>
+        <source>%1: the translation stopped</source>
+        <translation>%1 : la traduction s’est arrêtée</translation>
+    </message>
+    <message>
+        <source>The chapter</source>
+        <translation>Le chapitre</translation>
+    </message>
+    <message>
+        <source>%1 is translated</source>
+        <translation>%1 est traduit</translation>
+    </message>
+    <message>
+        <source>This Chapter</source>
+        <translation>Ce chapitre</translation>
+    </message>
+    <message>
+        <source>The Next One</source>
+        <translation>Le suivant</translation>
+    </message>
+    <message>
+        <source>Correct a Bubble…</source>
+        <translation>Corriger une bulle…</translation>
+    </message>
+    <message>
+        <source>Waiting its turn</source>
+        <translation>En attente de son tour</translation>
+    </message>
+    <message>
+        <source>It stopped</source>
+        <translation>Arrêté</translation>
+    </message>
+    <message>
+        <source>All but %1</source>
+        <translation>Toutes sauf %1</translation>
+    </message>
+    <message>
+        <source>Translated</source>
+        <translation>Traduit</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Arrêter</translation>
+    </message>
+    <message>
+        <source>Translate Whole</source>
+        <translation>Traduire en entier</translation>
+    </message>
+    <message>
+        <source>Click the bubble to correct</source>
+        <translation>Cliquez sur la bulle à corriger</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>What the bubble says</source>
+        <translation>Ce que dit la bulle</translation>
+    </message>
+    <message>
+        <source>As It Was</source>
+        <translation>Comme avant</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
     </message>
 </context>
 <context>
@@ -14094,24 +14218,32 @@
         <translation>Ordre</translation>
     </message>
     <message>
-        <source>All genres</source>
-        <translation>Tous les genres</translation>
-    </message>
-    <message>
-        <source>%1 filters</source>
-        <translation>%1 filtres</translation>
-    </message>
-    <message>
-        <source>Filter</source>
-        <translation>Filtrer</translation>
-    </message>
-    <message>
         <source>Write one…</source>
         <translation>Écrivez-en un…</translation>
     </message>
     <message>
         <source>Up to %1 at once</source>
         <translation>Jusqu’à %1 à la fois</translation>
+    </message>
+    <message>
+        <source>1 title</source>
+        <translation>1 titre</translation>
+    </message>
+    <message>
+        <source>%1 titles</source>
+        <translation>%1 titres</translation>
+    </message>
+    <message>
+        <source>%1 titles so far</source>
+        <translation>%1 titres pour l’instant</translation>
+    </message>
+    <message>
+        <source>Filters</source>
+        <translation>Filtres</translation>
+    </message>
+    <message>
+        <source>Clear Filters</source>
+        <translation>Effacer les filtres</translation>
     </message>
 </context>
 <context>
@@ -15206,10 +15338,6 @@
         <translation>En ligne</translation>
     </message>
     <message>
-        <source>Filter</source>
-        <translation>Filtrer</translation>
-    </message>
-    <message>
         <source>Hide NSFW</source>
         <translation>Masquer le NSFW</translation>
     </message>
@@ -15220,6 +15348,10 @@
     <message>
         <source>Back to the top</source>
         <translation>Revenir en haut</translation>
+    </message>
+    <message>
+        <source>Filters</source>
+        <translation>Filtres</translation>
     </message>
 </context>
 <context>
@@ -16538,6 +16670,38 @@
     <message>
         <source>In VS mode’s note, the arrow goes to the next monitor.</source>
         <translation>Dans la note du mode VS, la flèche passe à l’écran suivant.</translation>
+    </message>
+    <message>
+        <source>A whole chapter, ready to read</source>
+        <translation>Un chapitre entier, prêt à lire</translation>
+    </message>
+    <message>
+        <source>In Translate, at the foot of the page: this chapter or the next one, translated while you do something else.</source>
+        <translation>Dans Traduire, au pied de la page : ce chapitre ou le suivant, traduit pendant que vous faites autre chose.</translation>
+    </message>
+    <message>
+        <source>Put a bubble right</source>
+        <translation>Corrigez une bulle</translation>
+    </message>
+    <message>
+        <source>With the right button on it, write what it should say. It stays that way.</source>
+        <translation>Avec le clic droit dessus, écrivez ce qu’elle devrait dire. Elle reste ainsi.</translation>
+    </message>
+    <message>
+        <source>TV mode: the filters, in sight</source>
+        <translation>Mode TV : les filtres, bien en vue</translation>
+    </message>
+    <message>
+        <source>At the left of each catalog, with what is chosen.</source>
+        <translation>À gauche de chaque catalogue, avec ce qui est choisi.</translation>
+    </message>
+    <message>
+        <source>Give your moods away</source>
+        <translation>Offrez vos ambiances</translation>
+    </message>
+    <message>
+        <source>Share makes a file of your mood. Whoever opens it has it too.</source>
+        <translation>Partager fait un fichier de votre ambiance. Qui l’ouvre l’a aussi.</translation>
     </message>
 </context>
 <context>

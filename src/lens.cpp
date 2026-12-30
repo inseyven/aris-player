@@ -1570,9 +1570,25 @@ Lens::Lens(QObject *parent) : QObject(parent)
     m_rest.setSingleShot(true);
     m_rest.setInterval(120000);
     connect(&m_rest, &QTimer::timeout, this, &Lens::stopIdle);
+    // (a page takes seconds, a minute on a slow processor the first time)
+    m_silent.setSingleShot(true);
+    m_silent.setInterval(150000);
+    connect(&m_silent, &QTimer::timeout, this, [this] {
+        if (!m_busy || !m_worker)
+            return;
+        qCWarning(lcLens) << "a page's reader says nothing: started again";
+        if (!m_current.again) {
+            m_current.again = true;
+            m_queue.prepend(m_current);
+            m_busy = false;
+        }
+        m_worker->kill();   // (its end goes on with the others)
+    });
     const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/lens");
     if (QFileInfo::exists(folder))
         endStrays(folder);
+    connect(this, &Lens::pageReady, this, &Lens::aheadSoon);
+    connect(this, &Lens::translationReady, this, &Lens::aheadSoon);
     m_state = kits().contains(QStringLiteral("lens")) ? QStringLiteral("ready") : QStringLiteral("absent");
 }
 
@@ -1760,6 +1776,7 @@ void Lens::remove(const QString &kit)
 {
     cancel();
     // (what waited is not started again while its files go)
+    dropAhead();
     m_queue.clear();
     m_wordsQueue.clear();
     if (m_llm) {
@@ -1830,6 +1847,7 @@ double Lens::cacheBytes() const
 
 void Lens::clearCache()
 {
+    dropAhead();
     m_queue.clear();
     m_wordsQueue.clear();
     if (m_llm) {
@@ -1871,6 +1889,7 @@ void Lens::setEnabled(bool on)
     if (on == enabled())
         return;
     store().setValue(QStringLiteral("translate/enabled"), on);
+    dropAhead();
     if (!on) {
         // (nothing of it left running: the reader and the translator stop)
         cancel();
@@ -2005,6 +2024,11 @@ bool Lens::installInto(const QString &base, int mask, const std::shared_ptr<std:
 
 QVariantMap Lens::page(const QString &source, const QString &language)
 {
+    return readPage(source, language, false);
+}
+
+QVariantMap Lens::readPage(const QString &source, const QString &language, bool ahead)
+{
     if (!enabled())
         return {{QStringLiteral("state"), QStringLiteral("failed")}, {QStringLiteral("error"), tr("Translating comics is off in Settings.")}};
     const QString key = source + QLatin1Char('|') + language;
@@ -2016,9 +2040,16 @@ QVariantMap Lens::page(const QString &source, const QString &language)
     }
     if (!ready())
         return {{QStringLiteral("state"), QStringLiteral("failed")}, {QStringLiteral("error"), QStringLiteral("absent")}};
-    for (const Job &j : std::as_const(m_queue))
-        if (j.source == source && j.language == language)
+    for (int i = 0; i < m_queue.size(); ++i)
+        if (m_queue.at(i).source == source && m_queue.at(i).language == language) {
+            // (it was only for later, and now it is looked at)
+            if (!ahead && m_queue.at(i).ahead) {
+                Job j = m_queue.takeAt(i);
+                j.ahead = false;
+                m_queue.insert(std::find_if(m_queue.cbegin(), m_queue.cend(), [](const Job &o) { return o.ahead; }) - m_queue.cbegin(), j);
+            }
             return {{QStringLiteral("state"), QStringLiteral("working")}};
+        }
     if ((m_busy && m_current.source == source && m_current.language == language) || m_reading.contains(key))
         return {{QStringLiteral("state"), QStringLiteral("working")}};
     Reader::Source src;
@@ -2029,7 +2060,7 @@ QVariantMap Lens::page(const QString &source, const QString &language)
     const QString cache = cacheDir();
     QPointer<Lens> self(this);
     const bool fine = fineCleaning();
-    QThreadPool::globalInstance()->start([self, src, source, language, key, cache, fine] {
+    QThreadPool::globalInstance()->start([self, src, source, language, key, cache, fine, ahead] {
         QByteArray data;
         QString error;
         if (src.kind == Reader::Source::File) {
@@ -2052,13 +2083,15 @@ QVariantMap Lens::page(const QString &source, const QString &language)
         Job job;
         job.source = source;
         job.language = language;
+        job.ahead = ahead;
+        const bool web = src.kind == Reader::Source::Web;
         if (!data.isEmpty()) {
             QDir().mkpath(cache + QStringLiteral("/in"));
             job.hash = hashOf(data);
             job.input = cache + QStringLiteral("/in/") + job.hash;
             // (".6": how it reads them now; an older reading is read again)
             // ("f": the drawings under the words put back by the cleaner)
-            const QString how = fine ? QStringLiteral(".6f.") : QStringLiteral(".6.");
+            const QString how = fine ? QStringLiteral(".7f.") : QStringLiteral(".6.");
             job.cleanPath = cache + QLatin1Char('/') + job.hash + how + QStringLiteral("png");
             job.jsonPath = cache + QLatin1Char('/') + job.hash + how + language + QStringLiteral(".json");
             if (!QFile::exists(job.jsonPath) || !QFile::exists(job.cleanPath)) {
@@ -2079,12 +2112,18 @@ QVariantMap Lens::page(const QString &source, const QString &language)
                 }
             }
         }
-        QMetaObject::invokeMethod(QCoreApplication::instance(), [self, job, key] {
+        QMetaObject::invokeMethod(QCoreApplication::instance(), [self, job, key, web] {
             if (!self)
                 return;
             self->m_reading.remove(key);
             if (job.hash.isEmpty()) {
-                // (not on disk yet: asked again once it is shown)
+                // (not on disk yet: asked again once it is shown. A file's that
+                // cannot be read, or one asked for ahead, has no other time)
+                if (!web || job.ahead) {
+                    self->m_done.insert(key, failure(QStringLiteral("no such page")));
+                    emit self->pageReady(job.source, job.language);
+                    self->translatePump();
+                }
                 return;
             }
             QFile json(job.jsonPath);
@@ -2097,7 +2136,10 @@ QVariantMap Lens::page(const QString &source, const QString &language)
                 self->translatePump();
                 return;
             }
-            self->m_queue.append(job);
+            // (those in sight before those for later)
+            self->m_queue.insert(job.ahead ? self->m_queue.size()
+                                           : std::find_if(self->m_queue.cbegin(), self->m_queue.cend(), [](const Job &o) { return o.ahead; })
+                                                 - self->m_queue.cbegin(), job);
             self->pump();
         }, Qt::QueuedConnection);
     });
@@ -2134,6 +2176,8 @@ void Lens::startWorker()
         if (m_busy) {
             qCWarning(lcLens) << "the worker stopped:" << gone->readAllStandardError().right(400);
             finish(failure(QStringLiteral("stopped")));
+        } else {
+            pump();
         }
     });
     connect(m_worker, &QProcess::started, m_worker, [proc = m_worker] { tieToAris(proc); });
@@ -2149,8 +2193,9 @@ void Lens::pump()
     if (!m_worker)
         startWorker();
     const QByteArray line = "L " + m_current.language.toUtf8() + ' ' + QUrl::toPercentEncoding(m_current.input) + ' '
-                            + QUrl::toPercentEncoding(m_current.cleanPath) + (m_current.cleanPath.contains(QStringLiteral(".5f.")) ? " fine" : "") + '\n';
+                            + QUrl::toPercentEncoding(m_current.cleanPath) + (m_current.cleanPath.contains(QStringLiteral(".7f.")) ? " fine" : "") + '\n';
     m_worker->write(line);
+    m_silent.start();
 }
 
 void Lens::onOutput()
@@ -2209,6 +2254,7 @@ void Lens::onOutput()
 void Lens::finish(const QVariantMap &result)
 {
     const Job job = m_current;
+    m_silent.stop();
     m_busy = false;
     m_done.insert(job.source + QLatin1Char('|') + job.language, result);
     emit pageReady(job.source, job.language);
@@ -2367,6 +2413,12 @@ QStringList Lens::namesSeen(const QStringList &sources, const QString &language)
 QVariantMap Lens::translation(const QString &source, const QString &from, const QString &to, const QString &engine,
                               const QString &names)
 {
+    return corrected(wordsOf(source, from, to, engine, names, false), source, from, to);
+}
+
+QVariantMap Lens::wordsOf(const QString &source, const QString &from, const QString &to, const QString &engine,
+                          const QString &names, bool ahead)
+{
     if (!enabled())
         return {{QStringLiteral("state"), QStringLiteral("failed")}, {QStringLiteral("error"), tr("Translating comics is off in Settings.")}};
     const QString key = source + QLatin1Char('|') + from + QLatin1Char('|') + to + QLatin1Char('|') + engine + QLatin1Char('|') + names;
@@ -2380,15 +2432,26 @@ QVariantMap Lens::translation(const QString &source, const QString &from, const 
         return {{QStringLiteral("state"), QStringLiteral("failed")}, {QStringLiteral("error"), QStringLiteral("absent")}};
     if (m_translating && m_words.key == key)
         return {{QStringLiteral("state"), QStringLiteral("working")}};
-    for (const Words &w : std::as_const(m_wordsQueue))
-        if (w.key == key)
+    const auto later = [](const Words &o) { return o.ahead; };
+    for (int i = 0; i < m_wordsQueue.size(); ++i)
+        if (m_wordsQueue.at(i).key == key) {
+            if (!ahead && m_wordsQueue.at(i).ahead) {
+                Words w = m_wordsQueue.takeAt(i);
+                w.ahead = false;
+                m_wordsQueue.insert(std::find_if(m_wordsQueue.cbegin(), m_wordsQueue.cend(), later) - m_wordsQueue.cbegin(), w);
+                readPage(source, from, false);
+            }
             return {{QStringLiteral("state"), QStringLiteral("working")}};
-    // (the same page with other names, or another translator: the one asked for before is no use now)
-    const auto stale = [&](const Words &o) { return o.source == source && o.from == from && o.to == to; };
-    m_wordsQueue.removeIf(stale);
-    if (m_translating && stale(m_words)) {
-        ++m_wordsSerial;   // (its answer, when it comes, is dropped)
-        m_translating = false;
+        }
+    // (the same page with other names, or another translator: the one asked for before is no use now.
+    // Not those of a chapter translated ahead: they are another's)
+    if (!ahead) {
+        const auto stale = [&](const Words &o) { return !o.ahead && o.source == source && o.from == from && o.to == to; };
+        m_wordsQueue.removeIf(stale);
+        if (m_translating && stale(m_words)) {
+            ++m_wordsSerial;   // (its answer, when it comes, is dropped)
+            m_translating = false;
+        }
     }
     Words w;
     w.source = source;
@@ -2397,7 +2460,8 @@ QVariantMap Lens::translation(const QString &source, const QString &from, const 
     w.engine = engine;
     w.names = names;
     w.key = key;
-    m_wordsQueue.append(w);
+    w.ahead = ahead;
+    m_wordsQueue.insert(ahead ? m_wordsQueue.size() : std::find_if(m_wordsQueue.cbegin(), m_wordsQueue.cend(), later) - m_wordsQueue.cbegin(), w);
     translatePump();
     return {{QStringLiteral("state"), QStringLiteral("working")}};
 }
@@ -2407,7 +2471,7 @@ void Lens::translatePump()
     // (while one is being said, those said before are given all the same)
     for (int i = 0; i < m_wordsQueue.size(); ++i) {
         Words w = m_wordsQueue.at(i);
-        const QVariantMap read = page(w.source, w.from);
+        const QVariantMap read = readPage(w.source, w.from, w.ahead);
         const QString state = read.value(QStringLiteral("state")).toString();
         if (state == u"working")
             continue;   // (its pageReady brings it back here)
@@ -2633,9 +2697,286 @@ void Lens::finishWords(const QString &error)
     restIdle();
 }
 
+// ---- a chapter ahead of its reading -----------------------------------------------------------
+// Two of its pages at a time (one is read while the other is translated), so a
+// page looked at waits for one at most.
+
+QVariantList Lens::ahead() const
+{
+    QVariantList out;
+    for (const Ahead &a : m_ahead)
+        out.append(QVariantMap{{QStringLiteral("key"), a.key}, {QStringLiteral("title"), a.title},
+                               {QStringLiteral("total"), a.sources.size()}, {QStringLiteral("done"), a.done},
+                               {QStringLiteral("failed"), a.failed}, {QStringLiteral("state"), a.state},
+                               {QStringLiteral("error"), a.error}});
+    return out;
+}
+
+void Lens::translateAhead(const QString &key, const QString &title, const QStringList &sources, const QString &from,
+                          const QString &to, const QString &engine, const QString &names)
+{
+    if (!enabled() || !ready() || key.isEmpty() || sources.isEmpty())
+        return;
+    for (const Ahead &a : std::as_const(m_ahead))
+        if (a.key == key && (a.state == u"waiting" || a.state == u"working"))
+            return;
+    m_ahead.removeIf([&](const Ahead &a) { return a.key == key; });
+    // (of those done, the last few)
+    while (m_ahead.size() > 8 && m_ahead.first().state != u"waiting" && m_ahead.first().state != u"working")
+        m_ahead.removeFirst();
+    Ahead a;
+    a.key = key;
+    a.title = title;
+    a.sources = sources;
+    a.from = from;
+    a.to = to;
+    a.engine = engine;
+    a.names = names;
+    m_ahead.append(a);
+    emit aheadChanged();
+    aheadSoon();
+}
+
+void Lens::stopAhead(const QString &key)
+{
+    // (what it has done stays done; the page it was at is finished, for whoever opens it)
+    if (m_ahead.removeIf([&](const Ahead &a) { return a.key == key; }) == 0)
+        return;
+    m_wordsQueue.removeIf([](const Words &w) { return w.ahead; });
+    m_queue.removeIf([](const Job &j) { return j.ahead; });
+    for (Ahead &a : m_ahead)   // (another's, taken with them: asked for again)
+        a.state = a.state == u"working" ? QStringLiteral("waiting") : a.state;
+    emit aheadChanged();
+    aheadSoon();
+    restIdle();
+}
+
+void Lens::dropAhead()
+{
+    if (m_ahead.isEmpty())
+        return;
+    m_ahead.clear();
+    emit aheadChanged();
+}
+
+bool Lens::aheadGoing() const
+{
+    return std::any_of(m_ahead.cbegin(), m_ahead.cend(), [](const Ahead &a) { return a.state == u"waiting" || a.state == u"working"; });
+}
+
+// (once, after what is being done now: the signals that call for it come in the middle of it)
+void Lens::aheadSoon()
+{
+    if (m_aheadAsked || !aheadGoing())
+        return;
+    m_aheadAsked = true;
+    QMetaObject::invokeMethod(this, [this] { m_aheadAsked = false; aheadStep(); }, Qt::QueuedConnection);
+}
+
+void Lens::aheadOver(Ahead &a, const QString &error)
+{
+    a.state = error.isEmpty() ? QStringLiteral("done") : QStringLiteral("failed");
+    a.error = error;
+    a.flying.clear();
+    a.coming.clear();
+    const QString key = a.key, title = a.title;
+    qCInfo(lcLens).noquote() << "a chapter ahead:" << a.done << "pages," << a.failed << "not" << error;
+    emit aheadChanged();
+    emit aheadFinished(key, title, error);
+    aheadSoon();
+    restIdle();
+}
+
+void Lens::aheadStep()
+{
+    const auto at = std::find_if(m_ahead.begin(), m_ahead.end(), [](const Ahead &a) { return a.state == u"waiting" || a.state == u"working"; });
+    if (at == m_ahead.end())
+        return;
+    Ahead &a = *at;
+    const int before = a.done + a.failed;
+    const bool starting = a.state == u"waiting";
+    a.state = QStringLiteral("working");
+    // how the ones asked for are doing: {true} when it is over
+    const auto settle = [&](const QVariantMap &r) {
+        const QString state = r.value(QStringLiteral("state")).toString();
+        if (state == u"working")
+            return false;
+        if (state == u"done") {
+            ++a.done;
+            a.inRow = 0;
+        } else {
+            ++a.failed;
+            ++a.inRow;
+            a.error = r.value(QStringLiteral("error")).toString();
+        }
+        return true;
+    };
+    for (const QString &source : a.flying.values())
+        if (settle(wordsOf(source, a.from, a.to, a.engine, a.names, true)))
+            a.flying.remove(source);
+    while (a.inRow < 3 && a.flying.size() + a.coming.size() < 2 && a.next < a.sources.size()) {
+        const QString source = a.sources.at(a.next++);
+        Reader::Source src;
+        if (!Reader::source(QString(source).remove(QStringLiteral("image://arispage/")).section(QLatin1Char('?'), 0, 0), &src)) {
+            ++a.failed;
+            continue;
+        }
+        if (src.kind == Reader::Source::Web && !QFileInfo::exists(Reader::pageCacheFile(src.url))) {
+            // (it has not been seen: fetched first, as the pages next to the one read are)
+            a.coming.insert(source);
+            const QString key = a.key;
+            Http::get(src.url, src.headers, this, [this, key, source, url = src.url](int status, const QByteArray &body, const QString &) {
+                const bool kept = status == 200 && Reader::storePage(url, body);
+                for (Ahead &b : m_ahead) {
+                    if (b.key != key || !b.coming.remove(source))
+                        continue;
+                    if (kept) {
+                        b.flying.insert(source);
+                    } else {
+                        ++b.failed;
+                        ++b.inRow;
+                        b.error = tr("its pages did not come");
+                        emit aheadChanged();
+                    }
+                }
+                aheadSoon();
+            }, 64 * 1024 * 1024, 30000, Http::Lane::Pictures);
+            continue;
+        }
+        if (!settle(wordsOf(source, a.from, a.to, a.engine, a.names, true)))
+            a.flying.insert(source);
+    }
+    // (one after another failed: something is wrong with all of them)
+    if (a.inRow >= 3) {
+        aheadOver(a, a.error.isEmpty() ? QStringLiteral("?") : a.error);
+        return;
+    }
+    if (a.flying.isEmpty() && a.coming.isEmpty() && a.next >= a.sources.size()) {
+        aheadOver(a, a.done == 0 ? (a.error.isEmpty() ? QStringLiteral("?") : a.error) : QString());
+        return;
+    }
+    if (starting || a.done + a.failed != before)
+        emit aheadChanged();
+}
+
+// ---- put right by hand ------------------------------------------------------------------------
+// Beside the user's other things, not with the pages read: those are cleared.
+// One file a page and language, {"<bubble>": {"read": what it said, "said": theirs}}.
+
+namespace {
+QString fixesFile(const QString &key)
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/reading-words/") + key + QStringLiteral(".json");
+}
+}
+
+QString Lens::fixesKey(const QString &source, const QString &from, const QString &to) const
+{
+    const auto it = m_done.constFind(source + QLatin1Char('|') + from);
+    if (it == m_done.constEnd())
+        return {};
+    // (its wiped page's name begins with the hash of its bytes)
+    const QString hash = QFileInfo(QUrl(it->value(QStringLiteral("clean")).toString()).toLocalFile()).fileName().section(QLatin1Char('.'), 0, 0);
+    return hash.isEmpty() ? QString() : hash + QLatin1Char('.') + from + QLatin1Char('-') + to;
+}
+
+QJsonObject &Lens::fixes(const QString &key)
+{
+    const auto it = m_fixes.find(key);
+    if (it != m_fixes.end())
+        return *it;
+    QFile f(fixesFile(key));
+    return *m_fixes.insert(key, f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.read(1024 * 1024)).object() : QJsonObject());
+}
+
+QVariantMap Lens::corrected(const QVariantMap &words, const QString &source, const QString &from, const QString &to)
+{
+    if (words.value(QStringLiteral("state")).toString() != u"done")
+        return words;
+    const QString key = fixesKey(source, from, to);
+    if (key.isEmpty() || fixes(key).isEmpty())
+        return words;
+    const QJsonObject all = fixes(key);
+    const QVariantList blocks = m_done.value(source + QLatin1Char('|') + from).value(QStringLiteral("blocks")).toList();
+    const auto read = [&](int i) { return i >= 0 && i < blocks.size() ? blocks.at(i).toMap().value(QStringLiteral("text")).toString() : QString(); };
+    QVariantMap out = words;
+    QVariantList texts = words.value(QStringLiteral("texts")).toList(), which;
+    while (texts.size() < blocks.size())
+        texts.append(QString());
+    for (auto it = all.begin(); it != all.end(); ++it) {
+        const QJsonObject one = it->toObject();
+        const QString was = one.value(QStringLiteral("read")).toString();
+        // (the page read again another way: its bubble by what it said)
+        int i = it.key().toInt();
+        if (read(i) != was) {
+            i = -1;
+            for (int k = 0; k < blocks.size() && i < 0; ++k)
+                if (read(k) == was)
+                    i = k;
+        }
+        if (i < 0)
+            continue;
+        texts[i] = one.value(QStringLiteral("said")).toString();
+        which.append(i);
+    }
+    out.insert(QStringLiteral("texts"), texts);
+    out.insert(QStringLiteral("corrected"), which);
+    return out;
+}
+
+void Lens::saveFixes(const QString &key, const QString &source, const QString &to)
+{
+    const QString path = fixesFile(key);
+    if (fixes(key).isEmpty()) {
+        QFile::remove(path);
+    } else {
+        QDir().mkpath(QFileInfo(path).absolutePath());
+        QSaveFile f(path);
+        if (f.open(QIODevice::WriteOnly)) {
+            f.write(QJsonDocument(fixes(key)).toJson(QJsonDocument::Compact));
+            f.commit();
+        }
+    }
+    emit translationReady(source, to);
+}
+
+void Lens::correct(const QString &source, const QString &from, const QString &to, int index, const QString &said)
+{
+    const QString key = fixesKey(source, from, to);
+    const QVariantList blocks = m_done.value(source + QLatin1Char('|') + from).value(QStringLiteral("blocks")).toList();
+    if (key.isEmpty() || index < 0 || index >= blocks.size())
+        return;
+    fixes(key).insert(QString::number(index), QJsonObject{{QStringLiteral("read"), blocks.at(index).toMap().value(QStringLiteral("text")).toString()},
+                                                          {QStringLiteral("said"), said.trimmed().left(1000)}});
+    saveFixes(key, source, to);
+}
+
+void Lens::uncorrect(const QString &source, const QString &from, const QString &to, int index)
+{
+    const QString key = fixesKey(source, from, to);
+    if (key.isEmpty())
+        return;
+    const QString read = m_done.value(source + QLatin1Char('|') + from).value(QStringLiteral("blocks")).toList().value(index).toMap()
+                             .value(QStringLiteral("text")).toString();
+    QJsonObject &all = fixes(key);
+    const auto was = [&](const QString &k) { return all.value(k).toObject().value(QStringLiteral("read")).toString(); };
+    const QString own = QString::number(index);
+    if (was(own) == read) {
+        all.remove(own);
+    } else {
+        // (kept under the number it had when the page was read another way)
+        for (const QString &k : all.keys())
+            if (was(k) == read) {
+                all.remove(k);
+                break;
+            }
+    }
+    saveFixes(key, source, to);
+}
+
 void Lens::restIdle()
 {
-    if (m_busy || m_translating || !m_queue.isEmpty() || !m_wordsQueue.isEmpty())
+    if (m_busy || m_translating || !m_queue.isEmpty() || !m_wordsQueue.isEmpty() || aheadGoing())
         m_rest.stop();
     else
         m_rest.start();
@@ -2643,7 +2984,7 @@ void Lens::restIdle()
 
 void Lens::stopIdle()
 {
-    if (m_busy || m_translating || !m_queue.isEmpty() || !m_wordsQueue.isEmpty())
+    if (m_busy || m_translating || !m_queue.isEmpty() || !m_wordsQueue.isEmpty() || aheadGoing())
         return;
     for (QProcess **which : {&m_llm, &m_worker}) {
         QProcess *proc = *which;

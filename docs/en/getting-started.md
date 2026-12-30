@@ -85,6 +85,11 @@ light and the place you read in.
 computer**: no page leaves it. The first time it downloads the translator
 (about 2 GB for the fast one, more for the careful one).
 
+- **A whole chapter ahead**: in the same note, this chapter or the next one. You can go
+  on reading, or close the reader: it goes on while Aris is open.
+- **A bubble that reads wrong**: click it with the right button and write it yourself.
+  *As It Was* gives back the translator's.
+
 ## On the TV
 
 ![TV mode](../img/en/tv.webp)

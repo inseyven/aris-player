@@ -504,6 +504,7 @@ Window {
     Connections {
         target: Player
         function onOpenFailed(why) { win.osd(why) }
+        function onNotice(text) { win.osd(text) }
     }
     // a new version's changes, once, when it first opens (before the note
     // of a newer one; never over a video or the introduction)
@@ -674,6 +675,26 @@ Window {
             Player.openExternal(urls)
     }
 
+    // a mood that came in a file: worn at once, when it is of the style that is on
+    function takeMood(m) {
+        if (m.error) {
+            osd(m.error)
+            return
+        }
+        const key = Theme.takeMood(m), name = Theme.moods[key].name
+        if (!!m.sober === Theme.sober) {
+            Theme.wear(key)
+            osd(qsTr("“%1” is among your moods, and on").arg(name))
+        } else {
+            osd(m.sober ? qsTr("“%1” is among the moods of the sober style").arg(name) : qsTr("“%1” is among the moods of the cozy style").arg(name))
+        }
+    }
+    Connections {
+        target: Platform
+        function onMoodOpened(path) { win.takeMood(Platform.readMood(path)) }
+    }
+    // a file's path, out of its address
+    function pathOf(url) { return decodeURIComponent(url.replace(/^file:\/\/(?=\/)/, "")).replace(/^\/(?=[A-Za-z]:)/, "") }
     // dropped files: subtitles join the video that is playing, the rest plays
     function openDropped(urls) {
         const subtitle = /\.(srt|ass|ssa|vtt|sub|sup|idx|smi|sbv|ttml|lrc)$/i
@@ -682,6 +703,11 @@ Window {
             for (const u of list)
                 Player.addSubtitle(u)
             osd(list.length === 1 ? qsTr("Subtitles added") : qsTr("%1 subtitles added").arg(list.length))
+            return
+        }
+        // (moods others made)
+        if (list.length > 0 && list.every(u => /^file:.*\.arismood$/i.test(u))) {
+            list.forEach(u => takeMood(Platform.readMood(pathOf(u))))
             return
         }
         // (a background for the reader)

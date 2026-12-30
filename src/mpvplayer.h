@@ -394,6 +394,8 @@ signals:
     // a link that could not even be given to mpv (a MEGA link without its
     // file): why, in words
     void openFailed(const QString &why);
+    // (something to say of what plays)
+    void notice(const QString &text);
     // protected video that did not play: what it was, why (in words)
     void protectedFailed(const QString &url, const QString &why);
     void protectedVideoChanged();
@@ -431,6 +433,22 @@ private:
     QString streamOptions(const QString &url, const QString &title, const QVariantMap &headers, double start);
     void applyShaders(const QStringList &paths);
     QStringList m_appliedShaders;
+    // ---- a video on the web that opens as if it could not be moved through (StreamCheck) ----
+    void checkStream();
+    void openAgain(double at);
+    // its length, while it is not said and grows as it loads: from how much of the
+    // file that much of it is
+    double wholeLength(double known);
+    // (past what has loaded, where only that can be reached: said, and true)
+    bool noFurther(double to);
+    struct Opened { QVariantMap headers; double start = 0; bool checked = false; };
+    QHash<QString, Opened> m_opened;       // how each link was opened
+    QSet<QString> m_inPieces;              // those whose server gives pieces, though it does not say so
+    QHash<QString, QString> m_closedLists; // HLS films whose list was not closed: the copy opened in its place
+    bool m_cacheOnly = false;              // only what has loaded can be reached
+    int m_grew = 0;
+    double m_guess = 0;
+    qint64 m_wholeBytes = -1;              // (of what plays now, when mpv does not know)
     QSet<QString> m_guardedLinks; // opened with headers of their own
 
     Settings *m_settings = nullptr;

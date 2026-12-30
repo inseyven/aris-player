@@ -344,6 +344,15 @@ QtObject {
         const at = ownMoods.findIndex(x => x.key === o.key)
         Settings.ownMoods = JSON.stringify(at < 0 ? ownMoods.concat([o]) : ownMoods.map((x, i) => i === at ? o : x))
     }
+    // one that came in a file ({name, hue, vivid, dark, sober, land}): kept, unless
+    // the same one is there already. Its key
+    function takeMood(o) {
+        const same = ownMoods.find(x => ["name", "hue", "vivid", "dark", "sober", "land"].every(k => x[k] === o[k]))
+        const key = same ? same.key : "own-" + Date.now().toString(36)
+        if (!same)
+            keepOwnMood(Object.assign({ key: key }, o, { name: o.name || qsTr("Mine") }))
+        return key
+    }
     function dropOwnMood(key) { Settings.ownMoods = JSON.stringify(ownMoods.filter(o => o.key !== key)) }
     // the mood chosen, in the style it is of
     function wear(key) {

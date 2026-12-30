@@ -4811,6 +4811,10 @@
         <source>Translating comics is off in Settings.</source>
         <translation>Traducerea benzilor desenate e dezactivată în Setări.</translation>
     </message>
+    <message>
+        <source>its pages did not come</source>
+        <translation>paginile lui nu au venit</translation>
+    </message>
 </context>
 <context>
     <name>Library</name>
@@ -5634,6 +5638,18 @@
         <source>Plays while it downloads, through a cache emptied when Aris closes.</source>
         <translation>Se redă în timp ce se descarcă, printr-un cache golit la închiderea Aris.</translation>
     </message>
+    <message>
+        <source>“%1” is among your moods, and on</source>
+        <translation>„%1” este printre atmosferele tale și este activă</translation>
+    </message>
+    <message>
+        <source>“%1” is among the moods of the sober style</source>
+        <translation>„%1” este printre atmosferele stilului sobru</translation>
+    </message>
+    <message>
+        <source>“%1” is among the moods of the cozy style</source>
+        <translation>„%1” este printre atmosferele stilului Primitor</translation>
+    </message>
 </context>
 <context>
     <name>MediaGrid</name>
@@ -5973,6 +5989,10 @@
         <source>New Mood</source>
         <translation>Atmosferă nouă</translation>
     </message>
+    <message>
+        <source>From a File…</source>
+        <translation>Dintr-un fișier…</translation>
+    </message>
 </context>
 <context>
     <name>MoodMaker</name>
@@ -6035,6 +6055,14 @@
     <message>
         <source>Done</source>
         <translation>Gata</translation>
+    </message>
+    <message>
+        <source>Share…</source>
+        <translation>Partajează…</translation>
+    </message>
+    <message>
+        <source>Saved: whoever opens that file has your mood</source>
+        <translation>Salvat: cine deschide fișierul are atmosfera ta</translation>
     </message>
 </context>
 <context>
@@ -6475,6 +6503,10 @@
     <message>
         <source>The website does not let its videos be read now. Try again in a while.</source>
         <translation>Site-ul nu lasă acum videoclipurile să fie citite. Încearcă din nou peste puțin timp.</translation>
+    </message>
+    <message>
+        <source>This server only gives the video from its beginning: you can go as far as it has loaded.</source>
+        <translation>Acest server dă videoclipul doar de la început: poți merge până unde s-a încărcat.</translation>
     </message>
 </context>
 <context>
@@ -7259,6 +7291,26 @@
     <message>
         <source>Aris add-ons (%1)</source>
         <translation>Add-on-uri Aris (%1)</translation>
+    </message>
+    <message>
+        <source>Share a Mood</source>
+        <translation>Partajează o atmosferă</translation>
+    </message>
+    <message>
+        <source>Aris moods (%1)</source>
+        <translation>Atmosfere Aris (%1)</translation>
+    </message>
+    <message>
+        <source>It could not be saved there: %1</source>
+        <translation>Nu s-a putut salva acolo: %1</translation>
+    </message>
+    <message>
+        <source>A Mood from a File</source>
+        <translation>O atmosferă dintr-un fișier</translation>
+    </message>
+    <message>
+        <source>That file is not an Aris mood.</source>
+        <translation>Acel fișier nu este o atmosferă Aris.</translation>
     </message>
 </context>
 <context>
@@ -9283,6 +9335,78 @@
     <message>
         <source>Getting it…</source>
         <translation>Se descarcă…</translation>
+    </message>
+    <message>
+        <source>Its pages did not come</source>
+        <translation>Paginile lui nu au venit</translation>
+    </message>
+    <message>
+        <source>%1: the translation stopped</source>
+        <translation>%1: traducerea s-a oprit</translation>
+    </message>
+    <message>
+        <source>The chapter</source>
+        <translation>Capitolul</translation>
+    </message>
+    <message>
+        <source>%1 is translated</source>
+        <translation>%1 este tradus</translation>
+    </message>
+    <message>
+        <source>This Chapter</source>
+        <translation>Acest capitol</translation>
+    </message>
+    <message>
+        <source>The Next One</source>
+        <translation>Următorul</translation>
+    </message>
+    <message>
+        <source>Correct a Bubble…</source>
+        <translation>Corectează un balon…</translation>
+    </message>
+    <message>
+        <source>Waiting its turn</source>
+        <translation>Își așteaptă rândul</translation>
+    </message>
+    <message>
+        <source>It stopped</source>
+        <translation>S-a oprit</translation>
+    </message>
+    <message>
+        <source>All but %1</source>
+        <translation>Toate în afară de %1</translation>
+    </message>
+    <message>
+        <source>Translated</source>
+        <translation>Tradus</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Oprește</translation>
+    </message>
+    <message>
+        <source>Translate Whole</source>
+        <translation>Traduce tot</translation>
+    </message>
+    <message>
+        <source>Click the bubble to correct</source>
+        <translation>Fă clic pe balonul de corectat</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Gata</translation>
+    </message>
+    <message>
+        <source>What the bubble says</source>
+        <translation>Ce spune balonul</translation>
+    </message>
+    <message>
+        <source>As It Was</source>
+        <translation>Cum era</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Salvează</translation>
     </message>
 </context>
 <context>
@@ -14144,24 +14268,32 @@
         <translation>Ordine</translation>
     </message>
     <message>
-        <source>All genres</source>
-        <translation>Toate genurile</translation>
-    </message>
-    <message>
-        <source>%1 filters</source>
-        <translation>%1 filtre</translation>
-    </message>
-    <message>
-        <source>Filter</source>
-        <translation>Filtru</translation>
-    </message>
-    <message>
         <source>Write one…</source>
         <translation>Scrie unul…</translation>
     </message>
     <message>
         <source>Up to %1 at once</source>
         <translation>Până la %1 odată</translation>
+    </message>
+    <message>
+        <source>1 title</source>
+        <translation>1 titlu</translation>
+    </message>
+    <message>
+        <source>%1 titles</source>
+        <translation>%1 titluri</translation>
+    </message>
+    <message>
+        <source>%1 titles so far</source>
+        <translation>%1 titluri până acum</translation>
+    </message>
+    <message>
+        <source>Filters</source>
+        <translation>Filtre</translation>
+    </message>
+    <message>
+        <source>Clear Filters</source>
+        <translation>Șterge filtrele</translation>
     </message>
 </context>
 <context>
@@ -15258,10 +15390,6 @@
         <translation>Online</translation>
     </message>
     <message>
-        <source>Filter</source>
-        <translation>Filtru</translation>
-    </message>
-    <message>
         <source>Hide NSFW</source>
         <translation>Ascunde NSFW</translation>
     </message>
@@ -15272,6 +15400,10 @@
     <message>
         <source>Back to the top</source>
         <translation>Înapoi sus</translation>
+    </message>
+    <message>
+        <source>Filters</source>
+        <translation>Filtre</translation>
     </message>
 </context>
 <context>
@@ -16590,6 +16722,38 @@
     <message>
         <source>In VS mode’s note, the arrow goes to the next monitor.</source>
         <translation>În nota modului VS, săgeata trece la monitorul următor.</translation>
+    </message>
+    <message>
+        <source>A whole chapter, ready to read</source>
+        <translation>Un capitol întreg, gata de citit</translation>
+    </message>
+    <message>
+        <source>In Translate, at the foot of the page: this chapter or the next one, translated while you do something else.</source>
+        <translation>În Traducere, în josul paginii: acest capitol sau următorul, tradus în timp ce faci altceva.</translation>
+    </message>
+    <message>
+        <source>Put a bubble right</source>
+        <translation>Corectează un balon</translation>
+    </message>
+    <message>
+        <source>With the right button on it, write what it should say. It stays that way.</source>
+        <translation>Cu butonul drept pe el, scrie ce ar trebui să spună. Rămâne așa.</translation>
+    </message>
+    <message>
+        <source>TV mode: the filters, in sight</source>
+        <translation>Modul TV: filtrele, la vedere</translation>
+    </message>
+    <message>
+        <source>At the left of each catalog, with what is chosen.</source>
+        <translation>În stânga fiecărui catalog, cu ce ai ales.</translation>
+    </message>
+    <message>
+        <source>Give your moods away</source>
+        <translation>Dăruiește-ți atmosferele</translation>
+    </message>
+    <message>
+        <source>Share makes a file of your mood. Whoever opens it has it too.</source>
+        <translation>Partajează face un fișier din atmosfera ta. Cine îl deschide o are și el.</translation>
     </message>
 </context>
 <context>

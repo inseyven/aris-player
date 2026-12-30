@@ -129,12 +129,21 @@ public:
     Q_INVOKABLE QString pickFolder(const QString &title);
     // an ARIS add-on's file (.arise, or a .zip of its folder): "" if none
     Q_INVOKABLE QString pickAddonFile(const QString &title);
+    // a mood of one's own as a file (.arismood), to give to others: where to, asked
+    // for. {path} where it is, {error} why not, {} not wanted after all
+    Q_INVOKABLE QVariantMap saveMood(const QVariantMap &mood);
+    // one of them, chosen or given: {name, hue, vivid, dark, sober, land}, or {error}; {} none chosen
+    Q_INVOKABLE QVariantMap pickMood();
+    Q_INVOKABLE QVariantMap readMood(const QString &path) const;
+    static bool isMoodFile(const QString &path) { return path.endsWith(QLatin1String(".arismood"), Qt::CaseInsensitive); }
     // the system's Videos and Music folders (those that exist)
     Q_INVOKABLE QVariantList standardFolders() const;
     // the keys held right now (Ctrl, Shift…): Qt.ControlModifier | …
     Q_INVOKABLE int keyboardModifiers() const;
 
 signals:
+    // (a double click on it, or it given to ARIS)
+    void moodOpened(const QString &path);
     void aboutToExit();
     void exitRequested();
     void clipboardChanged();

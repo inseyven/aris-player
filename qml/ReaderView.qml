@@ -457,7 +457,7 @@ FocusScope {
     property string settingsAt: "bottom"
     // (how the pages go)
     property bool layoutOpen: false
-    readonly property bool noteOpen: settingsOpen || translateOpen || chaptersOpen || layoutOpen
+    readonly property bool noteOpen: settingsOpen || translateOpen || chaptersOpen || layoutOpen || bubble !== null
     // a tray at the foot and two tabs at the top, in place of the bars
     readonly property bool tray: !tv
     readonly property bool local: Reader.isLocal(workKey)
@@ -487,7 +487,75 @@ FocusScope {
         else
             goTo(p)
     }
+    // ---- a bubble put right by hand: chosen on the page (from the translate note, or
+    // with the right button on it), its words changed in a small note beside it ----
+    property bool correcting: false
+    // { source, index, read, said, corrected, at (its place, here) }, or null
+    property var bubble: null
+    onTranslatingChanged: if (!translating) { correcting = false; bubble = null }
+    onChapterChanged: { correcting = false; bubble = null }
+    function askBubble(sheet, index, at) {
+        const p = sheet.mapToItem(root, at.x, at.y), q = sheet.mapToItem(root, at.x + at.width, at.y + at.height)
+        putNotesAway()
+        bubble = { source: sheet.source, index: index, read: (sheet.lensPage.blocks[index] || {}).text || "",
+                   said: (sheet.lensWords.texts || [])[index] || "", corrected: sheet.corrected.indexOf(index) >= 0,
+                   at: Qt.rect(Math.min(p.x, q.x), Math.min(p.y, q.y), Math.abs(q.x - p.x), Math.abs(q.y - p.y)) }
+        bubbleNote.show()
+    }
+    function endBubble(keep) {
+        const b = bubble
+        if (!b)
+            return
+        bubble = null
+        const said = bubbleField.text.trim()
+        if (keep && said !== b.said.trim())
+            Lens.correct(b.source, tFrom, tTo, b.index, said)
+        takeKeys()
+    }
+
+    // ---- a chapter translated before it is read ----
+    readonly property string aheadHow: tFrom + ">" + tTo + "|" + tEngine + "|" + tNames
+    function aheadKey(c) { return c ? workKey + "|" + c.id + "|" + aheadHow : "" }
+    function aheadOf(c) { return Lens.ahead.find(a => a.key === aheadKey(c)) || null }
+    // (the next one's pages have to be asked for first)
+    property int aheadRequest: -1
+    property var aheadChapter: null
+    function translateChapter(c) {
+        if (!c)
+            return
+        if (c.id === chapter.id) {
+            Lens.translateAhead(aheadKey(c), chapterName(c), pages, tFrom, tTo, tEngine, tNames)
+        } else {
+            aheadChapter = c
+            aheadRequest = Reader.open(work, c)
+        }
+        if (prefs.translate !== true)
+            setPref("translate", true)
+    }
+    Connections {
+        target: Reader
+        function onOpened(request, result, error) {
+            if (request !== root.aheadRequest)
+                return
+            root.aheadRequest = -1
+            if (error || !(result.pages || []).length)
+                root.notice(error || qsTr("Its pages did not come"))
+            else
+                Lens.translateAhead(root.aheadKey(root.aheadChapter), root.chapterName(root.aheadChapter), result.pages, root.tFrom, root.tTo, root.tEngine, root.tNames)
+        }
+    }
+    Connections {
+        target: Lens
+        enabled: root.visible
+        function onAheadFinished(key, title, error) {
+            if (error)
+                root.notice(qsTr("%1: the translation stopped").arg(title || qsTr("The chapter")))
+            else
+                root.notice(qsTr("%1 is translated").arg(title || qsTr("The chapter")))
+        }
+    }
     function putNotesAway() {
+        endBubble(true)
         settingsOpen = false
         translateOpen = false
         chaptersOpen = false
@@ -551,7 +619,9 @@ FocusScope {
         let used = true
         switch (key) {
         case Qt.Key_Escape:
-            if (noteOpen) putNotesAway()
+            if (bubble) endBubble(false)
+            else if (noteOpen) putNotesAway()
+            else if (correcting) correcting = false
             else if (zoom.scale > 1) zoom.reset()
             else if (autoOn) autoStop()
             else close()
@@ -819,6 +889,9 @@ FocusScope {
                             lensTo: root.tTo
                             lensEngine: root.tEngine
                             lensNames: root.tNames
+                            correctable: !root.tv
+                            correcting: root.correcting
+                            onBubbleAsked: (i, at) => root.askBubble(this, i, at)
                             // the space each page has: half of it for two
                             readonly property real boxW: paged.width / root.shownPages.length
                             readonly property real boxH: paged.height
@@ -956,7 +1029,7 @@ FocusScope {
             }
             TapHandler {
                 // (a note open: the click puts it away, and that is all it does)
-                enabled: !root.noteOpen
+                enabled: !root.noteOpen && !root.correcting
                 // (the sides turn the page; the middle brings the bars, or sends them)
                 onTapped: (point) => {
                     const x = point.position.x
@@ -996,6 +1069,9 @@ FocusScope {
                 lensTo: root.tTo
                 lensEngine: root.tEngine
                 lensNames: root.tNames
+                correctable: !root.tv
+                correcting: root.correcting
+                onBubbleAsked: (i, at) => root.askBubble(this, i, at)
                 width: strip.width
                 height: width / (implicitRatio > 0 ? implicitRatio : 0.7)
                 decodeWidth: Math.round(strip.width * Screen.devicePixelRatio)
@@ -1031,7 +1107,7 @@ FocusScope {
             }
             onMovementStarted: if (root.chrome) root.chrome = false
             // (going by itself: a click stops it, another sends it on)
-            TapHandler { enabled: !root.noteOpen; onTapped: root.autoOn ? root.autoToggle() : root.chrome ? (root.chrome = false) : root.wake() }
+            TapHandler { enabled: !root.noteOpen && !root.correcting; onTapped: root.autoOn ? root.autoToggle() : root.chrome ? (root.chrome = false) : root.wake() }
             WheelHandler {
                 enabled: root.autoOn
                 target: null
@@ -1872,6 +1948,15 @@ FocusScope {
                         function onPageReady() { namesOffered.look() }
                     }
                 }
+                Rectangle { Layout.fillWidth: true; Layout.topMargin: Theme.dp(2); implicitHeight: Math.max(1, Theme.dp(1)); color: "#E3D9CC" }
+                // whole chapters, before they are read
+                AheadRow { chapter: root.chapter; what: qsTr("This Chapter") }
+                AheadRow { visible: !!root.nextChapter; chapter: root.nextChapter; what: qsTr("The Next One") }
+                NoteChoice {
+                    visible: root.translating && !root.tv
+                    text: qsTr("Correct a Bubble…")
+                    onClicked: { root.putNotesAway(); root.correcting = true; root.rest() }
+                }
                 Label {
                     Layout.fillWidth: true
                     visible: translateNote.busy
@@ -1937,6 +2022,63 @@ FocusScope {
             }
         }
     }
+    // a chapter, and its translation ahead: to start, on its way (and to stop), done
+    component AheadRow: RowLayout {
+        id: aheadRow
+        property var chapter: null
+        property string what
+        readonly property var it: root.aheadOf(chapter)
+        readonly property string state: it ? it.state : ""
+        readonly property bool going: state === "waiting" || state === "working"
+        Layout.fillWidth: true
+        spacing: Theme.dp(8)
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: Theme.dp(4)
+            Label {
+                Layout.fillWidth: true
+                text: aheadRow.what
+                font.pixelSize: Theme.dp(root.tv ? 17 : 12.5)
+                font.weight: Font.Bold
+                color: "#1F1B24"
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: text.length > 0
+                text: aheadRow.state === "waiting" ? qsTr("Waiting its turn") : aheadRow.going ? qsTr("%1 of %2").arg(aheadRow.it.done + aheadRow.it.failed).arg(aheadRow.it.total)
+                      : aheadRow.state === "failed" ? qsTr("It stopped") : aheadRow.state === "done" && aheadRow.it.failed > 0 ? qsTr("All but %1").arg(aheadRow.it.failed) : ""
+                font.pixelSize: Theme.dp(root.tv ? 15 : 11.5)
+                color: aheadRow.state === "failed" ? "#9C2F1E" : "#5C5561"
+            }
+            Rectangle {
+                visible: aheadRow.going
+                Layout.fillWidth: true
+                implicitHeight: Theme.dp(5)
+                radius: height / 2
+                color: "#E6DED3"
+                Rectangle {
+                    width: aheadRow.going ? parent.width * (aheadRow.it.done + aheadRow.it.failed) / Math.max(1, aheadRow.it.total) : 0
+                    height: parent.height
+                    radius: height / 2
+                    color: "#7A321C"
+                }
+            }
+        }
+        Label {
+            visible: aheadRow.state === "done"
+            text: qsTr("Translated")
+            font.pixelSize: Theme.dp(root.tv ? 17 : 12.5)
+            font.weight: Font.Bold
+            color: "#2E4C17"
+        }
+        NoteChoice {
+            visible: aheadRow.state !== "done"
+            enabled: root.tEngine !== "" && (aheadRow.going || root.aheadRequest < 0)
+            text: aheadRow.going ? qsTr("Stop") : aheadRow.state === "failed" ? qsTr("Try Again") : qsTr("Translate Whole")
+            Accessible.name: text + ": " + aheadRow.what
+            onClicked: aheadRow.going ? Lens.stopAhead(aheadRow.it.key) : root.translateChapter(aheadRow.chapter)
+        }
+    }
     component TranslatorOffer: RowLayout {
         id: offer
         property string kit
@@ -1975,6 +2117,109 @@ FocusScope {
             font.pixelSize: Theme.dp(13)
             font.weight: Font.Bold
             color: "#2E4C17"
+        }
+    }
+
+    // ---- choosing a bubble: what to do, said at the top ----
+    Item {
+        visible: opacity > 0
+        opacity: root.correcting && !root.bubble ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 160 } }
+        width: hintRow.implicitWidth + Theme.dp(26)
+        height: Theme.dp(48)
+        // (in the corner: at the middle it would sit on a page's first bubbles)
+        x: Theme.dp(22)
+        y: Theme.dp(22)
+        Shade { target: hintFace; cornerRadius: hintFace.radius; color: "#0B0910"; strength: 0.36; spread: Theme.dp(18); offsetY: Theme.dp(6) }
+        SoftRect { id: hintFace; anchors.fill: parent; radius: Theme.dp(16); color: "#FBF8F3" }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
+        Row {
+            id: hintRow
+            anchors.centerIn: parent
+            spacing: Theme.dp(14)
+            Label { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Click the bubble to correct"); font.pixelSize: Theme.dp(14); font.weight: Font.Bold; color: "#1F1B24" }
+            NoteChoice { anchors.verticalCenter: parent.verticalCenter; on: true; text: qsTr("Done"); onClicked: { root.correcting = false; root.takeKeys() } }
+        }
+    }
+    // ---- and its words, beside it ----
+    Item {
+        id: bubbleNote
+        visible: root.bubble !== null
+        readonly property rect at: root.bubble ? root.bubble.at : Qt.rect(0, 0, 0, 0)
+        readonly property real side: Theme.dp(14)
+        readonly property bool rightOf: at.x + at.width + side + width <= root.width - side
+        readonly property bool leftOf: at.x - side - width >= side
+        width: Theme.dp(330)
+        height: bubbleRows.implicitHeight + Theme.dp(30)
+        // (at the side with room for it; else under it, or over)
+        x: rightOf ? at.x + at.width + side : leftOf ? at.x - side - width : Math.max(side, Math.min(root.width - width - side, at.x + (at.width - width) / 2))
+        y: Math.max(side, Math.min(root.height - height - side,
+              rightOf || leftOf ? at.y + (at.height - height) / 2 : at.y + at.height + side + height <= root.height - side ? at.y + at.height + side : at.y - height - side))
+        function show() {
+            bubbleField.text = root.bubble.said
+            bubbleField.forceActiveFocus()
+            bubbleField.selectAll()
+        }
+        Shade { target: bubbleFace; cornerRadius: bubbleFace.radius; color: "#0B0910"; strength: 0.4; spread: Theme.dp(20); offsetY: Theme.dp(8) }
+        SoftRect { id: bubbleFace; anchors.fill: parent; radius: Theme.dp(20); color: "#FBF8F3" }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (w) => w.accepted = true }
+        ColumnLayout {
+            id: bubbleRows
+            x: Theme.dp(15)
+            y: Theme.dp(15)
+            width: parent.width - Theme.dp(30)
+            spacing: Theme.dp(10)
+            // what it said
+            Label {
+                Layout.fillWidth: true
+                visible: text.length > 0
+                text: root.bubble ? root.bubble.read : ""
+                wrapMode: Text.Wrap
+                maximumLineCount: 4
+                elide: Text.ElideRight
+                font.pixelSize: Theme.dp(13)
+                color: "#5C5561"
+            }
+            T.TextArea {
+                id: bubbleField
+                Layout.fillWidth: true
+                implicitHeight: Math.max(Theme.dp(74), Math.min(Theme.dp(170), contentHeight + Theme.dp(20)))
+                clip: true
+                padding: Theme.dp(10)
+                wrapMode: TextEdit.Wrap
+                color: "#1F1B24"
+                selectionColor: "#E9C98F"
+                selectedTextColor: "#1F1B24"
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.dp(15)
+                selectByMouse: true
+                Accessible.name: qsTr("What the bubble says")
+                background: SoftRect {
+                    radius: Theme.dp(12)
+                    color: "#F3ECE2"
+                    border.width: Math.max(1, Theme.dp(1.5))
+                    border.color: bubbleField.activeFocus ? "#7A321C" : "#CFC4B6"
+                }
+                Keys.onPressed: (e) => {
+                    if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && !(e.modifiers & Qt.ShiftModifier)) { root.endBubble(true); e.accepted = true }
+                    else if (e.key === Qt.Key_Escape) { root.endBubble(false); e.accepted = true }
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.dp(8)
+                NoteChoice {
+                    visible: !!root.bubble && root.bubble.corrected
+                    text: qsTr("As It Was")
+                    onClicked: {
+                        const b = root.bubble
+                        root.endBubble(false)
+                        Lens.uncorrect(b.source, root.tFrom, root.tTo, b.index)
+                    }
+                }
+                Item { Layout.fillWidth: true }
+                NoteChoice { on: true; text: qsTr("Save"); onClicked: root.endBubble(true) }
+            }
         }
     }
 

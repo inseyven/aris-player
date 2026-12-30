@@ -13,6 +13,12 @@ NoteDialog {
 
     // per version, the changes to see
     readonly property var notes: ({
+        "1.6.0": [
+            { glyph: Icons.bookmark, title: qsTr("A whole chapter, ready to read"), text: qsTr("In Translate, at the foot of the page: this chapter or the next one, translated while you do something else.") },
+            { glyph: Icons.bookmark, title: qsTr("Put a bubble right"), text: qsTr("With the right button on it, write what it should say. It stays that way.") },
+            { glyph: Icons.tv, title: qsTr("TV mode: the filters, in sight"), text: qsTr("At the left of each catalog, with what is chosen.") },
+            { glyph: Icons.sparkle, title: qsTr("Give your moods away"), text: qsTr("Share makes a file of your mood. Whoever opens it has it too.") }
+        ],
         "1.5.0": [
             { mac: true, glyph: Icons.home, title: qsTr("The top, as on a Mac"), text: qsTr("The way back is always by the window’s buttons. At the right, the search and Aris.") },
             { mac: true, glyph: Icons.bookmark, title: qsTr("Comics in your language"), text: qsTr("The reader translates the bubbles on this Mac, and no page leaves it. It is in Translate, at the foot of the page.") },

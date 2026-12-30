@@ -638,6 +638,21 @@ void Associations::registerLinks()
     // (already so: nothing written)
     wchar_t progId[64];
     DWORD progSize = sizeof(progId);
+    const auto isOurs = [](const QString &ext, const QString &what) {
+        wchar_t id[64];
+        DWORD size = sizeof(id);
+        return RegGetValueW(HKEY_CURRENT_USER, w(kClasses + ext).c_str(), nullptr, RRF_RT_REG_SZ, nullptr, id, &size) == ERROR_SUCCESS
+               && QString::fromWCharArray(id) == what;
+    };
+    // and the moods people share (.arismood)
+    const QString mood = kClasses + QStringLiteral("ARIS.Mood");
+    if (current(mood) != open || !isOurs(QStringLiteral(".arismood"), QStringLiteral("ARIS.Mood"))) {
+        setString(mood, {}, QStringLiteral("Aris mood"));
+        setString(mood + QStringLiteral("\\DefaultIcon"), {}, QStringLiteral("\"%1\",0").arg(exe));
+        setString(mood + QStringLiteral("\\shell\\open\\command"), {}, open);
+        setString(kClasses + QStringLiteral(".arismood"), {}, QStringLiteral("ARIS.Mood"));
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST | SHCNF_FLUSHNOWAIT, nullptr, nullptr);
+    }
     const bool ariseOurs = RegGetValueW(HKEY_CURRENT_USER, w(kClasses + QStringLiteral(".arise")).c_str(), nullptr, RRF_RT_REG_SZ,
                                         nullptr, progId, &progSize) == ERROR_SUCCESS && QString::fromWCharArray(progId) == u"ARIS.Addon";
     if (current(key) == open && current(addon) == open && ariseOurs)
@@ -681,6 +696,8 @@ void Associations::unregister()
     deleteTree(kClasses + QStringLiteral("ARIS.Addon"));
     deleteTree(kClasses + QStringLiteral(".arise"));
     deleteTree(kClasses + QStringLiteral(".arisaddon"));
+    deleteTree(kClasses + QStringLiteral("ARIS.Mood"));
+    deleteTree(kClasses + QStringLiteral(".arismood"));
     deleteTree(kCapabilities);
     deleteValue(QString::fromWCharArray(kRegisteredApps), QStringLiteral("ARIS"));
     removeLegacyRegistration();

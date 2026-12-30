@@ -1028,7 +1028,7 @@ int main(int argc, char *argv[])
         const QString file = url.toLocalFile();
         return file.endsWith(QLatin1String(".arise"), Qt::CaseInsensitive) || file.endsWith(QLatin1String(".arisaddon"), Qt::CaseInsensitive);
     };
-    QObject::connect(&instance, &SingleInstance::filesReceived, window, [&player, &nativeAddons, &reader, &rooms, addonFile, window, lastBatch, handleLink](const QStringList &urls) {
+    QObject::connect(&instance, &SingleInstance::filesReceived, window, [&player, &nativeAddons, &reader, &rooms, &platform, addonFile, window, lastBatch, handleLink](const QStringList &urls) {
         QList<QUrl> list;
         const bool burst = lastBatch->isValid() && lastBatch->elapsed() < 1500;
         lastBatch->start();
@@ -1040,6 +1040,11 @@ int main(int argc, char *argv[])
             }
             if (addonFile(QUrl(u))) {
                 nativeAddons.openPackage(QUrl(u).toLocalFile());
+                continue;
+            }
+            // (a mood someone made)
+            if (QUrl(u).isLocalFile() && Platform::isMoodFile(QUrl(u).toLocalFile())) {
+                emit platform.moodOpened(QUrl(u).toLocalFile());
                 continue;
             }
             // (a background for the reader)
@@ -1095,6 +1100,10 @@ int main(int argc, char *argv[])
         } else if (addonFile(*it)) {
             const QString file = it->toLocalFile();
             QTimer::singleShot(600, window, [&nativeAddons, file] { nativeAddons.openPackage(file); });
+            it = initial.erase(it);
+        } else if (it->isLocalFile() && Platform::isMoodFile(it->toLocalFile())) {
+            const QString file = it->toLocalFile();
+            QTimer::singleShot(600, window, [&platform, file] { emit platform.moodOpened(file); });
             it = initial.erase(it);
         } else if (it->isLocalFile() && Rooms::isRoomFile(it->toLocalFile())) {
             const QString file = it->toLocalFile();

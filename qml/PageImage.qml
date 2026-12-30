@@ -26,6 +26,12 @@ Item {
     property var lensPage: ({})
     property var lensWords: ({})
     readonly property bool lensShown: lensOn && lensPage.state === "done" && lensWords.state === "done"
+    // choosing a bubble to put right by hand: they show where they are, and a click on one asks
+    // for it (a right click does at any time). `at`: its place, in the page
+    property bool correcting: false
+    property bool correctable: false
+    signal bubbleAsked(int index, rect at)
+    readonly property var corrected: lensWords.corrected || []
     function lensAsk() {
         if (!lensOn || !source || image.status !== Image.Ready) {
             lensPage = ({}); lensWords = ({})
@@ -178,6 +184,32 @@ Item {
                 font.weight: Font.Bold
                 font.capitalization: modelData.caps ? Font.AllUppercase : Font.MixedCase
                 lineHeight: 0.92
+            }
+        }
+        Repeater {
+            model: page.lensShown && page.correctable ? page.lensPage.blocks : []
+            delegate: MouseArea {
+                id: spot
+                required property var modelData
+                required property int index
+                readonly property var room: modelData.room && modelData.room.length === 4 ? modelData.room : [modelData.x - modelData.w * 0.1, modelData.y - modelData.h * 0.1, modelData.w * 1.2, modelData.h * 1.2]
+                x: room[0] * lettering.width
+                y: room[1] * lettering.height
+                width: room[2] * lettering.width
+                height: room[3] * lettering.height
+                acceptedButtons: page.correcting ? Qt.LeftButton | Qt.RightButton : Qt.RightButton
+                hoverEnabled: page.correcting
+                cursorShape: page.correcting ? Qt.PointingHandCursor : undefined
+                onClicked: page.bubbleAsked(index, Qt.rect(lettering.x + x, lettering.y + y, width, height))
+                SoftRect {
+                    visible: page.correcting
+                    anchors.fill: parent
+                    anchors.margins: -Theme.dp(3)
+                    radius: Theme.dp(14)
+                    color: spot.containsMouse ? Qt.rgba(244 / 255, 207 / 255, 152 / 255, 0.28) : "transparent"
+                    border.width: Theme.dp(spot.containsMouse ? 3 : 2)
+                    border.color: page.corrected.indexOf(spot.index) >= 0 ? "#2E7D4F" : "#C2571A"
+                }
             }
         }
     }

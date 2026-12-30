@@ -22,6 +22,10 @@ They are the paint cards. One row is for the day and one for the night. With
 **New Mood** makes one of your own: a color, a landscape, day or night, and a
 name. The whole app takes its papers from that color.
 
+**To give it to someone**: open your mood, *Change This Mood › Share…*, and send them
+the `.arismood` file. They open it with a double click, drop it on Aris or pick it with
+*From a File…*.
+
 ## Glass
 
 ![A night mood on clear glass](../img/en/home-night.webp)

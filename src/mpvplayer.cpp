@@ -3,6 +3,7 @@
 #include "crashnote.h"
 #include "drmplayback.h"
 #include "mpvplayer.h"
+#include "streamcheck.h"
 #include "motionruntime.h"
 #include "thumbnailer.h"
 
@@ -860,8 +861,126 @@ void MpvPlayer::enqueueStream(const QString &url, const QString &title, const QV
         command({QStringLiteral("playlist-move"), int(m_queue.size()), m_queuePos + 1});
 }
 
+// ---- a video on the web that opens as if it could not be moved through ----------------------
+
+void MpvPlayer::checkStream()
+{
+    const QString url = m_opening;
+    if (!m_initialized || m_idle || url != m_path || !(url.startsWith(QLatin1String("http://")) || url.startsWith(QLatin1String("https://"))))
+        return;
+    // (a link pasted, or from a list: with no headers of its own)
+    auto it = m_opened.find(url);
+    if (it == m_opened.end())
+        it = m_opened.insert(url, {});
+    if (it->checked)
+        return;
+    const QString format = getProperty("file-format").toString();
+    // (a playlist with no end is called seekable too: in what it is given of it)
+    if (!format.contains(QLatin1String("hls")) && getProperty("seekable").toBool() && !getProperty("partially-seekable").toBool())
+        return; // (as it should be)
+    it->checked = true;
+    const Opened opened = *it;
+    QStringList headers;
+    for (auto h = opened.headers.cbegin(); h != opened.headers.cend(); ++h)
+        if (!StreamCheck::ofOneRequest(h.key()))
+            headers << h.key() + QStringLiteral(": ") + h.value().toString();
+    const QString host = QUrl(url).host();
+    if (format.contains(QLatin1String("hls"))) {
+        StreamCheck::film(url, headers, QDir::tempPath() + QStringLiteral("/aris-lists"), this, [this, url, host, opened](const QString &file) {
+            qCWarning(lcPlayer).noquote() << "stream:" << host << (file.isEmpty() ? "a broadcast" : "a film whose list has no end: closed");
+            if (file.isEmpty())
+                return;
+            m_closedLists.insert(url, file);
+            if (m_path == url && !m_idle)
+                openAgain(opened.start);
+        }, [this, url, host] {
+            qCWarning(lcPlayer).noquote() << "stream:" << host << "a broadcast after all: its list has grown";
+            m_closedLists.remove(url);
+            if (m_path == url && !m_idle)
+                openAgain(-1);
+        });
+        return;
+    }
+    if (!format.contains(QLatin1String("mp4")) && !format.contains(QLatin1String("matroska")) && !format.contains(QLatin1String("avi"))
+        && !format.contains(QLatin1String("mpegts")) && !format.contains(QLatin1String("flv")))
+        return;
+    StreamCheck::pieces(url, headers, this, [this, url, host, opened](bool gives, qint64 size) {
+        qCWarning(lcPlayer).noquote() << "stream:" << host << (gives ? "gives pieces, though it does not say so: opened again" : "gives the file only from its beginning");
+        if (!gives) {
+            if (m_path == url) {
+                m_cacheOnly = true;
+                m_seekable = true;
+                emit seekableChanged();
+                m_wholeBytes = size;
+            }
+            return;
+        }
+        m_inPieces.insert(url);
+        if (m_path == url && !m_idle)
+            openAgain(std::max(opened.start, m_time));
+    });
+}
+
+void MpvPlayer::openAgain(double at)
+{
+    const qint64 index = getProperty("playlist-pos").toLongLong();
+    m_restartAt = at;   // (less than 0: where it begins by itself)
+    m_reloading = true;
+    emit reloadingChanged();
+    command({QStringLiteral("playlist-play-index"), index >= 0 ? QVariant(index) : QVariant(QStringLiteral("current"))});
+    QTimer::singleShot(6000, this, [this] {
+        if (m_reloading) {
+            m_reloading = false;
+            emit reloadingChanged();
+        }
+    });
+}
+
+// A file in fragments does not say its length at its beginning; where it cannot be
+// read from its end, mpv only knows of what has come. With the file's size, what has
+// come says about how long the whole is.
+double MpvPlayer::wholeLength(double known)
+{
+    if (!m_cacheOnly || m_opening != m_path)
+        return known;
+    if (known > m_duration + 0.5 || m_guess > 0)
+        ++m_grew;
+    if (m_grew < 3)
+        return known;
+    const QVariantMap cache = getProperty("demuxer-cache-state").toMap();
+    const QVariantList ranges = cache.value(QStringLiteral("seekable-ranges")).toList();
+    // (all of it here: what mpv says is so)
+    if (m_wholeBytes <= 0 || cache.value(QStringLiteral("eof-cached")).toBool())
+        return known;
+    if (cache.value(QStringLiteral("bof-cached")).toBool() && ranges.size() == 1) {
+        const double span = ranges.first().toMap().value(QStringLiteral("end")).toDouble() - ranges.first().toMap().value(QStringLiteral("start")).toDouble();
+        // (what it holds counts what each packet costs to keep, about half a kilobyte: not the file's)
+        const double fps = std::clamp(getProperty("container-fps").toDouble(), 0.0, 120.0);
+        const double sound = std::clamp(getProperty("audio-params/samplerate").toDouble() / 1024, 0.0, 100.0);
+        const double bytes = cache.value(QStringLiteral("total-bytes")).toDouble() - span * (fps + sound) * 550;
+        if (span > 20 && bytes > 0) {
+            const double guess = span * m_wholeBytes / bytes;
+            // (kept still: moved only when it was clearly off)
+            if (m_guess <= 0 || std::abs(guess - m_guess) > m_guess * 0.03)
+                m_guess = std::round(guess);
+        }
+    }
+    return std::max(known, m_guess);
+}
+
+bool MpvPlayer::noFurther(double to)
+{
+    if (!m_cacheOnly || m_bufferedEnd < 0 || to <= m_bufferedEnd)
+        return false;
+    emit notice(tr("This server only gives the video from its beginning: you can go as far as it has loaded."));
+    return true;
+}
+
 QString MpvPlayer::streamOptions(const QString &url, const QString &title, const QVariantMap &headers, double start)
 {
+    if (m_opened.size() > 400)
+        m_opened.clear();
+    m_opened.insert(url, {headers, start, false});
     // (a link that asks for headers of its own: the seek bar shows no frames of it)
     if (headers.isEmpty())
         m_guardedLinks.remove(url);
@@ -879,6 +998,8 @@ QString MpvPlayer::streamOptions(const QString &url, const QString &title, const
     QStringList fields;
     for (auto it = headers.cbegin(); it != headers.cend(); ++it) {
         const QString value = it.value().toString();
+        if (StreamCheck::ofOneRequest(it.key()))
+            continue;
         if (it.key().compare(QLatin1String("User-Agent"), Qt::CaseInsensitive) == 0)
             add(QStringLiteral("user-agent"), value);
         else if (it.key().compare(QLatin1String("Referer"), Qt::CaseInsensitive) == 0)
@@ -1897,6 +2018,8 @@ void MpvPlayer::seekRelative(double seconds)
         }
         return;
     }
+    if (seconds > 0 && noFurther((m_seekGesture.isActive() ? m_seekTo : m_time) + seconds))
+        return;
     noteSeek((m_seekGesture.isActive() ? m_seekTo : m_time) + seconds);
     command({QStringLiteral("seek"), seconds, QStringLiteral("relative+exact")});
 }
@@ -1908,6 +2031,15 @@ void MpvPlayer::seekToPosition(double position, bool exact)
             seekProtected(m_drm, m_time, m_duration, std::clamp(position, 0.0, 1.0) * m_duration);
             emit timeChanged();
         }
+        return;
+    }
+    if (m_cacheOnly && noFurther(std::clamp(position, 0.0, 1.0) * m_duration))
+        return;
+    // (its length is ours, not mpv's: said in seconds)
+    if (m_guess > 0) {
+        noteSeek(std::clamp(position, 0.0, 1.0) * m_duration);
+        command({QStringLiteral("seek"), std::clamp(position, 0.0, 1.0) * m_duration,
+                 exact ? QStringLiteral("absolute+exact") : QStringLiteral("absolute+keyframes")});
         return;
     }
     // keyframe seeks keep up while dragging; the exact one lands where released
@@ -2084,6 +2216,10 @@ void MpvPlayer::processEvents()
         }
         case MPV_EVENT_FILE_LOADED:
             setLoadingVideo(false);
+            m_grew = 0;
+            m_guess = 0;
+            // (a moment later: what mpv knows of it is said after this)
+            QTimer::singleShot(250, this, &MpvPlayer::checkStream);
             if (!m_page.isEmpty()) {
                 m_pagesFailed = 0;
                 QTimer::singleShot(3000, this, &MpvPlayer::prepareNextPage);
@@ -2209,6 +2345,19 @@ void MpvPlayer::processEvents()
             if (qstrcmp(hook->name, "on_load") == 0) {
                 char *file = mpv_get_property_string(m_mpv, "stream-open-filename");
                 m_opening = file ? QString::fromUtf8(file) : QString();
+                // (looked at before: as it has to be opened)
+                m_wholeBytes = -1;
+                m_cacheOnly = false;
+                if (m_inPieces.contains(m_opening)) {
+                    // (by FFmpeg's own way to the web: it can be told, mpv's cannot)
+                    mpv_set_property_string(m_mpv, "file-local-options/stream-lavf-o", "seekable=1");
+                    mpv_set_property_string(m_mpv, "stream-open-filename", ("lavf://" + m_opening.toUtf8()).constData());
+                }
+                if (const QString copy = m_closedLists.value(m_opening); !copy.isEmpty() && QFileInfo::exists(copy)) {
+                    mpv_set_property_string(m_mpv, "file-local-options/demuxer-lavf-o",
+                                            "protocol_whitelist=[file,http,https,tcp,tls,crypto,data,httpproxy]");
+                    mpv_set_property_string(m_mpv, "stream-open-filename", copy.toUtf8().constData());
+                }
                 if (m_restartAt >= 0) {
                     // back after Get Info rewrote it: where it was
                     const QByteArray at = QByteArray::number(m_restartAt, 'f', 3);
@@ -2423,7 +2572,7 @@ void MpvPlayer::handleProperty(const mpv_event_property *prop)
             m_timeFlush.start();
         }
     } else if (name == "duration") {
-        m_duration = has ? *static_cast<double *>(prop->data) : 0;
+        m_duration = has ? wholeLength(*static_cast<double *>(prop->data)) : 0;
         emit durationChanged();
         emit timeChanged();
         emit seekableChanged(); // (seekPreviews: a stream with a length)
@@ -2440,7 +2589,7 @@ void MpvPlayer::handleProperty(const mpv_event_property *prop)
         }
         return;
     } else if (name == "seekable") {
-        m_seekable = has && *static_cast<int *>(prop->data);
+        m_seekable = (has && *static_cast<int *>(prop->data)) || (has && m_cacheOnly);
         emit seekableChanged();
     } else if (name == "volume") {
         if (has) {

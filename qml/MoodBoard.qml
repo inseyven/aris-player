@@ -163,31 +163,8 @@ Item {
             Layout.fillWidth: true
             Layout.minimumHeight: Theme.dp(30)
             Label { Layout.fillWidth: true; text: qsTr("By Day"); font.pixelSize: Theme.dp(15); font.weight: Font.Bold }
-            T.AbstractButton {
-                id: newMood
-                implicitHeight: Theme.dp(30)
-                implicitWidth: newMoodRow.implicitWidth + Theme.dp(24)
-                hoverEnabled: true
-                focusPolicy: Qt.TabFocus
-                text: qsTr("New Mood")
-                Accessible.name: text
-                onClicked: root.make()
-                background: SoftRect {
-                    radius: Theme.dp(11)
-                    color: Theme.dark ? Qt.rgba(1, 1, 1, newMood.hovered ? 0.13 : 0.08) : Qt.rgba(1, 1, 1, newMood.hovered ? 0.95 : 0.72)
-                    border.width: newMood.visualFocus ? Theme.dp(2) : 0
-                    border.color: Theme.ink
-                }
-                contentItem: Item {
-                    Row {
-                        id: newMoodRow
-                        anchors.centerIn: parent
-                        spacing: Theme.dp(6)
-                        IconLabel { anchors.verticalCenter: parent.verticalCenter; text: Icons.add; font.pixelSize: Theme.dp(13); color: Theme.ink }
-                        Label { anchors.verticalCenter: parent.verticalCenter; text: newMood.text; font.pixelSize: Theme.dp(13.5); font.weight: Font.Bold }
-                    }
-                }
-            }
+            HeadButton { glyph: Icons.folder; text: qsTr("From a File…"); onClicked: { const m = Platform.pickMood(); if (m.error || m.vivid !== undefined) root.Window.window.takeMood(m) } }
+            HeadButton { glyph: Icons.add; text: qsTr("New Mood"); onClicked: root.make() }
         }
         Shelf { moods: root.dayMoods }
         RowLayout {
@@ -217,6 +194,31 @@ Item {
         }
     }
 
+    // a button over the shelves
+    component HeadButton: T.AbstractButton {
+        id: headButton
+        property string glyph
+        implicitHeight: Theme.dp(30)
+        implicitWidth: headRow.implicitWidth + Theme.dp(24)
+        hoverEnabled: true
+        focusPolicy: Qt.TabFocus
+        Accessible.name: text
+        background: SoftRect {
+            radius: Theme.dp(11)
+            color: Theme.dark ? Qt.rgba(1, 1, 1, headButton.hovered ? 0.13 : 0.08) : Qt.rgba(1, 1, 1, headButton.hovered ? 0.95 : 0.72)
+            border.width: headButton.visualFocus ? Theme.dp(2) : 0
+            border.color: Theme.ink
+        }
+        contentItem: Item {
+            Row {
+                id: headRow
+                anchors.centerIn: parent
+                spacing: Theme.dp(6)
+                IconLabel { anchors.verticalCenter: parent.verticalCenter; text: headButton.glyph; font.pixelSize: Theme.dp(13); color: Theme.ink }
+                Label { anchors.verticalCenter: parent.verticalCenter; text: headButton.text; font.pixelSize: Theme.dp(13.5); font.weight: Font.Bold }
+            }
+        }
+    }
     // a card of them: its name and, at its right, the way to the rest of it
     component Sheet: SoftRect {
         id: sheet

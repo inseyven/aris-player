@@ -631,6 +631,14 @@ void Reader::prefetch(const QStringList &sources)
     pumpPrefetch();
 }
 
+bool Reader::storePage(const QString &url, const QByteArray &body)
+{
+    if (extensionOf(body).isEmpty())
+        return false;
+    QSaveFile out(pageCacheFile(url));
+    return out.open(QIODevice::WriteOnly) && out.write(body) == body.size() && out.commit();
+}
+
 void Reader::pumpPrefetch()
 {
     while (m_prefetching.size() < kPrefetchAtOnce && !m_prefetchQueue.isEmpty()) {
@@ -639,16 +647,10 @@ void Reader::pumpPrefetch()
         if (!source(t, &src))
             continue;
         m_prefetching.insert(t);
-        const QString cache = pageCacheFile(src.url);
-        Http::get(src.url, src.headers, this, [this, t, cache](int status, const QByteArray &body, const QString &) {
+        Http::get(src.url, src.headers, this, [this, t, url = src.url](int status, const QByteArray &body, const QString &) {
             m_prefetching.remove(t);
-            if (status == 200 && !extensionOf(body).isEmpty()) {
-                QSaveFile out(cache);
-                if (out.open(QIODevice::WriteOnly)) {
-                    out.write(body);
-                    out.commit();
-                }
-            }
+            if (status == 200)
+                storePage(url, body);
             pumpPrefetch();
         }, kPageLimit, 30000, Http::Lane::Pictures);
     }

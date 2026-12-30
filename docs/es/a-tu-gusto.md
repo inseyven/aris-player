@@ -22,6 +22,10 @@ oscuro del sistema*, Aris pasa de una a otra a la vez que Windows.
 **Nuevo ambiente** crea uno tuyo: un color, un paisaje, día o noche, y un
 nombre. Toda la app saca sus papeles de ese color.
 
+**Para dárselo a alguien**: *Cambiar este ambiente › Compartir…* y mándale el archivo
+`.arismood`. Lo abre con doble clic, lo suelta sobre Aris o lo elige en
+*Desde un archivo…*.
+
 ## Cristal
 
 ![Un ambiente de noche en cristal transparente](../img/es/home-night.webp)

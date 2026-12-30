@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.21)
 # the oldest macOS it runs on (Info.plist says it too; Homebrew builds its
 # libraries for this one: installer/macos/older-macos.py)
 set(CMAKE_OSX_DEPLOYMENT_TARGET 15.0 CACHE STRING "")
-project(ARIS VERSION 1.5.2 LANGUAGES C CXX)
+project(ARIS VERSION 1.6.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -154,6 +154,7 @@ qt_add_executable(visiv WIN32
     src/hosts.cpp src/hosts.h
     src/pagerenderer.cpp src/pagerenderer.h src/pagerenderer_p.h
     src/addons.cpp src/addons.h
+    src/streamcheck.cpp src/streamcheck.h
     src/reader.cpp src/reader.h src/cbz.cpp src/cbz.h
     src/rooms.cpp src/rooms.h
     src/eyeofficon.cpp src/eyeofficon.h

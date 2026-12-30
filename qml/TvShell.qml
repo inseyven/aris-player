@@ -558,7 +558,6 @@ Rectangle {
             onChoose: (title, subtitle, list) => sheet.open(title, subtitle, list)
             onWrite: (title, done) => typing.open(title, done)
             onAct: (what, item) => root.act(what, item)
-            onToRail: { return }
         }
     }
     Component {
@@ -595,7 +594,7 @@ Rectangle {
                      : root.pageKey === "readWork" ? [{ a: "accept", t: qsTr("Read") }, { a: "options", t: qsTr("Options") },
                                                       { a: "prev", b: "next", t: qsTr("Ten chapters") }, { a: "back", t: qsTr("Back") }]
                      : root.pageKey === "detail" ? [{ a: "accept", t: qsTr("Play") }, { a: "options", t: qsTr("Options") }, { a: "back", t: qsTr("Back") }]
-                     : root.pageKey === "catalog" ? [{ a: "accept", t: qsTr("Open") }, { a: "options", t: qsTr("Options") }, { a: "prev", t: qsTr("Filter") }, { a: "next", t: qsTr("Order") }, { a: "back", t: qsTr("Back") }]
+                     : root.pageKey === "catalog" ? [{ a: "accept", t: qsTr("Open") }, { a: "options", t: qsTr("Options") }, { a: "prev", t: qsTr("Filters") }, { a: "next", t: qsTr("Order") }, { a: "back", t: qsTr("Back") }]
                      : root.pageKey === "settings" ? [{ a: "accept", t: qsTr("Change") }, { a: "back", t: qsTr("Back") }]
                      : root.pageKey === "app" ? [{ a: "accept", t: qsTr("Open") }, { a: "options", t: qsTr("Options") },
                                                  { a: "back", t: qsTr("Back") }]

@@ -169,6 +169,8 @@ public:
     static bool source(const QString &token, Source *out);
     static QString tokenFor(const Source &s) { return token(s); }
     static QString pageCacheFile(const QString &url);
+    // a page that came from the web, kept there (false: not a picture)
+    static bool storePage(const QString &url, const QByteArray &body);
 
 signals:
     void showNsfwChanged();

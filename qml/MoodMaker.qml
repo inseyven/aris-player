@@ -12,6 +12,9 @@ Item {
     id: root
     property string moodKey: ""
     signal done()
+    property string said: ""
+    onSaidChanged: if (said) saidOff.restart()
+    Timer { id: saidOff; interval: 6000; onTriggered: root.said = "" }
     readonly property real dpr: Screen.devicePixelRatio
     implicitHeight: rows.implicitHeight + Theme.dp(30)
 
@@ -149,7 +152,25 @@ Item {
             Layout.topMargin: Theme.dp(2)
             Pick { text: qsTr("Delete Mood"); onClicked: { Theme.dropOwnMood(root.moodKey); root.done() } }
             Item { Layout.fillWidth: true }
+            // (as a file, for others)
+            Pick {
+                text: qsTr("Share…")
+                onClicked: {
+                    const r = Platform.saveMood(root.kept)
+                    // (said here: the window's own words would be under this note)
+                    root.said = r.error || (r.path ? qsTr("Saved: whoever opens that file has your mood") : "")
+                }
+            }
             Pick { text: qsTr("Done"); on: true; onClicked: root.done() }
+        }
+        Label {
+            visible: text.length > 0
+            Layout.fillWidth: true
+            text: root.said
+            wrapMode: Text.Wrap
+            elide: Text.ElideNone
+            font.pixelSize: Theme.dp(13)
+            color: Theme.inkSoft
         }
     }
     // to the other half of the day: it stays the one worn

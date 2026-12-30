@@ -195,6 +195,15 @@ What a stream points at decides how it plays:
 | `externalUrl` to a page with a video (a video site, YouTube) | Played in Aris through yt-dlp, which the user downloads once from the note Aris shows (or Settings › Network & Streaming), or one already on the computer. Ranked below direct links. |
 | `externalUrl` to a streaming service, a shop or the add-on's own site | Opened in the browser, as before. |
 
+**So that a video has its whole length and can be moved through**, its server should
+answer `Range` requests with `206` and `Content-Range`, and an HLS film should end with
+`#EXT-X-ENDLIST`. Since 1.6.0 Aris makes up for what is often missing: it asks the
+server for a piece when it does not say it gives them, and closes the list of a film
+that was left open. A server that only gives the file from its beginning cannot be
+moved past what has loaded. In `proxyHeaders`, headers of one request alone (`Range`,
+`If-Range`, `Host`, `Content-Length`, `Accept-Encoding`…) are left out: a `Range` copied
+from a browser would make every jump start from the same place.
+
 Aris does not take videos apart from pages itself: what a host's terms
 allow, the add-on (or yt-dlp) does. Protected video is never read this way.
 

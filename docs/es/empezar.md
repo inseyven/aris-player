@@ -85,6 +85,11 @@ luz y el sitio donde lees.
 ninguna página sale de él. La primera vez descarga el traductor (cerca de 2 GB
 el rápido, más el cuidadoso).
 
+- **Un capítulo entero por adelantado**: en la misma nota, este o el siguiente. Puedes
+  seguir leyendo o cerrar el lector: continúa mientras Aris esté abierto.
+- **Un bocadillo mal traducido**: haz clic derecho en él y escríbelo tú. *Como estaba*
+  recupera el del traductor.
+
 ## En la tele
 
 ![El modo TV](../img/es/tv.webp)

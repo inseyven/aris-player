@@ -117,6 +117,18 @@
                 <string>com.seyven.aris.addon</string>
             </array>
         </dict>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Aris mood</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Owner</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>com.seyven.aris.mood</string>
+            </array>
+        </dict>
     </array>
     <key>UTExportedTypeDeclarations</key>
     <array>
@@ -138,6 +150,23 @@
                 </array>
                 <key>public.mime-type</key>
                 <string>application/x-arise</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>com.seyven.aris.mood</string>
+            <key>UTTypeDescription</key>
+            <string>Aris mood</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.json</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>arismood</string>
+                </array>
             </dict>
         </dict>
     </array>

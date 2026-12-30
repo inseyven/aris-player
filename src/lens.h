@@ -13,6 +13,7 @@
 
 #include <QTimer>
 #include <QHash>
+#include <QJsonObject>
 #include <QObject>
 #include <QSet>
 #include <QStringList>
@@ -50,6 +51,9 @@ class Lens : public QObject
     Q_PROPERTY(bool fineCleaning READ fineCleaning WRITE setFineCleaning NOTIFY changed FINAL)
     Q_PROPERTY(QString serverUrl READ serverUrl WRITE setServerUrl NOTIFY serverChanged FINAL)
     Q_PROPERTY(QString serverModel READ serverModel WRITE setServerModel NOTIFY serverChanged FINAL)
+    // the chapters being translated ahead, in their order, and the last ones done:
+    // [{key, title, total, done, failed, state ("waiting" | "working" | "done" | "failed"), error}]
+    Q_PROPERTY(QVariantList ahead READ ahead NOTIFY aheadChanged FINAL)
 
 public:
     explicit Lens(QObject *parent = nullptr);
@@ -110,6 +114,17 @@ public:
     // those not to translate ("Carrot, キャロット = Carrot")
     Q_INVOKABLE QVariantMap translation(const QString &source, const QString &from, const QString &to,
                                         const QString &engine, const QString &names = QString());
+    // a whole chapter translated before it is read, a page at a time and always
+    // behind the pages in sight. `key`: the caller's own name for it
+    Q_INVOKABLE void translateAhead(const QString &key, const QString &title, const QStringList &sources, const QString &from,
+                                    const QString &to, const QString &engine, const QString &names = QString());
+    Q_INVOKABLE void stopAhead(const QString &key);
+    QVariantList ahead() const;
+    // a bubble's words put right by hand: they stay with the page (its bytes) and
+    // the language, whoever translates it, also when the pages read are cleared
+    Q_INVOKABLE void correct(const QString &source, const QString &from, const QString &to, int index, const QString &said);
+    // (as the translator had it)
+    Q_INVOKABLE void uncorrect(const QString &source, const QString &from, const QString &to, int index);
     // names in the pages read by now: offered to be left as they are
     Q_INVOKABLE QStringList namesSeen(const QStringList &sources, const QString &language) const;
 
@@ -119,12 +134,41 @@ signals:
     void pageReady(const QString &source, const QString &language);
     void translationReady(const QString &source, const QString &to);
     void serverChanged();
+    void aheadChanged();
+    // (`error`: why it stopped, or "")
+    void aheadFinished(const QString &key, const QString &title, const QString &error);
 
 private:
     struct Job
     {
         QString source, language, hash, input, cleanPath, jsonPath;
+        bool again = false;   // (its reader said nothing once: another one has it)
+        bool ahead = false;   // (nobody is looking at it: after those in sight)
     };
+    QVariantMap readPage(const QString &source, const QString &language, bool ahead);
+    QVariantMap wordsOf(const QString &source, const QString &from, const QString &to, const QString &engine,
+                        const QString &names, bool ahead);
+    // what was put right by hand, over what the translator said
+    QVariantMap corrected(const QVariantMap &words, const QString &source, const QString &from, const QString &to);
+    QString fixesKey(const QString &source, const QString &from, const QString &to) const;
+    QJsonObject &fixes(const QString &key);
+    void saveFixes(const QString &key, const QString &source, const QString &to);
+    QHash<QString, QJsonObject> m_fixes;
+    // the chapters translated ahead
+    struct Ahead
+    {
+        QString key, title, from, to, engine, names, state = QStringLiteral("waiting"), error;
+        QStringList sources;
+        int next = 0, done = 0, failed = 0, inRow = 0;
+        QSet<QString> flying, coming;   // being read or translated; still coming from the web
+    };
+    void aheadSoon();
+    void aheadStep();
+    bool aheadGoing() const;
+    void aheadOver(Ahead &a, const QString &error);
+    void dropAhead();
+    QList<Ahead> m_ahead;
+    bool m_aheadAsked = false;
     QString root() const;
     QString cacheDir() const;
     void setState(const QString &state, const QString &error = QString());
@@ -155,6 +199,7 @@ private:
     {
         QString source, from, to, engine, names, key, file;
         QStringList texts;
+        bool ahead = false;
     };
     void translatePump();
     void ensureServer(const QString &engine, const std::function<void(const QString &base, const QString &error)> &then);
@@ -171,6 +216,7 @@ private:
     // moment without work and they go, with the memory they hold
     void restIdle();
     void stopIdle();
+    QTimer m_silent;      // (a page that never comes: its reader is started again)
     QTimer m_rest;
     QString m_llmEngine;
     QString m_llmBase;
